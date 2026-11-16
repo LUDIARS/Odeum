@@ -3,8 +3,8 @@
 ## Scope
 
 Odeum's `praesidium.json` registers every tracked C/C++ translation unit,
-including native tests and the archived Custos encoder, except the 13 runner units listed in
-[Runner, fuzz and limits units](#SPEC-ODEUM-NATIVE-REVIEW-RUNNER) (236 of 249). The registry does not
+including native tests and the archived Custos encoder, except the eight remaining runner units described in
+[Runner, fuzz and limits units](#SPEC-ODEUM-NATIVE-REVIEW-RUNNER) (242 of 250). The registry does not
 exclude optional targets or mark unavailable dependencies as successful.
 Praesidium performs compiler analysis; it does not execute these programs.
 Windows is the configured analysis platform. Objective-C++ macOS sources are
@@ -162,10 +162,10 @@ backend with `#ifdef _WIN32` inside the unit, so both are analysed on the Window
 `c_str()` as `char*`; it now keeps both backends in the unit (`_putenv_s` / `_getpid` on Windows), so it compiles
 on the analysis host.
 
-72 of the 85 units are registered. In one Revisor-equivalent run of the 75 changed entries (these 72 and the three
+Historical baseline: 72 of the 85 units were registered. In one Revisor-equivalent run of the 75 changed entries (these 72 and the three
 Lorica fixes; two workers, 60 s per compiler) all 75 passed in 240 s, against a scheduling budget of 2,340 s.
 The other 13 units analyse with the same configuration but report findings inside Boost, not in Odeum code, so they
-are left unregistered until Praesidium can pass host packages as system includes (Actio
+were left unregistered until Praesidium could pass host packages as system includes (Actio
 `393aed37-522c-470c-aa15-c0ddbc48b1eb`, the limitation described above for `relay/server.cpp`):
 
 | Units | Finding (Boost 1.87.0) |
@@ -220,3 +220,126 @@ preparation cases, in this order: `configure` (`cmake -S native -B native/build 
 -DCMAKE_BUILD_TYPE=Release`) and `setup-build` (`cmake --build native/build`). Lorica is a
 private repository that `configure` fetches at the pinned commit; a review host without access to it
 passes a local checkout of that commit with `-DLORICA_SOURCE_DIR=<checkout>` in its registration.
+
+### Windows preparation contract
+
+The Windows review registration must use setup-recognized names (`setup-native-configure`
+and `setup-native-build`) and the same `native/build` directory as the ledger. Names such
+as `native-configure` and `native-build` are not preparation cases in the Augur route.
+The November 16 classroom review failed before executing tests because neither preparation
+case ran and the older registration also pointed at `native/build-review`.
+
+CTest ledger commands explicitly select `-C Release`, matching `cmake --build native/build
+--config Release` for Visual Studio generators; single-config Release builds also accept it.
+Keep `BUILD_TESTING`, relay, lesson and runner enabled so the existing ledger coverage is
+preserved. Windows hosts may supply the already pinned JSON, Boost and libdatachannel
+source directories, the pinned Lorica checkout, OpenSSL and a Python interpreter through
+their registration. These are host paths, not repository dependencies. Preparation must
+fail before domain bundles if configuration or compilation fails; do not remove records
+or weaken `--no-tests=error` to hide missing build output.
+
+The same Windows build exposed POSIX-only `getpid` calls in test temporary-path helpers.
+`test_process_id.hpp` selects `_getpid` on Windows and `getpid` on POSIX without changing
+test assertions. The pinned usrsctp dependency also triggered MSVC C4703 under `/sdl`
+in `sctp_lower_sosend`'s early-error cleanup. A build-local copy initializes `inp` and
+`asoc` to null; normal paths still assign them before use and cleanup remains guarded
+by the existing lock/reference flags and `stcb`. The shared dependency cache is untouched,
+all hardening stays enabled, and changed upstream context fails configuration for review.
+No dependency or install script is added. The existing BSD-licensed SCTP implementation
+is retained for protocol compatibility; replacing this complex transport with custom code
+would increase risk. The patch copies its copyright/license header and does not add
+network calls, subprocesses, buffer allocations, pointer ownership changes or concurrent access.
+MSVC also uses `/bigobj` for Odeum's own translation units: the hardened Beast-based
+runner HTTP client exceeds the default COFF section limit (C1128). This changes the
+object format capacity, not warning policy or runtime bounds.
+The full build additionally exposed deprecated `getenv` calls in relay configuration,
+runner settings and the Unity CLI. These use the existing owned `environment_value`
+helper; optional TURN strings stay alive until the parser copies them. Missing and
+empty values retain their caller-specific semantics, and tokens are neither logged
+nor sent to new destinations. The runner app and CLI explicitly link the existing
+protocol library for that shared header; no package is added.
+
+CTest then exposed Windows fixture assumptions: test input files now explicitly use
+binary LF bytes, path comparisons use generic separators, temporary process working
+directories use the platform temp directory, and the token reader closes before file
+replacement/removal. The process suite uses its existing shell to find `cat`, rather
+than assuming that Git's Unix tools are globally on the Windows PATH. Its commands
+remain fixed local test programs with a dummy environment value; they send no data.
+
+The play-log salt's owner-only assertion exposed a real Windows permission gap.
+New or empty salt files now receive a protected owner-rights DACL before any secret
+bytes are written. The test reads the actual Windows DACL instead of POSIX permission
+bits. POSIX creation retains mode 0600 and now reapplies it when replacing an empty
+file. Existing non-empty salt migration is outside this fix. Windows uses the OS
+security API (`advapi32`), with descriptor and file handles released on every path;
+the write size is checked before DWORD conversion and partial writes are rejected.
+No authentication or cryptographic implementation is replaced.
+
+References: Microsoft [file security](https://learn.microsoft.com/en-us/windows/win32/fileio/file-security-and-access-rights)
+and [owner-rights SID](https://learn.microsoft.com/en-us/windows/win32/secauthz/sid-strings).
+
+The remaining HTTP boundary failure was intermittent: after rejecting a body larger
+than 256 KiB, Windows reset a socket closed with unread request bytes, discarding the
+413 response. Rejected requests now half-close the response and discard residual
+input with a fixed 4 KiB buffer, a 1 MiB total budget and a one-second deadline before
+closing. Normal request parsing and body/header limits are unchanged. No new outbound
+connection or dependency is introduced. The shared connection owns the buffer until
+the completion callback finishes; all error, EOF, budget and timeout paths close it.
+The test client now rejects incomplete responses explicitly instead of treating a
+partially parsed reply as valid. Repeated HTTP regression runs cover this timing failure.
+
+Verification (2026-11-16, Windows/MSVC Release): full default native build succeeded;
+CTest discovered all 63 native ledger names and completed with 56 passed, zero failed,
+and seven pre-existing platform skips (compile-command export and unsafe-API probes).
+The HTTP suite then passed 20 consecutive runs. All 64 ledger records are preserved
+(63 CTest commands changed only by adding `-C Release`, plus the existing web record).
+This is local build/test evidence, not a completed Revisor review or runtime deployment.
+
+### Classroom review configuration follow-up
+
+PR 3827 at `74b8c4f` was subsequently blocked before tests by
+`native.configuration-required`. The previously omitted runner HTTP server and four
+modified runner test units (boundary, HTTP, playlog and process), plus the new private
+Windows file adapter, are now registered. The settings and Unity CLI entries also
+include the shared protocol headers they now use. The inspection host was missing
+`odeum-lorica-5e8281b`; it now maps that package to the same pinned Lorica include tree
+used by the successful build. Other host mappings are preserved.
+
+Revisor now uses system includes for host packages and a bounded 120-second compiler
+process limit, so these changed units are submitted to actual analysis, not exempted.
+Eight unchanged units from the historical list remain unregistered: adapters
+`http_client`, `process_common`, `process_windows`; app `apps_runner`; tests `runner_auth`,
+`runner_media`, `runner_unity`, `runner_webrtc`. A future change to any of them still
+requires registration; this PR does not claim their compiler analysis passed.
+
+The combined lesson connection unit exceeded the 120-second analyzer limit even
+when inspected alone. Its unchanged methods are now separated into lifecycle,
+HTTP routing/responses, and WebSocket transport translation units. CMake and native
+inspection registrations include all three. The limit is unchanged; no unit is
+exempted. A source comparison confirms all 15 moved method definitions are verbatim.
+
+This split adds no dependency, installation script, transitive dependency, or
+network destination. It retains Boost.Beast/Asio for HTTP and WebSocket parsing
+instead of implementing protocols locally; existing pinned versions and licenses
+remain unchanged. Buffer ownership, connection lifetime, queue limits and admission
+checks are preserved by keeping the method bodies and shared class unchanged.
+
+Post-split verification (2026-11-16): Release build and all 63 registered CTest
+cases completed (56 passed, zero failed, seven existing platform skips). Actual
+Revisor compiler passes succeeded for all three connection units with no diagnostics;
+the analyzer passes took 40.4, 43.4 and 92.5 seconds, below the unchanged 120-second
+limit. The other 20 changed units had already passed the same preflight. All 244
+native configurations resolve their host include packages. clangd definition and
+reference requests also resolved the lifecycle call to the class declaration.
+These are local verification results; Revisor merge and runtime reflection remain
+separate checks.
+
+Post-split verification (2026-11-16): Release build and all 63 registered CTest
+cases completed (56 passed, zero failed, seven existing platform skips). Actual
+Revisor compiler passes succeeded for all three connection units with no diagnostics;
+the analyzer passes took 40.4, 43.4 and 92.5 seconds, below the unchanged 120-second
+limit. The other 20 changed units had already passed the same preflight. All 244
+native configurations resolve their host include packages. clangd definition and
+reference requests also resolved the lifecycle call to the class declaration.
+These are local verification results; Revisor merge and runtime reflection remain
+separate checks.

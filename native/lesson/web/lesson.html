@@ -6,6 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Odeum 授業</title>
 <link rel="stylesheet" href="/web/lesson.css">
+<link rel="stylesheet" href="/web/classroom-scene.css">
 <script type="module" src="/web/lesson.js"></script>
 </head>
 <body>
@@ -35,7 +36,11 @@
     <p id="conduct" class="ls-conduct" role="alert" hidden></p>
 
     <section class="ls-card" aria-labelledby="teacher-heading">
-      <h2 id="teacher-heading">先生</h2>
+      <h2 id="teacher-heading">先生 — バン子</h2>
+      <div id="classroom-scene" class="ls-classroom" aria-hidden="true">
+        <img src="/web/classroom.png" alt="" width="1280" height="720">
+        <div class="ls-classroom-board"><strong data-board-title>一緒に、作って確かめよう</strong><span data-board-point></span></div>
+      </div>
       <p id="narration" class="ls-narration">授業が始まるまでお待ちください。</p>
       <p id="demo" class="ls-demo" hidden></p>
       <div id="slide" hidden>

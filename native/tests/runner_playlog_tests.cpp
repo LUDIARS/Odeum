@@ -1,5 +1,7 @@
 // custos/tests/playlog-row.test.ts, playlog-recorder.test.ts + golden (playlog_cases).
 #include "runner_check.hpp"
+#include "test_process_id.hpp"
+#include "test_private_permissions.hpp"
 #include "runner_fake_http.hpp"
 #include <adapters/playlog_files.hpp>
 #include <app/playlog_recorder.hpp>
@@ -109,7 +111,7 @@ int main(int argc, char** argv) {
             std::string all;
             for (auto& r : h.rows()) all += dump(r);
             check(all.find("\"user-1\"") == std::string::npos, "raw user id never written");
-            const auto path = h.files.begin()->first;
+            const auto path = fs::path(h.files.begin()->first).generic_string();
             check(path.rfind("/plays/demo/", 0) == 0 && path.size() == std::string("/plays/demo/").size() + 22 + 6, "path " + path);
             check(h.closed.size() == 1 && h.recorder->open_runs() == 0, "closed");
         }},
@@ -175,10 +177,10 @@ int main(int argc, char** argv) {
             check(h.recorder->open_runs() == 1, "one left");
         }},
         {"play log store and routes > lists only valid run files and reads them back; ids are validated", [] {
-            const auto dir = fs::temp_directory_path() / ("odeum-plays-" + std::to_string(::getpid()));
+            const auto dir = fs::temp_directory_path() / ("odeum-plays-" + std::to_string(odeum_test::process_id()));
             fs::remove_all(dir);
             fs::create_directories(dir / "demo");
-            std::ofstream(dir / "demo" / "20261011-000000-abcdef.jsonl") << "{\"seq\":0}\n";
+            std::ofstream(dir / "demo" / "20261011-000000-abcdef.jsonl", std::ios::binary) << "{\"seq\":0}\n";
             std::ofstream(dir / "demo" / "notes.txt") << "x";
             std::ofstream(dir / ".salt") << "s";
             const auto list = list_play_logs(dir.string(), std::nullopt);
@@ -188,7 +190,11 @@ int main(int argc, char** argv) {
             check(!read_play_log(dir.string(), "..", "20261011-000000-abcdef") && !read_play_log(dir.string(), "demo", "../.salt"), "traversal rejected");
             const auto salt = resolve_player_salt((dir / "fresh").string(), std::nullopt);
             check(salt.size() == 64 && resolve_player_salt((dir / "fresh").string(), std::nullopt) == salt, "salt created once and reused");
-            check((fs::status(dir / "fresh" / ".salt").permissions() & fs::perms::group_all) == fs::perms::none, "salt file not group-readable (0600)");
+            check(odeum_test::owner_only_file(dir / "fresh" / ".salt"), "salt file is owner-only");
+            fs::create_directories(dir / "empty");
+            std::ofstream(dir / "empty" / ".salt", std::ios::binary).close();
+            check(resolve_player_salt((dir / "empty").string(), std::nullopt).size() == 64
+                && odeum_test::owner_only_file(dir / "empty" / ".salt"), "empty salt file is repaired with private permissions");
             check(resolve_player_salt(dir.string(), std::string("env")) == "env", "env salt wins");
             auto writer = open_play_log_file((dir / "demo" / "20261011-000001-abcdef.jsonl").string());
             writer->write(Json{{"a", 1}});

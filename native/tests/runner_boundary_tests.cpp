@@ -1,6 +1,7 @@
 // Boundary inputs on the remaining input paths: files read by the runner, the bridge screenshot body,
 // the bridge stream error body, play-log listing through symlinks, and budgets of the farm files.
 #include "runner_check.hpp"
+#include "test_process_id.hpp"
 #include "runner_fake_http.hpp"
 #include <adapters/bridge_client.hpp>
 #include <adapters/http_client.hpp>
@@ -8,7 +9,6 @@
 #include <core/farm.hpp>
 #include <filesystem>
 #include <fstream>
-#include <unistd.h>
 
 using namespace odeum::runner;
 using namespace runner_test;
@@ -17,7 +17,7 @@ namespace fs = std::filesystem;
 int main(int argc, char** argv) {
     return run_all(argc, argv, "runner.boundary", {
         {"files > read_file_limited: exactly the limit is read, limit + 1 is refused, directories refused", [] {
-            const auto dir = fs::temp_directory_path() / ("odeum-boundary-" + std::to_string(::getpid()));
+            const auto dir = fs::temp_directory_path() / ("odeum-boundary-" + std::to_string(odeum_test::process_id()));
             fs::create_directories(dir);
             std::ofstream(dir / "exact", std::ios::binary) << std::string(1000, 'x');
             std::ofstream(dir / "over", std::ios::binary) << std::string(1001, 'x');
@@ -27,7 +27,7 @@ int main(int argc, char** argv) {
             fs::remove_all(dir);
         }},
         {"play logs > a symlinked app directory is not listed", [] {
-            const auto dir = fs::temp_directory_path() / ("odeum-boundary-links-" + std::to_string(::getpid()));
+            const auto dir = fs::temp_directory_path() / ("odeum-boundary-links-" + std::to_string(odeum_test::process_id()));
             const auto outside = dir.string() + "-outside";
             fs::create_directories(dir);
             fs::create_directories(outside);

@@ -15,11 +15,16 @@ set(ODEUM_LESSON_ASSETS
   "/console|${ODEUM_LESSON_WEB}/console.html|text/html"
   "/web/lesson.css|${ODEUM_LESSON_WEB}/lesson.css|text/css"
   "/web/lesson.js|${ODEUM_LESSON_WEB}/lesson.js|text/javascript"
+  "/web/classroom-scene.js|${ODEUM_LESSON_WEB}/classroom-scene.js|text/javascript"
+  "/web/classroom-scene.css|${ODEUM_LESSON_WEB}/classroom-scene.css|text/css"
+  "/web/classroom.png|${ODEUM_LESSON_WEB}/classroom.png|image/png"
   "/web/console.js|${ODEUM_LESSON_WEB}/console.js|text/javascript"
   "/web/voice.js|${ODEUM_LESSON_WEB}/voice.js|text/javascript"
   # The reconnecting socket is the relay's; the lesson pages use the same one rather than a copy.
   "/web/socket.js|${CMAKE_CURRENT_SOURCE_DIR}/../relay/web/socket.js|text/javascript"
-  "/courses/action-game.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/action-game.plot.json|application/json")
+  "/courses/action-game.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/action-game.plot.json|application/json"
+  "/courses/action-lab.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/action-lab.plot.json|application/json"
+  "/courses/fair-combat.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/fair-combat.plot.json|application/json")
 set(ODEUM_LESSON_ASSET_FILES "")
 set(ODEUM_LESSON_ASSET_LIST "")
 foreach(entry IN LISTS ODEUM_LESSON_ASSETS)
@@ -40,7 +45,7 @@ add_library(odeum_lesson_service catalog.cpp input_limits.cpp school.cpp tool_de
 target_include_directories(odeum_lesson_service PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(odeum_lesson_service PUBLIC odeum_lesson_core odeum_lesson_assets odeum_relay_state PRIVATE OpenSSL::Crypto)
 
-add_library(odeum_lesson_transport config.cpp server.cpp server_tools.cpp connection.cpp)
+add_library(odeum_lesson_transport config.cpp server.cpp server_tools.cpp connection.cpp connection_http.cpp connection_websocket.cpp)
 target_link_libraries(odeum_lesson_transport PUBLIC odeum_lesson_service odeum_boost Threads::Threads)
 
 add_executable(odeum-lesson main.cpp)

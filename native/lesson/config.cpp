@@ -1,4 +1,5 @@
 #include "config.hpp"
+#include <odeum/environment.hpp>
 #include <boost/asio/ip/address.hpp>
 #include <charconv>
 #include <cstdlib>
@@ -7,9 +8,9 @@
 namespace odeum::lesson {
 namespace {
 std::string env(const char* name, const char* fallback = "") {
-    if (const auto value = std::getenv(name)) {
-        if (!*value) throw std::runtime_error(std::string(name) + " cannot be empty");
-        return value;
+    if (const auto value = odeum::environment_value(name)) {
+        if (value->empty()) throw std::runtime_error(std::string(name) + " cannot be empty");
+        return *value;
     }
     return fallback;
 }

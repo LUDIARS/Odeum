@@ -70,11 +70,17 @@ int main(int argc, char** argv) {
         {"process > argument array without a shell, cwd and environment", [] {
             boost::asio::io_context io;
             std::optional<CollectResult> result;
-            ProcessSpec spec{"sh", {"-c", "printf '%s|' \"$1\" \"$X\" \"$(pwd)\"", "sh", "a b; echo injected"}, "/tmp", {{"X", "y"}}, false, true, true, false};
+            const auto cwd = std::filesystem::canonical(std::filesystem::temp_directory_path()).generic_string();
+#ifdef _WIN32
+            const char* script = "printf '%s|' \"$1\" \"$X\" \"$(pwd -W)\"";
+#else
+            const char* script = "printf '%s|' \"$1\" \"$X\" \"$(pwd)\"";
+#endif
+            ProcessSpec spec{"sh", {"-c", script, "sh", "a b; echo injected"}, cwd, {{"X", "y"}}, false, true, true, false};
             run_collect(io, spec, std::chrono::seconds(5), 4096, 256, std::nullopt, [&](CollectResult r) { result = std::move(r); });
             run_until(io, [&] { return result.has_value(); });
             const auto& out = std::get<CollectedOutput>(*result);
-            check(out.stdout_bytes == "a b; echo injected|y|/tmp|", "got " + out.stdout_bytes);
+            check(out.stdout_bytes == "a b; echo injected|y|" + cwd + "|", "got " + out.stdout_bytes);
             check(out.status.code == 0, "exit 0");
         }},
         {"process > missing program is a spawn error (ENOENT)", [] {
@@ -117,7 +123,7 @@ int main(int argc, char** argv) {
         {"process > stdin is written and closed", [] {
             boost::asio::io_context io;
             std::optional<CollectResult> result;
-            run_collect(io, ProcessSpec{"cat", {}, {}, {}, true, true, true, false}, std::chrono::seconds(5), 1 << 20, 64, std::string(200'000, 'q'),
+            run_collect(io, ProcessSpec{"sh", {"-c", "cat"}, {}, {}, true, true, true, false}, std::chrono::seconds(5), 1 << 20, 64, std::string(200'000, 'q'),
                 [&](CollectResult r) { result = std::move(r); });
             run_until(io, [&] { return result.has_value(); });
             check(std::get<CollectedOutput>(*result).stdout_bytes.size() == 200'000, "round trip through a pipe");

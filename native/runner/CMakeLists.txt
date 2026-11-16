@@ -16,8 +16,11 @@ target_link_libraries(odeum_runner_core PUBLIC nlohmann_json::nlohmann_json Lori
 add_library(odeum_runner_adapters STATIC
   adapters/log.cpp adapters/clock.cpp adapters/process_common.cpp adapters/process_posix.cpp adapters/process_windows.cpp
   adapters/http_client.cpp adapters/cernere_client.cpp adapters/bridge_client.cpp adapters/desktop_input.cpp adapters/adb.cpp
-  adapters/media_tools.cpp adapters/playlog_files.cpp adapters/farm_store.cpp adapters/ice_provider.cpp)
+  adapters/media_tools.cpp adapters/playlog_files.cpp adapters/private_file_windows.cpp adapters/farm_store.cpp adapters/ice_provider.cpp)
 target_link_libraries(odeum_runner_adapters PUBLIC odeum_runner_core odeum_boost OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
+if(WIN32)
+  target_link_libraries(odeum_runner_adapters PRIVATE advapi32)
+endif()
 
 # The browser UI is the unchanged custos/public, embedded at build time (no file-system serving).
 set(ODEUM_RUNNER_WEB_DIR "${PROJECT_SOURCE_DIR}/../custos/public" CACHE PATH "Browser UI served by odeum-runner")
@@ -44,6 +47,7 @@ add_library(odeum_runner_app STATIC
   app/screenshot_streamer.cpp app/playlog_recorder.cpp app/unity_proxy.cpp app/ws_broker.cpp app/api_router.cpp
   app/gaze_assets.cpp ${CMAKE_CURRENT_BINARY_DIR}/runner_web_assets.cpp)
 target_link_libraries(odeum_runner_app PUBLIC odeum_runner_adapters)
+target_link_libraries(odeum_runner_app PRIVATE odeum_protocol)
 
 set(ODEUM_RUNNER_TARGETS odeum_runner_core odeum_runner_adapters odeum_runner_app)
 if(ODEUM_RUNNER_WEBRTC)
@@ -63,7 +67,7 @@ else()
   target_link_libraries(odeum-runner PRIVATE odeum_runner_app)
 endif()
 add_executable(odeum-unityctl unityctl/main.cpp)
-target_link_libraries(odeum-unityctl PRIVATE odeum_runner_adapters)
+target_link_libraries(odeum-unityctl PRIVATE odeum_runner_adapters odeum_protocol)
 foreach(exe odeum-runner odeum-unityctl)
   set_target_properties(${exe} PROPERTIES RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin"
     RUNTIME_OUTPUT_DIRECTORY_RELEASE "${CMAKE_BINARY_DIR}/bin" RUNTIME_OUTPUT_DIRECTORY_DEBUG "${CMAKE_BINARY_DIR}/bin")

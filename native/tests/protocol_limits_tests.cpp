@@ -1,6 +1,7 @@
 // Boundary tests for the protocol's input limits: JSON budgets (bytes, values, depth), bounded
 // operator files and the RTCP keyframe request reader shared by the relay and the presenter.
 #include "signing.hpp"
+#include "test_process_id.hpp"
 #include <odeum/bounded_file.hpp>
 #include <odeum/json_limits.hpp>
 #include <odeum/rtcp.hpp>
@@ -25,7 +26,7 @@ std::vector<std::byte> bytes(std::initializer_list<int> values) {
     return result;
 }
 std::filesystem::path write_file(const std::string& name, std::size_t size) {
-    const auto path = std::filesystem::temp_directory_path() / ("odeum_limits_" + std::to_string(::getpid()) + "_" + name);
+    const auto path = std::filesystem::temp_directory_path() / ("odeum_limits_" + std::to_string(odeum_test::process_id()) + "_" + name);
     std::ofstream(path, std::ios::binary) << std::string(size, 'k');
     return path;
 }

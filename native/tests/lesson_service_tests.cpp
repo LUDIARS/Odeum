@@ -7,7 +7,7 @@ using namespace odeum;
 using namespace odeum::lesson;
 
 int main() { return run([] {
-    check(builtin_plots().size() == 1, "One built-in course");
+    check(builtin_plots().size() == 3, "Legacy course, graphical lab and reusable follow-up course");
     School school(builtin_plots(), std::shared_ptr<const LessonModel>(make_provisional_model()), 60);
     rejects([&] { school.open("nope"); }, "unknown_plot");
     const auto opened = school.open("action-game");
@@ -17,6 +17,14 @@ int main() { return run([] {
     check(school.resolve(typed.substr(0, 5) + "-" + typed.substr(5), 0) == "c1", "Lowercase and hyphens are accepted");
     check(school.catalog().at("classes")[0].at("code") == opened.code && school.catalog().at("plots")[0].at("id") == "action-game", "Catalog lists plots and classes");
     check(school.plot("action-game") && !school.plot("x"), "Plot lookup");
+    for (const auto id : {"action-lab", "fair-combat"}) {
+        const auto plot = school.plot(id);
+        check(plot != nullptr, "New course can be selected");
+        int minutes = 0;
+        for (const auto& section : plot->sections) minutes += section.minutes;
+        check(minutes == plot->minutes, "Course section time matches its advertised length");
+        check(!has_checked_steps(*plot), "Offline graphical exercises use honest manual completion");
+    }
 
     // Wrong codes are throttled service-wide; right codes are not counted.
     for (std::size_t i = 0; i < School::max_failures_per_minute; ++i) rejects([&] { school.resolve("ZZZZZZZZZZ", 1000); }, "class_not_found");
@@ -64,6 +72,7 @@ int main() { return run([] {
     const auto path = (std::filesystem::temp_directory_path() / ("odeum-lesson-token-" + random_token())).string();
     const auto token = write_console_token(path);
     std::ifstream file(path); std::string stored; std::getline(file, stored);
+    file.close();
     check(token.size() == 64 && stored == token, "Token file holds the token");
     check(write_console_token(path) != token, "Every start issues a new token");
 #ifndef _WIN32

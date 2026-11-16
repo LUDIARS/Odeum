@@ -3,6 +3,7 @@
 #include "../core/playlog_row.hpp"
 #include "clock.hpp"
 #include "paths.hpp"
+#include "private_file_windows.hpp"
 #include <lorica/input_budget.hpp>
 #include <algorithm>
 #include <chrono>
@@ -152,14 +153,15 @@ std::string resolve_player_salt(const std::string& dir, const std::optional<std:
     fs::create_directories(to_path(dir));
     const auto salt = random_hex(32);
 #ifdef _WIN32
-    HANDLE h = CreateFileW(wide(file).c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (h == INVALID_HANDLE_VALUE) throw std::runtime_error("cannot write play log salt");
-    DWORD written = 0;
-    WriteFile(h, salt.data(), static_cast<DWORD>(salt.size()), &written, nullptr);
-    CloseHandle(h);
+    write_private_file_windows(to_path(file), salt);
 #else
     const int fd = ::open(file.c_str(), O_WRONLY | O_CREAT | O_TRUNC | O_CLOEXEC, 0600);
     if (fd < 0) throw std::runtime_error("cannot write play log salt");
+    // open's mode applies only to new files, not a pre-existing empty file.
+    if (::fchmod(fd, 0600) != 0) {
+        ::close(fd);
+        throw std::runtime_error("cannot restrict play log salt");
+    }
     const auto n = ::write(fd, salt.data(), salt.size());
     ::close(fd);
     if (n != static_cast<ssize_t>(salt.size())) throw std::runtime_error("cannot write play log salt");

@@ -2,6 +2,7 @@
 // apps routes, the WebSocket broker (audience-broker.test.ts, control), static serving, and the
 // boundary / security checks added by the port (body and header limits, Host / Origin).
 #include "runner_check.hpp"
+#include "test_process_id.hpp"
 #include "runner_fake_http.hpp"
 #include <adapters/clock.hpp>
 #include <adapters/farm_store.hpp>
@@ -13,7 +14,6 @@
 #include <filesystem>
 #include <fstream>
 #include <thread>
-#include <unistd.h>
 
 using namespace odeum::runner;
 using namespace runner_test;
@@ -55,11 +55,11 @@ struct Runner {
 
     explicit Runner(Options o) {
         static int n = 0;
-        dir = fs::temp_directory_path() / ("odeum-http-" + std::to_string(::getpid()) + "-" + std::to_string(++n));
+        dir = fs::temp_directory_path() / ("odeum-http-" + std::to_string(odeum_test::process_id()) + "-" + std::to_string(++n));
         fs::remove_all(dir);
         fs::create_directories(dir / "plays" / "demo");
         fs::create_directories(dir / "gaze" / "wasm");
-        std::ofstream(dir / "plays" / "demo" / "20261011-000000-abcdef.jsonl") << "{\"seq\":0}\n";
+        std::ofstream(dir / "plays" / "demo" / "20261011-000000-abcdef.jsonl", std::ios::binary) << "{\"seq\":0}\n";
         std::ofstream(dir / "gaze" / "NOTICE.txt") << "notice";
         std::ofstream(dir / "gaze" / "secret.txt") << "secret";
         if (o.farm) {
@@ -134,6 +134,8 @@ Reply request(std::uint16_t port, const std::string& method, const std::string& 
     parser.body_limit(64 * 1024 * 1024);
     beast::error_code error;
     http::read(stream, buffer, parser, error);
+    if (error && !parser.is_done()) throw std::runtime_error("Incomplete HTTP reply: "
+        + std::string(error.category().name()) + "/" + std::to_string(error.value()));
     Reply out{parser.get().result_int(), parser.get().body(), {}};
     for (const auto& f : parser.get()) {
         std::string name(f.name_string());

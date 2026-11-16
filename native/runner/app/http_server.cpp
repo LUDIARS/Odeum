@@ -1,4 +1,5 @@
 #include "http_server.hpp"
+#include <array>
 #include "../adapters/clock.hpp"
 #include "../adapters/log.hpp"
 #include <boost/asio/post.hpp>
@@ -163,6 +164,9 @@ private:
     beast::flat_buffer buffer_;
     std::optional<http::request_parser<http::string_body>> parser_;
     bool upgraded_ = false;
+    bool drain_after_response_ = false;
+    std::array<char, 4096> drain_buffer_{};
+    std::size_t drain_remaining_ = 1024 * 1024;
 
     void read() {
         parser_.emplace();
@@ -180,8 +184,30 @@ private:
     }
 
     void respond_and_close(unsigned status, const char* text) {
+        drain_after_response_ = true;
         auto response = ServerResponse::text(status, text);
         write(std::move(response), false, false);
+    }
+
+    void finish_rejected_request() {
+        // Closing with unread request bytes can reset TCP and discard the 413/431 reply
+        // on Windows. Half-close the response, then drain with fixed memory and budgets.
+        beast::error_code error;
+        stream_.socket().shutdown(tcp::socket::shutdown_send, error);
+        if (error) return close();
+        stream_.expires_after(std::chrono::seconds(1));
+        drain_rejected_body();
+    }
+
+    void drain_rejected_body() {
+        if (drain_remaining_ == 0) return close();
+        auto self = shared_from_this();
+        stream_.async_read_some(asio::buffer(drain_buffer_, std::min(drain_buffer_.size(), drain_remaining_)),
+            [self](const beast::error_code& error, std::size_t bytes) {
+                if (error || bytes == 0) return self->close();
+                self->drain_remaining_ -= bytes;
+                self->drain_rejected_body();
+            });
     }
 
     void route() {
@@ -248,7 +274,11 @@ private:
         stream_.expires_after(std::chrono::seconds(60));
         auto self = shared_from_this();
         http::async_write(stream_, *result, [self, result](const beast::error_code& error, std::size_t) {
-            if (error || !result->keep_alive()) return self->close();
+            if (error) return self->close();
+            if (!result->keep_alive()) {
+                if (self->drain_after_response_) return self->finish_rejected_request();
+                return self->close();
+            }
             self->read();
         });
     }

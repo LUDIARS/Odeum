@@ -1,4 +1,5 @@
 #include "config.hpp"
+#include <odeum/environment.hpp>
 #include <odeum/slot.hpp>
 #include <odeum/bounded_file.hpp>
 #include <odeum/json_limits.hpp>
@@ -9,13 +10,16 @@
 namespace odeum::relay {
 namespace {
 std::string env(const char* name, const char* fallback = "") {
-    if (auto value = std::getenv(name)) { if (!*value) throw std::runtime_error(std::string(name) + " cannot be empty"); return value; }
+    if (const auto value = odeum::environment_value(name)) {
+        if (value->empty()) throw std::runtime_error(std::string(name) + " cannot be empty");
+        return *value;
+    }
     return fallback;
 }
-// Unset is nullptr; set-but-empty is rejected like every other relay variable.
-const char* optional_env(const char* name) {
-    auto value = std::getenv(name);
-    if (value && !*value) throw std::runtime_error(std::string(name) + " cannot be empty");
+// Keep owned values alive through Cloudflare configuration construction.
+std::optional<std::string> optional_env(const char* name) {
+    auto value = odeum::environment_value(name);
+    if (value && value->empty()) throw std::runtime_error(std::string(name) + " cannot be empty");
     return value;
 }
 std::size_t integer(std::string_view value, std::size_t maximum) {
@@ -43,8 +47,11 @@ Config load_config() {
     c.public_ip = env("ODEUM_RELAY_PUBLIC_IP");
     if (!c.public_ip.empty()) boost::asio::ip::make_address(c.public_ip);
     c.ice->set_static(parse_ice_servers(parse_json_within(env("ODEUM_RELAY_ICE_SERVERS", "[]"), config_limits)));
-    c.cloudflare = cloudflare_turn_from(optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_KEY_ID"),
-        optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_API_TOKEN"), optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_TTL"));
+    const auto key_id = optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_KEY_ID");
+    const auto api_token = optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_API_TOKEN");
+    const auto ttl = optional_env("ODEUM_RELAY_CLOUDFLARE_TURN_TTL");
+    c.cloudflare = cloudflare_turn_from(key_id ? key_id->c_str() : nullptr,
+        api_token ? api_token->c_str() : nullptr, ttl ? ttl->c_str() : nullptr);
     c.rtc.disableAutoNegotiation = true;
     return c;
 }

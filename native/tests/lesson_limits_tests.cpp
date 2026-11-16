@@ -2,11 +2,11 @@
 // bodies and plot files. Each limit is tried at exactly its value, one over, malformed, and with a
 // huge declared or nested size.
 #include "lesson_fixture.hpp"
+#include "test_process_id.hpp"
 #include "assets.hpp"
 #include "input_limits.hpp"
 #include <filesystem>
 #include <fstream>
-#include <unistd.h>
 using namespace odeum;
 using namespace odeum::lesson;
 
@@ -28,7 +28,7 @@ std::string nested(std::size_t depth) {
 // {"k":"aaa..."} of exactly `size` bytes.
 std::string object_of(std::size_t size) { return R"({"k":")" + std::string(size - 8, 'a') + "\"}"; }
 std::filesystem::path write_temp(const std::string& name, const std::string& text) {
-    const auto path = std::filesystem::temp_directory_path() / (name + "-" + std::to_string(::getpid()) + ".json");
+    const auto path = std::filesystem::temp_directory_path() / (name + "-" + std::to_string(odeum_test::process_id()) + ".json");
     std::ofstream(path, std::ios::binary) << text;
     return path;
 }

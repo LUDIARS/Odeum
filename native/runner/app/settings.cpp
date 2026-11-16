@@ -1,4 +1,5 @@
 #include "settings.hpp"
+#include <odeum/environment.hpp>
 #include <charconv>
 #include <cmath>
 #include <cstdlib>
@@ -7,8 +8,7 @@
 namespace odeum::runner {
 EnvReader process_environment() {
     return [](const char* name) -> std::optional<std::string> {
-        if (const char* value = std::getenv(name)) return std::string(value);
-        return std::nullopt;
+        return odeum::environment_value(name);
     };
 }
 

@@ -1,4 +1,5 @@
 #include "web_access.hpp"
+#include <odeum/environment.hpp>
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -9,8 +10,8 @@ namespace odeum::relay {
 namespace {
 std::vector<std::string> list(const char* key) {
     std::vector<std::string> result;
-    if (const auto value = std::getenv(key)) {
-        std::istringstream input(value); std::string item;
+    if (const auto value = odeum::environment_value(key)) {
+        std::istringstream input(*value); std::string item;
         while (std::getline(input, item, ',')) {
             auto begin = item.find_first_not_of(" \t"), end = item.find_last_not_of(" \t");
             if (begin == std::string::npos) throw std::runtime_error("Empty web access entry");
@@ -56,8 +57,8 @@ WebAccess WebAccess::from_environment(unsigned port, const char* public_url_vari
         if (value.find(':') != std::string::npos) throw std::runtime_error("Allowed host must omit port");
         result.hosts_.push_back((subdomains ? "." : "") + host(value));
     }
-    if (const auto url = std::getenv(public_url_variable)) {
-        std::string value(url); origin(value); result.origins_.push_back(value);
+    if (const auto url = odeum::environment_value(public_url_variable)) {
+        std::string value(*url); origin(value); result.origins_.push_back(value);
         result.hosts_.push_back(host(value.substr(value.find("://") + 3)));
     }
     for (const auto& value : list(origins_variable)) { origin(value); result.origins_.push_back(value); }

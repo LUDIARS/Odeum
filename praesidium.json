@@ -1,6 +1,14 @@
 {
     "version":  1,
     "native":  [
+{"file":"native/lesson/connection_http.cpp","standard":"c++20","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/lesson/connection_websocket.cpp","standard":"c++20","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/runner/adapters/private_file_windows.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/runner/app/http_server.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_boundary_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_http_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_playlog_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_process_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
                    {
                        "file":  "custos/native/custos-h264/src/annexb.cpp",
                        "standard":  "c++17",
@@ -5119,7 +5127,8 @@
                        "file":  "native/runner/app/settings.cpp",
                        "standard":  "c++20",
                        "includes":  [
-                                        "native/runner"
+                                        "native/runner",
+                                        "native/protocol/include"
                                     ],
                        "defines":  [
                                        "WIN32_LEAN_AND_MEAN",
@@ -5578,7 +5587,8 @@
                        "file":  "native/runner/unityctl/main.cpp",
                        "standard":  "c++20",
                        "includes":  [
-                                        "native/runner"
+                                        "native/runner",
+                                        "native/protocol/include"
                                     ],
                        "defines":  [
                                        "WIN32_LEAN_AND_MEAN",

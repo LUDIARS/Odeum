@@ -3,12 +3,14 @@
 // speech, and the lecturer's private replies. State survives a reconnect through the resume token.
 import { connectWithBackoff, relaySocketUrl } from './socket.js';
 import { createMicrophone } from './voice.js';
+import { createClassroomScene } from './classroom-scene.js';
 
 const NAME_KEY = 'odeum.lesson.name';
 const RESUME_KEY = 'odeum.lesson.resume';
 const PRIVATE_KEEP = 30;
 
 const $ = (id) => document.getElementById(id);
+const classroomScene = createClassroomScene($('classroom-scene'));
 const el = (tag, className, text) => {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -69,6 +71,7 @@ function speak(text) {
 
 // ---- lecturer ----
 function showSlide(slide) {
+  classroomScene.show(slide);
   $('slide').hidden = false;
   $('slide-title').textContent = slide.title;
   $('slide-points').replaceChildren(...slide.points.map((point) => el('li', '', point)));
@@ -80,6 +83,7 @@ function showNarration(message, aloud) {
 // A new section replaces everything the previous one put on screen. Its own slide and first line
 // arrive right after, so nothing of the old section stays next to the new title.
 function enterSection(message) {
+  classroomScene.clear();
   $('section-title').textContent = `${message.index + 1} / ${message.total}  ${message.title}`;
   $('demo').hidden = true;
   $('demo').textContent = '';
@@ -493,6 +497,8 @@ function applyWelcome(message) {
   const state = message.state;
   const current = message.lesson.sections.findIndex((section) => section.id === state.section);
   $('section-title').textContent = current >= 0 ? `${current + 1} / ${message.lesson.sections.length}  ${message.lesson.sections[current].title}` : 'まもなく始まります';
+  classroomScene.clear();
+  $('slide').hidden = !state.slide;
   if (state.slide) showSlide(state.slide);
   if (state.narration) showNarration(state.narration, false);
   activity = null;

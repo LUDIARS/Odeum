@@ -5,6 +5,7 @@
 // ODEUM_LESSON_CONSOLE_TOKEN_FILE (default <dir>/console.token).
 const { chromium } = require('playwright');
 const fs = require('fs');
+const assert = require('node:assert/strict');
 const S = process.argv[2];
 fs.mkdirSync(`${S}/e2e`, { recursive: true });
 (async () => {
@@ -21,8 +22,23 @@ fs.mkdirSync(`${S}/e2e`, { recursive: true });
   console.log('code', code, 'url', con.url());
   const join = async (name) => { const p = await page({ viewport: { width: 420, height: 900 } }); await p.goto(`http://127.0.0.1:4410/lesson#code=${code}`); await p.fill('#name', name); await p.click('#entry-form button'); await p.waitForSelector('#stage:not([hidden])'); return p; };
   const aoi = await join('あおい'), riku = await join('りく');
+  const artwork = await aoi.request.get('http://127.0.0.1:4410/web/classroom.png');
+  assert.equal(artwork.status(), 200);
+  assert.equal(artwork.headers()['content-type'], 'image/png');
+  assert.equal((await artwork.body()).subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
+  await aoi.waitForFunction(() => {
+    const image = document.querySelector('#classroom-scene img');
+    return image.complete && image.naturalWidth === 1280;
+  });
   await con.click('#start');
   await aoi.waitForFunction(() => document.getElementById('section-title').textContent.includes('演出が入った状態'));
+  await aoi.waitForFunction(() => !document.getElementById('slide').hidden
+    && document.querySelector('[data-board-title]').textContent === document.getElementById('slide-title').textContent);
+  await aoi.reload();
+  await aoi.click('#entry-form button'); // explicit rejoin uses the stored resume token
+  await aoi.waitForFunction(() => !document.getElementById('stage').hidden
+    && !document.getElementById('slide').hidden
+    && document.querySelector('[data-board-title]').textContent === document.getElementById('slide-title').textContent);
   // question
   await con.selectOption('#activities', 'hitstop-design'); await con.click('#activity-open');
   await aoi.waitForSelector('#activity:not([hidden])');

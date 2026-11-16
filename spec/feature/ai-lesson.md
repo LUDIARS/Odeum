@@ -5,6 +5,10 @@ AI が進行する授業を Odeum の上で行うためのサービス。授業�
 映像と音声の配信は既存の `odeum-presenter` → `odeum-relay` が受け持ち、`odeum-lesson` は授業の進行と
 生徒とのやり取り (回答・課題・質問・発話) を受け持つ。
 
+生徒ページの講師欄はバン子と教室の共通イラストを表示し、現在のスライドの題と最初の要点を画面内へ
+投影する。全文は下に表示し、携帯端末でも読める。これは静止画による講師表示であり、口の動きや
+配信映像の埋め込みではない。仕様は [教室表示](ai-lesson-classroom.md)。
+
 - 置き場所: `native/lesson/` (C++20、`odeum_protocol`・`odeum_relay_state`・Boost.Beast を利用)
 - サンプル教材: `native/lesson/courses/action-game.plot.json`「アクションゲームの作り方」(Ergo Studio、90 分)。
   参考実装は <https://github.com/vtn-team/ActionGameSample> (Unity)。その演出 6 つ (`Setting` の切り替え: ヒットストップ・
