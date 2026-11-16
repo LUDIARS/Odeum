@@ -18,3 +18,4 @@ native/build*/
 # Tool output written into the checkout (Anatomia's logs/anatomia, the root vitest cache)
 logs/
 /node_modules/
+/.lesson-private/

@@ -73,6 +73,8 @@ services:
     env:
       ODEUM_LESSON_PORT: "4410"
       ODEUM_LESSON_CONSOLE_PORT: "4411"
+      # Provision this owner-only directory before first start; see native/lesson/setup-private-storage.ps1.
+      ODEUM_LESSON_CONSOLE_TOKEN_FILE: "${ARS_ROOT}/Odeum/.lesson-private/console.token"
     health:
       type: http
       url: http://localhost:4410/health
