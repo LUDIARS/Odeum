@@ -5841,6 +5841,230 @@
                                         "odeum-json-3-11-3",
                                         "odeum-lorica-5e8281b"
                                     ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/capture.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/sdp.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/keys.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/quote.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/rtp_receiver.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/input_windows.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/capture_process_windows.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/stream_hub_unavailable.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/unsupported.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/ice.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/stream_hub_rtc.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "RTC_ENABLE_MEDIA=1",
+                                       "RTC_ENABLE_WEBSOCKET=1",
+                                       "RTC_STATIC",
+                                       "ODEUM_REMOTE_PLAY_HAS_WEBRTC"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b",
+                                        "odeum-datachannel-d9391849"
+                                    ]
+                   },
+                   {
+                       "file":  "native/tests/remote_play_tests.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/tests",
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "ODEUM_REMOTE_PLAY_HAS_WEBRTC"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
                    }
                ],
     "web":  [

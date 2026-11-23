@@ -50,6 +50,9 @@ option(ODEUM_BUILD_SENDER "Build and install the odeum_sender library" OFF)
 option(ODEUM_BUILD_PROGRAM "Build the odeum-program desktop app (Tela/Pictor required)" OFF)
 # odeum-program's OS-independent core (layout, mixer, FLV, RTMP, settings) and its tests.
 option(ODEUM_BUILD_PROGRAM_CORE "Build only the program core and its tests" OFF)
+# odeum_remote_play: remote play for embedding in other apps (Ergo Studio), spec/feature/remote-play-library.md.
+option(ODEUM_BUILD_REMOTE_PLAY "Build the odeum_remote_play library" ON)
+option(ODEUM_REMOTE_PLAY_WEBRTC "Build odeum_remote_play with WebRTC streaming (libdatachannel)" ON)
 # odeum-relay. Off builds the remaining targets without libdatachannel (e.g. the runner core).
 option(ODEUM_BUILD_RELAY "Build the odeum-relay live relay" ON)
 # odeum-runner / odeum-unityctl: the remote test runner ported from the imported Custos copy.
@@ -90,7 +93,8 @@ FetchContent_Declare(boost URL https://github.com/boostorg/boost/releases/downlo
   SOURCE_SUBDIR odeum-header-only)
 set(ODEUM_NEEDS_DATACHANNEL OFF)
 if(ODEUM_BUILD_RELAY OR ODEUM_BUILD_PRESENTER OR ODEUM_BUILD_PRESENTER_CORE OR ODEUM_BUILD_SENDER
-    OR ODEUM_BUILD_PROGRAM OR ODEUM_BUILD_PROGRAM_CORE OR (ODEUM_BUILD_RUNNER AND ODEUM_RUNNER_WEBRTC))
+    OR ODEUM_BUILD_PROGRAM OR ODEUM_BUILD_PROGRAM_CORE OR (ODEUM_BUILD_RUNNER AND ODEUM_RUNNER_WEBRTC)
+    OR (ODEUM_BUILD_REMOTE_PLAY AND ODEUM_REMOTE_PLAY_WEBRTC))
   set(ODEUM_NEEDS_DATACHANNEL ON)
 endif()
 if(ODEUM_NEEDS_DATACHANNEL)
@@ -154,6 +158,9 @@ if(ODEUM_BUILD_LESSON)
 endif()
 if(ODEUM_BUILD_RUNNER)
   add_subdirectory(runner)
+endif()
+if(ODEUM_BUILD_REMOTE_PLAY)
+  add_subdirectory(remote_play)
 endif()
 if(ODEUM_BUILD_PRESENTER OR ODEUM_BUILD_PRESENTER_CORE OR ODEUM_BUILD_SENDER OR ODEUM_BUILD_PROGRAM OR ODEUM_BUILD_PROGRAM_CORE)
   add_subdirectory(presenter)

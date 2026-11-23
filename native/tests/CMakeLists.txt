@@ -21,6 +21,13 @@ odeum_harden(odeum_protocol_limits_tests)
 add_test(NAME odeum.protocol.limits COMMAND odeum_protocol_limits_tests)
 # Lorica is really applied in the build output (odeum.lorica_applied.*).
 include(${CMAKE_CURRENT_SOURCE_DIR}/lorica_applied_tests.cmake)
+# The remote play library (spec/feature/remote-play-library.md).
+if(TARGET odeum_remote_play)
+  add_executable(odeum_remote_play_tests remote_play_tests.cpp)
+  target_link_libraries(odeum_remote_play_tests PRIVATE odeum_remote_play)
+  odeum_harden(odeum_remote_play_tests)
+  add_test(NAME odeum.remote_play COMMAND odeum_remote_play_tests)
+endif()
 if(TARGET odeum_runner_core)
   include(${CMAKE_CURRENT_SOURCE_DIR}/runner_tests.cmake)
 endif()
