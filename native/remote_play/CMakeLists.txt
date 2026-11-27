@@ -1,5 +1,5 @@
 # odeum_remote_play: remote play for embedding (spec/feature/remote-play-library.md) — window
-# capture with ffmpeg, H.264 RTP fanned out to WebRTC viewers (libdatachannel), input into the
+# capture with Windows Graphics Capture, H.264 RTP fanned out to WebRTC viewers (libdatachannel), input into the
 # window, ICE helpers. The public headers (include/odeum/remote_play) read as C++17, so a C++17
 # host (Ergo Studio) can link it; the sources are built as C++20 like the rest of Odeum.
 add_library(odeum_remote_play STATIC
@@ -9,8 +9,10 @@ target_include_directories(odeum_remote_play PUBLIC
 target_compile_features(odeum_remote_play PRIVATE cxx_std_20 INTERFACE cxx_std_17)
 target_link_libraries(odeum_remote_play PRIVATE nlohmann_json::nlohmann_json PUBLIC Threads::Threads)
 if(WIN32)
-  target_sources(odeum_remote_play PRIVATE src/input_windows.cpp src/capture_process_windows.cpp)
-  target_link_libraries(odeum_remote_play PRIVATE ws2_32 user32)
+  target_sources(odeum_remote_play PRIVATE src/input_windows.cpp src/capture_process_windows.cpp
+    src/window_feed_windows.cpp src/window_bitmap_windows.cpp
+    ../presenter/platform/windows/graphics_capture_source.cpp ../presenter/platform/windows/windows_text.cpp)
+  target_link_libraries(odeum_remote_play PRIVATE ws2_32 user32 d3d11 dwmapi runtimeobject ole32)
 else()
   target_sources(odeum_remote_play PRIVATE src/unsupported.cpp)
 endif()

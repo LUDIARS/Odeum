@@ -13,10 +13,13 @@ public:
     ~GraphicsCaptureSource() override;
     std::vector<CaptureTarget> targets() override;
     void start(const CaptureTarget&, const StreamSettings&, FrameSink, ErrorSink) override;
+    // Bind a window handle directly and retain the system capture indicator for remote play.
+    void start_window(std::uintptr_t hwnd, FrameSink, ErrorSink);
     void stop() override;
     CapturePermission permission() override;
     void request_permission() override {}
 private:
+    void start_session(const CaptureTarget&, FrameSink, ErrorSink, bool remote_window);
     struct Session;
     // Shared so a frame callback already running when stop() is called keeps its state alive.
     std::shared_ptr<Session> session_;

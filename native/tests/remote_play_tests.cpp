@@ -31,7 +31,9 @@ std::string after(const std::vector<std::string>& args, const std::string& flag)
 
 void capture_arguments() {
     const auto args = capture_args({"amicii", "Amicii", 24, 3000000, ""}, 50000);
-    check(has(args, "gdigrab") && has(args, "title=Amicii"), "captures the window by title");
+    check(after(args, "-i") == "pipe:0" && after(args, "-f") == "image2pipe" && has(args, "bmp"),
+          "the encoder can only read frames supplied by the window capture");
+    check(!has(args, "gdigrab") && !has(args, "title=Amicii") && !has(args, "desktop"), "no desktop capture input");
     check(has(args, "libx264") && has(args, "baseline") && has(args, "zerolatency"), "baseline low-latency H.264");
     check(has(args, "3000k"), "bitrate in kbps");
     check(after(args, "-g") == "24" && after(args, "-bf") == "0", "a key frame every second, no B frames");

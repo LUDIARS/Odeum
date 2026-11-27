@@ -3,6 +3,8 @@
 #include "capture_process.hpp"
 
 #include "wide.hpp"
+#include "window_feed_windows.hpp"
+#include "odeum/remote_play/capture.hpp"
 
 #include <windows.h>
 
@@ -26,17 +28,34 @@ std::wstring resolve_program(const std::string& program) {
 
 class WindowsCaptureProcess final : public CaptureProcess {
 public:
-    WindowsCaptureProcess(HANDLE process, HANDLE job, HANDLE output, LineFn on_line, ExitFn on_exit)
-        : process_(process), job_(job), on_line_(std::move(on_line)), on_exit_(std::move(on_exit)) {
+    WindowsCaptureProcess(HANDLE process, HANDLE job, HANDLE output, HANDLE input, LineFn on_line, ExitFn on_exit)
+        : process_(process), job_(job), input_(input), on_line_(std::move(on_line)), on_exit_(std::move(on_exit)) {
         reader_ = std::thread([this, output] { read(output); });
         waiter_ = std::thread([this] { wait(); });
     }
 
     ~WindowsCaptureProcess() override {
         terminate();
+        producer_.request_stop();
+        if (producer_.joinable()) producer_.join();
+        CloseHandle(input_);
         if (waiter_.joinable()) waiter_.join();   // the waiter joins the reader
         CloseHandle(process_);
         CloseHandle(job_);
+    }
+
+    bool start_feed(const CaptureTarget& target, std::string& err) {
+        std::promise<std::string> ready;
+        auto status = ready.get_future();
+        producer_ = std::jthread([this, target, ready = std::move(ready)](std::stop_token stop) mutable {
+            auto write = [this](const std::vector<std::uint8_t>& image) {
+                DWORD sent = 0;
+                return WriteFile(input_, image.data(), static_cast<DWORD>(image.size()), &sent, nullptr) && sent == image.size();
+            };
+            feed_window(stop, target, write, std::move(ready), [this] { terminate(); });
+        });
+        err = status.get();
+        return err.empty();
     }
 
     void terminate() override {
@@ -87,6 +106,8 @@ private:
 
     HANDLE            process_;
     HANDLE            job_;
+    HANDLE            input_;
+    std::jthread      producer_;
     LineFn            on_line_;
     ExitFn            on_exit_;
     std::atomic<bool> running_{true};
@@ -96,8 +117,8 @@ private:
 
 } // namespace
 
-std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program, const std::vector<std::string>& args,
-                                                      const std::string& cwd, LineFn on_line, ExitFn on_exit,
+std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program, const CaptureTarget& target,
+                                                      int port, LineFn on_line, ExitFn on_exit,
                                                       std::string& err) {
     const std::wstring exe = resolve_program(program);
     if (exe.empty()) {
@@ -105,7 +126,7 @@ std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program
         return nullptr;
     }
     std::string cmdline = quote_windows_arg(program);
-    for (const auto& a : args) cmdline += " " + quote_windows_arg(a);
+    for (const auto& a : capture_args(target, port)) cmdline += " " + quote_windows_arg(a);
 
     HANDLE job = CreateJobObjectW(nullptr, nullptr);
     if (job == nullptr) {
@@ -117,30 +138,42 @@ std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program
     SetInformationJobObject(job, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
 
     SECURITY_ATTRIBUTES sa{sizeof(sa), nullptr, TRUE};
-    HANDLE out_r = nullptr, out_w = nullptr, null_in = nullptr;
-    if (!CreatePipe(&out_r, &out_w, &sa, 0)) {
-        err = "CreatePipe failed";
-        CloseHandle(job);
+    HANDLE out_r = nullptr, out_w = nullptr, in_r = nullptr, in_w = nullptr;
+    if (!CreatePipe(&out_r, &out_w, &sa, 0) || !CreatePipe(&in_r, &in_w, &sa, 0) ||
+        !SetHandleInformation(out_r, HANDLE_FLAG_INHERIT, 0) || !SetHandleInformation(in_w, HANDLE_FLAG_INHERIT, 0)) {
+        err = "encoder pipes unavailable";
+        for (HANDLE handle : {out_r, out_w, in_r, in_w, job}) if (handle) CloseHandle(handle);
         return nullptr;
     }
-    SetHandleInformation(out_r, HANDLE_FLAG_INHERIT, 0);
-    null_in = CreateFileW(L"NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE, &sa, OPEN_EXISTING, 0, nullptr);
 
-    STARTUPINFOW si{};
-    si.cb         = sizeof(si);
-    si.dwFlags    = STARTF_USESTDHANDLES;
-    si.hStdInput  = null_in;
-    si.hStdOutput = out_w;
-    si.hStdError  = out_w;
+    // The encoder must not inherit another game's pipe when two captures start concurrently.
+    STARTUPINFOEXW si{};
+    si.StartupInfo.cb         = sizeof(si);
+    si.StartupInfo.dwFlags    = STARTF_USESTDHANDLES;
+    si.StartupInfo.hStdInput  = in_r;
+    si.StartupInfo.hStdOutput = out_w;
+    si.StartupInfo.hStdError  = out_w;
+    SIZE_T bytes = 0;
+    InitializeProcThreadAttributeList(nullptr, 1, 0, &bytes);
+    std::vector<unsigned char> storage(bytes);
+    si.lpAttributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
+    HANDLE inherited[] = {in_r, out_w};
+    const bool initialized = InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &bytes) != FALSE;
+    const bool listed = initialized && UpdateProcThreadAttribute(si.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST,
+                                                                 inherited, sizeof(inherited), nullptr, nullptr);
     PROCESS_INFORMATION pi{};
     std::wstring        wcmd = widen(cmdline);
-    const std::wstring  wcwd = widen(cwd);
-    const BOOL ok = CreateProcessW(exe.c_str(), wcmd.data(), nullptr, nullptr, TRUE, CREATE_NO_WINDOW | CREATE_SUSPENDED,
-                                   nullptr, wcwd.empty() ? nullptr : wcwd.c_str(), &si, &pi);
+    const std::wstring  wcwd = widen(target.cwd);
+    const BOOL ok = listed && CreateProcessW(exe.c_str(), wcmd.data(), nullptr, nullptr, TRUE,
+                            CREATE_NO_WINDOW | CREATE_SUSPENDED | EXTENDED_STARTUPINFO_PRESENT,
+                            nullptr, wcwd.empty() ? nullptr : wcwd.c_str(), &si.StartupInfo, &pi);
+    const DWORD spawn_error = ok ? ERROR_SUCCESS : GetLastError();
+    if (initialized) DeleteProcThreadAttributeList(si.lpAttributeList);
     CloseHandle(out_w);
-    if (null_in != INVALID_HANDLE_VALUE && null_in != nullptr) CloseHandle(null_in);
+    CloseHandle(in_r);
     if (!ok) {
-        err = "CreateProcess failed (error " + std::to_string(GetLastError()) + ")";
+        err = "CreateProcess failed (error " + std::to_string(spawn_error) + ")";
+        CloseHandle(in_w);
         CloseHandle(out_r);
         CloseHandle(job);
         return nullptr;
@@ -150,13 +183,16 @@ std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program
         TerminateProcess(pi.hProcess, 1);
         CloseHandle(pi.hThread);
         CloseHandle(pi.hProcess);
+        CloseHandle(in_w);
         CloseHandle(out_r);
         CloseHandle(job);
         return nullptr;
     }
     ResumeThread(pi.hThread);
     CloseHandle(pi.hThread);
-    return std::make_unique<WindowsCaptureProcess>(pi.hProcess, job, out_r, std::move(on_line), std::move(on_exit));
+    auto process = std::make_unique<WindowsCaptureProcess>(pi.hProcess, job, out_r, in_w, std::move(on_line), std::move(on_exit));
+    if (!process->start_feed(clamped(target), err)) return nullptr;
+    return process;
 }
 
 } // namespace odeum::remote_play

@@ -221,18 +221,21 @@ private:
             if (!source->receiver.start([raw](std::string_view packet) { fan_out(*raw, packet); }, err)) return false;
             const std::string name = target.name;
             source->ffmpeg = CaptureProcess::start(
-                config_.ffmpeg, capture_args(target, source->receiver.port()), target.cwd,
+                config_.ffmpeg, target, source->receiver.port(),
                 [this, name](std::string_view line) {
                     if (ffmpeg_problem(line)) log("warn", "remote play: ffmpeg (" + name + "): " + std::string(line.substr(0, 500)));
                 },
-                [this, name](int code) { enqueue({{}, name, code}); }, err);
+                [this, name, started = std::weak_ptr<Source>(source)](int code) { enqueue({{}, name, code, started}); }, err);
             if (!source->ffmpeg) {
-                err = "ffmpeg could not start (" + err + ")";
+                err = "window capture could not start (" + err + ")";
                 source->receiver.stop();
                 return false;
             }
             log("info", "remote play: capturing window \"" + target.window + "\" for " + target.name);
             it = sources_.emplace(target.name, source).first;
+        } else if (it->second->target.window != target.window) {
+            err = "target name is already streaming a different window";
+            return false;
         }
         {
             std::lock_guard<std::mutex> vlock(it->second->viewers_mutex);
@@ -292,6 +295,7 @@ private:
         std::string viewer;   ///< close this viewer, or
         std::string target;   ///< every viewer of this target (its ffmpeg ended)
         int         exit_code = 0;
+        std::weak_ptr<Source> started{};
     };
 
     void enqueue(Job job) {
@@ -319,6 +323,8 @@ private:
             std::vector<std::string> ids;
             {
                 std::lock_guard<std::mutex> lock(mutex_);
+                const auto source = sources_.find(job.target);
+                if (source == sources_.end() || source->second != job.started.lock()) continue;
                 for (const auto& [id, v] : viewers_) {
                     if (v->target == job.target) ids.push_back(id);
                 }

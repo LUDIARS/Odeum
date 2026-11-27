@@ -1,7 +1,9 @@
 #pragma once
 // The ffmpeg child of one capture: started in a kill-on-close job (its
 // children end with it), output read line by line, the exit reported once.
-// Windows only (gdigrab); elsewhere start() refuses.
+// Windows only; elsewhere start() refuses.
+#include "odeum/remote_play/target.hpp"
+
 #include <functional>
 #include <memory>
 #include <string>
@@ -19,8 +21,8 @@ public:
     virtual ~CaptureProcess() = default;   ///< terminates and joins its threads
     virtual void terminate() = 0;           ///< safe from any thread, more than once
 
-    static std::unique_ptr<CaptureProcess> start(const std::string& program, const std::vector<std::string>& args,
-                                                 const std::string& cwd, LineFn on_line, ExitFn on_exit,
+    static std::unique_ptr<CaptureProcess> start(const std::string& program, const CaptureTarget& target,
+                                                 int port, LineFn on_line, ExitFn on_exit,
                                                  std::string& err);
 };
 

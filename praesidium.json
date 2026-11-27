@@ -5969,6 +5969,42 @@
                                     ]
                    },
                    {
+                       "file":  "native/remote_play/src/window_feed_windows.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/remote_play/src/window_bitmap_windows.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
                        "file":  "native/remote_play/src/stream_hub_unavailable.cpp",
                        "standard":  "c++20",
                        "includes":  [
@@ -6048,6 +6084,26 @@
                    },
                    {
                        "file":  "native/tests/remote_play_tests.cpp",
+                       "standard":  "c++20",
+                       "includes":  [
+                                        "native/tests",
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "ODEUM_REMOTE_PLAY_HAS_WEBRTC"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/tests/window_capture_tests.cpp",
                        "standard":  "c++20",
                        "includes":  [
                                         "native/tests",

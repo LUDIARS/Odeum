@@ -209,6 +209,16 @@ std::vector<CaptureTarget> GraphicsCaptureSource::targets() {
 }
 
 void GraphicsCaptureSource::start(const CaptureTarget& target, const StreamSettings&, FrameSink frames, ErrorSink errors) {
+    start_session(target, std::move(frames), std::move(errors), false);
+}
+
+void GraphicsCaptureSource::start_window(std::uintptr_t hwnd, FrameSink frames, ErrorSink errors) {
+    if (!hwnd) throw std::invalid_argument("Window handle is required");
+    CaptureTarget target{hex_id(window_prefix, hwnd), CaptureKind::window, {}};
+    start_session(target, std::move(frames), std::move(errors), true);
+}
+
+void GraphicsCaptureSource::start_session(const CaptureTarget& target, FrameSink frames, ErrorSink errors, bool remote_window) {
     stop();
     if (!supported()) throw std::runtime_error("Windows Graphics Capture is not available (Windows 10 1903 or later is required)");
     auto session = std::make_shared<Session>();
@@ -236,10 +246,10 @@ void GraphicsCaptureSource::start(const CaptureTarget& target, const StreamSetti
     check(pools->CreateFreeThreaded(session->device.Get(), pixel_format, 2, session->size, &session->pool), "CreateFreeThreaded");
     check(session->pool->CreateCaptureSession(session->item.Get(), &session->capture), "CreateCaptureSession");
     ComPtr<capture::IGraphicsCaptureSession2> cursor;
-    if (SUCCEEDED(session->capture.As(&cursor))) cursor->put_IsCursorCaptureEnabled(true);
+    if (SUCCEEDED(session->capture.As(&cursor))) cursor->put_IsCursorCaptureEnabled(!remote_window);
 #ifdef ____x_ABI_CWindows_CGraphics_CCapture_CIGraphicsCaptureSession3_INTERFACE_DEFINED__
     ComPtr<capture::IGraphicsCaptureSession3> border;
-    if (SUCCEEDED(session->capture.As(&border))) border->put_IsBorderRequired(false); // Windows 11 only
+    if (!remote_window && SUCCEEDED(session->capture.As(&border))) border->put_IsBorderRequired(false); // Windows 11 only
 #endif
     std::weak_ptr<Session> weak = session;
     check(session->pool->add_FrameArrived(agile<FrameArrivedHandler>([weak](capture::IDirect3D11CaptureFramePool* sender, IInspectable*) {
