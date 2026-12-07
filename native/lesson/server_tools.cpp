@@ -29,8 +29,14 @@ Json Server::tool_progress(std::string_view token, const Json& body) {
     const auto holder = school_.tools().holder(token);
     if (holder.role != ToolDesk::Role::student) throw ProtocolError("forbidden_role", "Only a student's tool reports progress");
     if (!body.is_object()) throw ProtocolError("invalid_request", "Object required");
-    // Only what the tool observed: the step and that it is done. A tool never un-ticks a step.
-    if (body.value("done", Json()) != true) throw ProtocolError("invalid_request", "A tool reports finished steps only");
+    if (const auto status = body.find("status"); status != body.end()) {
+        if (!status->is_string()) throw ProtocolError("invalid_request", "Status must be passed or failed");
+        const auto& value = status->get_ref<const std::string&>();
+        if (value != "failed" && value != "passed") throw ProtocolError("invalid_request", "Status must be passed or failed");
+    } else {
+        // Only what the tool observed: the step and that it is done. A tool never un-ticks a step.
+        if (body.value("done", Json()) != true) throw ProtocolError("invalid_request", "A tool reports finished steps only");
+    }
     deliver(holder.class_id, school_.classroom(holder.class_id).from_tool(holder.student, body, monotonic_ms()));
     return {{"ok", true}};
 }

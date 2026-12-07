@@ -16,7 +16,10 @@ const PROGRESS = { not_started: '未着手', working: '作業中', stuck: '止�
 const INTENT = { question: '質問', answer: '回答', remark: '回答済みの人の発言', trouble: '見えない・聞こえない', help: '助けて', chatter: '発言', disruption: 'ふざけ', unattributed: '話者不明' };
 const REASON = { question_needs_teacher: '答えを用意できない質問です (「生徒の質問」で答えるか見送ってください)', asked_for_help: '助けを求めています', hints_exhausted: 'ヒントを出し切りました',
   question_unresolved: '答えを受け取った生徒が「まだ分からない」と言っています (「生徒の質問」で答えてください)',
-  cannot_follow: '授業が見えない・聞こえない・ついていけないと言っています (上の「対応が要る知らせ」で確認するか返事をしてください)' };
+  cannot_follow: '授業が見えない・聞こえない・ついていけないと言っています (上の「対応が要る知らせ」で確認するか返事をしてください)',
+  push_consult_requested: '3 択プッシュで「講師に相談する」を選びました',
+  push_hints_exhausted: '段階ヒントを出し切りました（要フォロー）',
+  repeated_activity_misses: '問いかけで 2 問連続して無回答または不正解でした（要フォロー）' };
 const ERRORS = {
   console_token_required: 'トークンが違います。トークンファイルの値を付けて開き直してください。',
   invalid_state: 'いまはその操作ができません。', unknown_class: '授業を選んでください。', capacity: '上限に達しています。',
@@ -125,6 +128,16 @@ function renderRoster(snapshot) {
     const mood = el('td');
     if (student.speaking) mood.append(el('span', 'co-speaking', '話し中 '));
     if (student.tool) mood.append(el('span', 'co-tag', '道具 '));
+    if (student.followup?.consult_requested) {
+      const tag = el('span', 'co-tag', '相談希望');
+      tag.dataset.tone = 'danger';
+      mood.append(tag, document.createTextNode(' '));
+    }
+    if (student.followup?.needs_followup) {
+      const tag = el('span', 'co-tag', '要フォロー');
+      tag.dataset.tone = 'warn';
+      mood.append(tag, document.createTextNode(' '));
+    }
     const [label, tone] = STANDING[student.standing];
     if (label) {
       const tag = el('span', 'co-tag', student.standing === 'locked' ? `${label} あと${Math.ceil(student.remaining_ms / 1000)}秒` : label);
@@ -287,6 +300,19 @@ function renderSnapshot(snapshot) {
   $('seek-cue').disabled = player.state === 'idle';
   for (const node of $('sections').children) node.setAttribute('aria-current', String(node.dataset.section === player.section));
   $('entry-lock').checked = snapshot.class.entry_locked;
+  const isDiscussion = snapshot.class.mode === 'discussion';
+  $('class-mode').textContent = isDiscussion ? '議論モード' : '演習モード';
+  $('push-mode-note').textContent = isDiscussion
+    ? '議論モード: 自動プッシュ停止中'
+    : '演習モード: つまずき検知と個別 3 択プッシュが有効です。';
+  $('push-controls').hidden = isDiscussion;
+  $('push-metrics').hidden = isDiscussion;
+  if (!isDiscussion && snapshot.push) {
+    const p = snapshot.push;
+    if (document.activeElement !== $('push-threshold')) $('push-threshold').value = String(p.failure_threshold ?? 2);
+    const avgSec = p.resumed_count > 0 ? (p.avg_resume_ms / 1000).toFixed(1) : '—';
+    $('push-metrics').textContent = `提案数 ${p.offers_sent} 件 / ヒント ${p.choices.hint} ・ 相談 ${p.choices.consult} ・ 自力 ${p.choices.continue} / 支援後再開 ${p.resumed_count} 件 (平均 ${avgSec} 秒)`;
+  }
   $('demo-tool').hidden = !snapshot.class.demo_tool;
   if (!toolTimer && 'presenter_tool' in snapshot)
     $('tool-state').textContent = snapshot.presenter_tool ? '実演用の道具: 接続済み (実演の切替は自動)' : '実演用の道具: 未接続 (実演の切替は手動)';
@@ -326,7 +352,17 @@ const handlers = {
   error: (m) => { $('status').textContent = ERRORS[m.code] ?? `操作できませんでした (${m.code})`; },
 };
 
-$('open').addEventListener('click', () => { selected = ''; send({ type: 'class.open', plot: $('plots').value }); });
+$('open').addEventListener('click', () => {
+  selected = '';
+  const payload = { type: 'class.open', plot: $('plots').value };
+  const mode = $('open-mode').value;
+  if (mode) payload.mode = mode;
+  send(payload);
+});
+$('push-config-apply').addEventListener('click', () => {
+  const threshold = Number($('push-threshold').value);
+  if (Number.isInteger(threshold) && threshold >= 1 && threshold <= 20) send({ type: 'push.config', failure_threshold: threshold });
+});
 $('plots').addEventListener('change', () => { $('prep').href = `/v1/prep.pptx?plot=${encodeURIComponent($('plots').value)}`; });
 $('classes').addEventListener('change', () => { selected = $('classes').value; if (selected) send({ type: 'class.select', class: selected }); else send({ type: 'catalog' }); });
 $('close').addEventListener('click', () => {

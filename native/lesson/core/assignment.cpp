@@ -50,22 +50,24 @@ AssignmentBoard::Intervention AssignmentBoard::next_hint(const std::string& stud
     ++entry.hints[step];
     return {Kind::hint, student, step, level, model_->hint(*plan_, step, level)};
 }
-std::vector<AssignmentBoard::Intervention> AssignmentBoard::monitor(Millis now) {
+std::vector<AssignmentBoard::Intervention> AssignmentBoard::monitor(Millis now, bool auto_intervene) {
     std::vector<Intervention> out;
-    // Many students stuck on the same step means the explanation was the problem, not the students:
-    // say it once to everyone instead of repeating it privately.
-    std::vector<std::size_t> stuck(plan_->steps.size());
-    for (const auto& [student, entry] : entries_) if (stalled(entry, now) || entry.wants_help) if (const auto step = current_step(entry)) ++stuck[*step];
-    for (std::size_t step = 0; step < stuck.size(); ++step) {
-        const bool many = stuck[step] >= class_stall_minimum
-            && static_cast<double>(stuck[step]) >= class_stall_share * static_cast<double>(entries_.size());
-        if (!many || class_hinted_[step]) continue;
-        class_hinted_[step] = true;
-        out.push_back({Kind::class_hint, {}, step, 0, "「" + plan_->steps[step].label + "」で手が止まっている人が多いので、全員に向けて話します。" + model_->hint(*plan_, step, 0)});
-        for (auto& [student, entry] : entries_) {
-            if (current_step(entry) != step || !(stalled(entry, now) || entry.wants_help)) continue;
-            entry.touched = now; entry.helped = now; entry.wants_help = false;
-            entry.hints[step] = std::max<std::size_t>(entry.hints[step], 1);
+    if (auto_intervene) {
+        // Many students stuck on the same step means the explanation was the problem, not the students:
+        // say it once to everyone instead of repeating it privately.
+        std::vector<std::size_t> stuck(plan_->steps.size());
+        for (const auto& [student, entry] : entries_) if (stalled(entry, now) || entry.wants_help) if (const auto step = current_step(entry)) ++stuck[*step];
+        for (std::size_t step = 0; step < stuck.size(); ++step) {
+            const bool many = stuck[step] >= class_stall_minimum
+                && static_cast<double>(stuck[step]) >= class_stall_share * static_cast<double>(entries_.size());
+            if (!many || class_hinted_[step]) continue;
+            class_hinted_[step] = true;
+            out.push_back({Kind::class_hint, {}, step, 0, "「" + plan_->steps[step].label + "」で手が止まっている人が多いので、全員に向けて話します。" + model_->hint(*plan_, step, 0)});
+            for (auto& [student, entry] : entries_) {
+                if (current_step(entry) != step || !(stalled(entry, now) || entry.wants_help)) continue;
+                entry.touched = now; entry.helped = now; entry.wants_help = false;
+                entry.hints[step] = std::max<std::size_t>(entry.hints[step], 1);
+            }
         }
     }
     for (auto& [student, entry] : entries_) {
@@ -79,7 +81,7 @@ std::vector<AssignmentBoard::Intervention> AssignmentBoard::monitor(Millis now) 
             continue;
         }
         if (entry.wants_help) { entry.wants_help = false; out.push_back(next_hint(student, entry, *step, now)); continue; }
-        if (entry.escalated) continue;
+        if (!auto_intervene || entry.escalated) continue;
         if (!entry.started) {
             if (!entry.nudged && now - entry.touched >= start_grace_ms) {
                 entry.nudged = true; entry.touched = now;

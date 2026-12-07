@@ -29,7 +29,8 @@ public:
     void request_help(const std::string& student, Millis now);
     // Call on every tick. Each returned intervention is produced once; repeated calls stay quiet
     // until the student's situation changes or the next stall interval passes.
-    std::vector<Intervention> monitor(Millis now);
+    // When auto_intervene is false (discussion mode), only explicit help requests and completion praise fire.
+    std::vector<Intervention> monitor(Millis now, bool auto_intervene = true);
     const AssignmentPlan& plan() const { return *plan_; }
     Json brief() const;                               // what students see
     Json progress(const std::string& student) const;  // one student's checklist

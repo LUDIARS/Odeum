@@ -4,6 +4,7 @@
 #include "conduct.hpp"
 #include "questions.hpp"
 #include "reports.hpp"
+#include "struggle.hpp"
 #include "timeline_player.hpp"
 #include "voice.hpp"
 #include <functional>
@@ -66,9 +67,15 @@ private:
     std::uint64_t demo_seq_ = 0;                   // grows with every demo cue, so a tool can tell old from new
     QuestionBoard questions_;
     TroubleReports reports_;
+    StruggleDesk struggle_;
     Conduct conduct_;
     VoiceDesk voice_;
     SpeakerRegistry speakers_;
+    Millis activity_opened_at_ = 0;
+    std::map<std::string, std::size_t> activity_hints_given_;
+    std::set<std::string> activity_stuck_students_;
+    std::set<std::string> activity_nudged_;
+    bool activity_class_hint_sent_ = false;
     bool dirty_ = true;                            // console snapshot is out of date
     Millis last_snapshot_ = -snapshot_interval_ms;
 
@@ -83,20 +90,22 @@ private:
     void hear(Outbox& out, const Student& from, const std::string& text, Millis now);
     void report_trouble(Outbox& out, const Student& from, const std::string& text);
     void ask_for_help(Outbox& out, const Student& from, Millis now);
+    void respond_push(Outbox& out, const Student& from, const Json& message, Millis now);
+    void activity_stuck(Outbox& out, const Student& from, const Json& message, Millis now);
     void apply(Outbox& out, const std::string& student, const Conduct::Verdict& verdict, Millis now);
     bool allowed_to_post(Outbox& out, const Student& from, Millis now);
 
     // classroom_cues.cpp: what the timeline and the operator drive
     void run(Outbox& out, const Cue& cue, Millis now);
-    void open_activity(Outbox& out, const std::string& id);
+    void open_activity(Outbox& out, const std::string& id, Millis now);
     void close_activity(Outbox& out);
-    void reveal_activity(Outbox& out);
+    void reveal_activity(Outbox& out, Millis now);
     void assign(Outbox& out, const std::string& id, Millis now);
     void close_assignment(Outbox& out);
     void share_questions(Outbox& out, const std::vector<std::string>& ids, bool by_operator);
     void question_status(Outbox& out, const std::string& id);   // each asker / me-too gets their own view of it
     void dismiss_question(Outbox& out, const std::string& id);
-    void mark_unresolved(Outbox& out, const Student& from, const std::string& id);
+    void mark_unresolved(Outbox& out, const Student& from, const std::string& id, Millis now);
     void tell_unanswered(Outbox& out);
     void acknowledge_report(Outbox& out, const std::string& id);
     void reply_report(Outbox& out, const std::string& id, const std::string& text);

@@ -14,11 +14,16 @@ const char* intervention_name(AssignmentBoard::Kind kind) {
 }
 }
 
-void Classroom::open_activity(Outbox& out, const std::string& id) {
+void Classroom::open_activity(Outbox& out, const std::string& id, Millis now) {
     const auto plan = find_activity(plot_, id);
     if (!plan) throw ProtocolError("unknown_activity", "Unknown activity");
     close_activity(out);  // only one question is on screen at a time
     activity_.emplace(*plan, *model_);
+    activity_opened_at_ = now;
+    activity_hints_given_.clear();
+    activity_stuck_students_.clear();
+    activity_nudged_.clear();
+    activity_class_hint_sent_ = false;
     dirty_ = true;
     out.push_back(to_all({{"type", "activity.open"}, {"activity", activity_->prompt()}}));
 }
@@ -28,7 +33,7 @@ void Classroom::close_activity(Outbox& out) {
     dirty_ = true;
     out.push_back(to_all({{"type", "activity.closed"}, {"id", activity_->plan().id}}));
 }
-void Classroom::reveal_activity(Outbox& out) {
+void Classroom::reveal_activity(Outbox& out, Millis now) {
     if (!activity_ || activity_->state() == Activity::State::revealed) return;
     close_activity(out);
     activity_->reveal();
@@ -36,8 +41,24 @@ void Classroom::reveal_activity(Outbox& out) {
     dirty_ = true;
     out.push_back(to_all({{"type", "activity.reveal"}, {"results", activity_->results()}}));
     // Everyone sees the class result; each student also gets a word about their own answer.
-    for (const auto& [id, who] : students_)
-        if (who.connections > 0 && !conduct_.ejected(id)) out.push_back(to_student(id, {{"type", "activity.personal"}, {"result", activity_->personal(id)}}));
+    for (const auto& [id, who] : students_) {
+        if (who.connections == 0 || conduct_.ejected(id)) continue;
+        const auto personal = activity_->personal(id);
+        out.push_back(to_student(id, {{"type", "activity.personal"}, {"result", personal}}));
+        const bool answered = personal.value("answered", false);
+        const bool missed = !answered || (personal.contains("correct") && !personal.at("correct").get<bool>());
+        const bool repeated = struggle_.record_activity_outcome(id, missed, now);
+        if (missed) {
+            if (auto offer = struggle_.offer_for(id, "activity_missed", "activity_reveal:" + activity_->plan().id,
+                    activity_->plan().prompt, "さきほどの問いかけを一緒に確認しますか？", activity_->plan().hints, now)) {
+                out.push_back(to_student(id, {{"type", "push.offer"}, {"offer", std::move(*offer)}}));
+            }
+            if (repeated) {
+                out.push_back(to_consoles({{"type", "attention"}, {"student", id}, {"reason", "repeated_activity_misses"},
+                    {"activity_id", activity_->plan().id}}));
+            }
+        }
+    }
 }
 void Classroom::assign(Outbox& out, const std::string& id, Millis now) {
     const auto plan = find_assignment(plot_, id);
@@ -128,15 +149,17 @@ void Classroom::reply_report(Outbox& out, const std::string& id, const std::stri
 void Classroom::answer_question(Outbox& out, const std::string& id, const std::string& text) {
     const auto recipients = questions_.answer(id, text);
     dirty_ = true;
-    for (std::size_t i = 0; i < recipients.size(); ++i)
+    for (std::size_t i = 0; i < recipients.size(); ++i) {
+        struggle_.clear_followup(recipients[i]);
         out.push_back(to_student(recipients[i], {{"type", "reply"}, {"about", "question"}, {"question_id", id}, {"relation", i == 0 ? "asker" : "me_too"},
             {"from", "teacher"}, {"text", "先生からの答え: " + text}}));
+    }
     question_status(out, id);
     if (questions_.shared(id)) out.push_back(to_all({{"type", "question.shared"}, {"question", questions_.shared_view(id)}}));
 }
 void Classroom::supervise(Outbox& out, Millis now) {
     if (!assignment_ || !assignment_active_) return;
-    for (auto& intervention : assignment_->monitor(now)) {
+    for (auto& intervention : assignment_->monitor(now, plot_.mode == LessonMode::exercise)) {
         dirty_ = true;
         Json body{{"type", "hint"}, {"kind", intervention_name(intervention.kind)}, {"step", intervention.step},
             {"level", intervention.level}, {"text", intervention.text}};
@@ -169,6 +192,10 @@ void Classroom::run(Outbox& out, const Cue& cue, Millis now) {
             // section's question, slide and line are over: late joiners must not be shown them.
             close_activity(out);
             activity_.reset();
+            activity_hints_given_.clear();
+            activity_stuck_students_.clear();
+            activity_nudged_.clear();
+            activity_class_hint_sent_ = false;
             slide_ = nullptr; narration_ = nullptr;
             section_ = find_section(plot_, cue.section);
             std::size_t index = 0;
@@ -194,9 +221,9 @@ void Classroom::run(Outbox& out, const Cue& cue, Millis now) {
                 {"watch", cue.detail.at("watch")}}));
             return;
         }
-        case CueKind::activity_open: open_activity(out, cue.detail.at("id")); return;
+        case CueKind::activity_open: open_activity(out, cue.detail.at("id"), now); return;
         case CueKind::activity_close: if (activity_ && cue.detail.at("id") == activity_->plan().id) close_activity(out); return;
-        case CueKind::activity_reveal: if (activity_ && cue.detail.at("id") == activity_->plan().id) reveal_activity(out); return;
+        case CueKind::activity_reveal: if (activity_ && cue.detail.at("id") == activity_->plan().id) reveal_activity(out, now); return;
         case CueKind::assignment_assign: assign(out, cue.detail.at("id"), now); return;
         case CueKind::assignment_check: {
             if (!assignment_ || !assignment_active_) return;
@@ -207,7 +234,10 @@ void Classroom::run(Outbox& out, const Cue& cue, Millis now) {
             return;
         }
         case CueKind::assignment_close: if (assignment_ && cue.detail.at("id") == assignment_->plan().id) close_assignment(out); return;
-        case CueKind::questions_share: share_questions(out, questions_.share_best(), false); return;
+        case CueKind::questions_share:
+            if (plot_.mode == LessonMode::discussion || plot_.push.private_questions) return;
+            share_questions(out, questions_.share_best(), false);
+            return;
         case CueKind::section_end: return;
         case CueKind::lesson_end:
             tell_unanswered(out);
@@ -221,6 +251,21 @@ Outbox Classroom::tick(Millis now) {
     for (const auto& cue : player_.due(now)) run(out, cue, now);
     for (const auto& id : conduct_.expire(now)) { dirty_ = true; out.push_back(to_student(id, standing_json(id, now))); }
     supervise(out, now);
+    if (plot_.mode == LessonMode::exercise && activity_ && activity_->state() == Activity::State::open) {
+        const Millis nudge_ms = static_cast<Millis>(activity_->plan().seconds) * 1000
+            * plot_.push.activity_nudge_percent / 100;
+        if (now - activity_opened_at_ >= nudge_ms) {
+            for (const auto& [sid, who] : students_) {
+                if (who.connections == 0 || conduct_.ejected(sid) || activity_->answered(sid) || activity_nudged_.contains(sid)) continue;
+                activity_nudged_.insert(sid);
+                if (auto offer = struggle_.offer_for(sid, "activity_unanswered", "activity:" + activity_->plan().id,
+                        activity_->plan().prompt, "問いかけの回答に迷っていますか？一緒に確認しますか？", activity_->plan().hints, now)) {
+                    dirty_ = true;
+                    out.push_back(to_student(sid, {{"type", "push.offer"}, {"offer", std::move(*offer)}}));
+                }
+            }
+        }
+    }
     if (!voice_.settle(now).empty()) dirty_ = true;
     // The clock itself moves the console view while the lesson runs.
     if (player_.state() == TimelinePlayer::State::running) dirty_ = true;

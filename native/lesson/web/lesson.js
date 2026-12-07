@@ -36,6 +36,7 @@ const ERROR_TEXT = {
   no_answer_yet: 'この質問はすでに先生の回答待ちです。',
   own_question: '自分の質問には「私も知りたい」を押せません。',
   unknown_question: 'その質問はもうありません。',
+  unknown_offer: 'この案内はすでに閉じられています。',
 };
 
 let connection = null;
@@ -43,6 +44,7 @@ let code = '';
 let name = '';
 let activity = null;       // current prompt, or null
 let assignment = null;
+let currentOffer = null;   // active private 3-choice push offer
 let lockTimer = null;
 let assignmentActive = false;
 const myQuestions = new Set();      // question ids this student asked (told by the server)
@@ -102,6 +104,31 @@ function showDemo(message) {
   $('demo').textContent = `先生の画面 (配信・教室のスクリーン) で実演中: ${what} (${message.enabled ? 'ON' : 'OFF'})。${watch}`;
 }
 
+function maybeNotify() {
+  if (!$('notify-optin')?.checked) return;
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !document.hidden) return;
+  try { new Notification('Odeum 授業', { body: '先生からあなたへ新しい案内が届きました。' }); } catch { /* ignore */ }
+}
+
+// ---- private 3-choice push offer ----
+function showPushOffer(offer) {
+  currentOffer = offer;
+  $('push-offer-topic').textContent = offer.topic ?? '';
+  $('push-offer-prompt').textContent = offer.prompt ?? '一緒に確認しますか？';
+  $('push-offer').hidden = false;
+  maybeNotify();
+}
+function hidePushOffer() {
+  currentOffer = null;
+  $('push-offer').hidden = true;
+  $('push-offer-topic').textContent = '';
+  $('push-offer-prompt').textContent = '';
+}
+function respondPush(choice) {
+  if (!currentOffer) return;
+  send({ type: 'push.respond', id: currentOffer.id, choice });
+}
+
 // ---- private feed ----
 // A private message must be noticed by a student who is busy answering, without taking the
 // keyboard away: the list is a live region, and a note at the bottom of the screen says how many
@@ -134,6 +161,7 @@ function addPrivate(kind, text) {
   while (list.children.length > PRIVATE_KEEP) list.lastElementChild.remove();
   if (!privateVisible) { item.classList.add('ls-new'); unseenPrivate += 1; }
   privateNotice();
+  maybeNotify();
   speak(text);
 }
 
@@ -189,6 +217,7 @@ function acknowledge(message) {
 }
 function setActivityOpen(open, note) {
   $('activity-send').disabled = !open;
+  $('activity-stuck').disabled = !open;
   $('activity-text').disabled = !open;
   for (const input of $('activity-choices').querySelectorAll('input')) input.disabled = !open;
   $('activity-state').textContent = note ?? (open ? '' : '締め切りました。');
@@ -493,6 +522,7 @@ function applyWelcome(message) {
   $('entry').hidden = true;
   $('stage').hidden = false;
   $('lesson-title').textContent = message.lesson.title;
+  $('lesson-mode').textContent = message.lesson.mode === 'discussion' ? '議論モード' : '演習モード';
   $('prep').href = `/v1/prep.pptx?plot=${encodeURIComponent(message.lesson.id)}`;
   const state = message.state;
   const current = message.lesson.sections.findIndex((section) => section.id === state.section);
@@ -519,6 +549,7 @@ function applyWelcome(message) {
   ownReports.clear();
   for (const report of state.my_reports ?? []) ownReports.set(report.id, report);
   renderOwnReports();
+  if (state.push_offer) showPushOffer(state.push_offer); else hidePushOffer();
   showConduct(state.conduct);
 }
 
@@ -547,6 +578,13 @@ const handlers = {
   'tool.linked': toolLinked,
   'tool.unlinked': toolUnlinked,
   hint: (m) => addPrivate(m.kind === 'class_hint' ? '全員へ' : m.kind === 'praise' ? 'できました' : 'ヒント', m.text),
+  'push.offer': (m) => showPushOffer(m.offer),
+  'push.ack': (m) => {
+    const label = m.choice === 'hint' ? 'ヒント' : m.choice === 'consult' ? '相談' : '確認';
+    if (m.text) addPrivate(label, m.text);
+    if (m.closed) hidePushOffer();
+  },
+  'push.clear': () => hidePushOffer(),
   reply: (m) => (m.about === 'question' ? questionReply(m) : addPrivate(REPLY_KIND[m.about] ?? '返事', m.text)),
   'question.shared': (m) => addShared(m.question),
   'question.status': (m) => questionStatus(m.question),
@@ -623,6 +661,34 @@ $('tool-copy').addEventListener('click', async () => {
   catch { $('tool-string').select(); toast('選択しました。コピーしてください'); }
 });
 $('help').addEventListener('click', () => { if (assignment) send({ type: 'help', assignment_id: assignment.id }); });
+$('activity-stuck').addEventListener('click', () => { if (activity) send({ type: 'activity.stuck', activity_id: activity.id }); });
+$('push-hint').addEventListener('click', () => respondPush('hint'));
+$('push-consult').addEventListener('click', () => respondPush('consult'));
+$('push-continue').addEventListener('click', () => respondPush('continue'));
+$('notify-optin').addEventListener('change', async () => {
+  if (!$('notify-optin').checked) return;
+  if (!('Notification' in window)) {
+    $('notify-optin').checked = false;
+    toast('このブラウザはデスクトップ通知に対応していません。', 'error');
+    return;
+  }
+  if (Notification.permission === 'denied') {
+    $('notify-optin').checked = false;
+    toast('ブラウザの通知が許可されていません。', 'error');
+    return;
+  }
+  if (Notification.permission === 'default') {
+    try {
+      const result = await Notification.requestPermission();
+      if (result !== 'granted') {
+        $('notify-optin').checked = false;
+        toast('通知の許可が得られませんでした。', 'error');
+      }
+    } catch {
+      $('notify-optin').checked = false;
+    }
+  }
+});
 $('say-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const text = $('say').value.trim();

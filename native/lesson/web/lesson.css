@@ -71,6 +71,9 @@ label { display: grid; gap: 4px; font-size: 0.95rem; }
 .ls-demo { font-size: 0.9rem; padding: 8px 12px; border-radius: 10px; background: var(--ls-accent-soft); color: var(--ls-accent); }
 .ls-points { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
 .ls-activity { border-color: var(--ls-accent); }
+.ls-push { border-color: var(--ls-warn); background: var(--ls-warn-soft); }
+.ls-push .ls-prompt { font-size: 1.05rem; }
+.co-bar input[type="number"] { width: 88px; }
 .ls-prompt { font-size: 1.15rem; font-weight: 700; }
 .ls-code { margin: 0; padding: 12px; border-radius: 10px; background: var(--ls-bg); border: 1px solid var(--ls-line); font: 0.95rem/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; overflow-x: auto; white-space: pre; }
 .ls-choices { display: grid; gap: 8px; }

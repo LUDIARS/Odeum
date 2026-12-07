@@ -141,7 +141,16 @@ std::string Server::from_console(Connection* connection, const std::string& curr
         };
         if (type == "catalog") connection->send(school_.catalog());
         else if (type == "class.open") {
-            const auto opened = school_.open(message.value("plot", std::string()));
+            std::optional<LessonMode> mode;
+            if (const auto found = message.find("mode"); found != message.end() && !found->is_null()) {
+                if (!found->is_string()) throw ProtocolError("invalid_message", "Invalid lesson mode");
+                const auto& raw = found->get_ref<const std::string&>();
+                if (!raw.empty()) {
+                    mode = parse_lesson_mode(raw);
+                    if (!mode) throw ProtocolError("invalid_message", "Invalid lesson mode");
+                }
+            }
+            const auto opened = school_.open(message.value("plot", std::string()), mode);
             for (const auto& [console, unused] : consoles_) console->send(school_.catalog());
             attach(opened.id);
         }

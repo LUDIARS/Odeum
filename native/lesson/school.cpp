@@ -31,14 +31,16 @@ const Plot* School::plot(std::string_view id) const {
     for (const auto& plot : catalog_) if (plot.id == id) return &plot;
     return nullptr;
 }
-School::Opened School::open(const std::string& plot_id) {
+School::Opened School::open(const std::string& plot_id, std::optional<LessonMode> mode) {
     const auto found = plot(plot_id);
     if (!found) throw ProtocolError("unknown_plot", "Unknown course");
     if (classes_.size() >= max_classes) throw ProtocolError("capacity", "Too many classes are running");
     auto code = random_join_code();
     while (codes_.contains(code)) code = random_join_code();
     const auto id = "c" + std::to_string(++next_);
-    classes_.emplace(id, Running{code, std::make_unique<Classroom>(*found, model_, random_token, max_students_)});
+    auto chosen = *found;
+    if (mode) chosen.mode = *mode;
+    classes_.emplace(id, Running{code, std::make_unique<Classroom>(std::move(chosen), model_, random_token, max_students_)});
     codes_.emplace(code, id);
     return {id, code};
 }
@@ -66,9 +68,10 @@ std::string School::resolve(std::string_view code, Millis now) {
 Json School::catalog() const {
     Json plots = Json::array(), classes = Json::array();
     for (const auto& plot : catalog_) plots.push_back({{"id", plot.id}, {"title", plot.title}, {"subtitle", plot.subtitle},
-        {"minutes", plot.minutes}, {"engine", plot.engine}});
+        {"minutes", plot.minutes}, {"engine", plot.engine}, {"mode", lesson_mode_name(plot.mode)}});
     for (const auto& [id, running] : classes_) classes.push_back({{"id", id}, {"code", running.code},
-        {"plot", running.classroom->plot().id}, {"title", running.classroom->plot().title}});
+        {"plot", running.classroom->plot().id}, {"title", running.classroom->plot().title},
+        {"mode", lesson_mode_name(running.classroom->plot().mode)}});
     return {{"type", "catalog"}, {"plots", std::move(plots)}, {"classes", std::move(classes)}, {"model", model_->name()}};
 }
 std::vector<std::pair<std::string, Outbox>> School::tick(Millis now) {

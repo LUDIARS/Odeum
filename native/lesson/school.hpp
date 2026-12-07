@@ -10,7 +10,7 @@ public:
     static constexpr std::size_t max_classes = 8, max_failures_per_minute = 30;
     struct Opened { std::string id, code; };
     School(std::vector<Plot> catalog, std::shared_ptr<const LessonModel> model, std::size_t max_students);
-    Opened open(const std::string& plot_id);          // throws unknown_plot / capacity
+    Opened open(const std::string& plot_id, std::optional<LessonMode> mode = std::nullopt); // throws unknown_plot / capacity
     void close(const std::string& class_id);
     Classroom& classroom(const std::string& class_id); // throws unknown_class
     // Join code as typed by a student -> class id. Wrong codes are throttled across the service

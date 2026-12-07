@@ -11,6 +11,14 @@ namespace odeum::lesson {
 // a delivered model may read `label` instead.
 struct RubricPoint { std::string id, label; std::vector<std::string> keywords; };
 
+enum class LessonMode { exercise, discussion };
+struct PushPolicy {
+    std::size_t failure_threshold = 2;   // 1..20 consecutive failures before offering help
+    int activity_nudge_percent = 50;     // 10..95 percent of activity duration before nudging unanswered students
+    int cooldown_seconds = 120;          // 15..1800 seconds to stay quiet after "continue"
+    bool private_questions = false;      // suppress automatic class-wide question sharing
+};
+
 // choice: pick from options. text: short answer with expected points.
 // missing: "what is missing from this implementation?" (expected points are the removed parts).
 // open: no right answer; points are perspectives used only to group what the class said.
@@ -24,6 +32,7 @@ struct ActivityPlan {
     std::vector<int> correct;      // choice only; empty means a survey without a right answer
     bool multi = false;            // choice only
     std::vector<RubricPoint> points;
+    std::vector<std::string> hints; // optional progressive hints for stuck students (never on the prep sheet)
     std::size_t min_points = 1;    // text / missing: points needed to count as "got it"
     int seconds = 120;
 };
@@ -60,6 +69,8 @@ struct Section {
 struct Plot {
     std::string id, title, subtitle, engine, reference, audience;
     int minutes = 60;
+    LessonMode mode = LessonMode::exercise;
+    PushPolicy push;
     std::vector<std::string> goals, preparation;
     std::vector<Term> vocabulary;
     std::vector<Section> sections;
@@ -70,6 +81,8 @@ struct Plot {
 };
 // Throws ProtocolError("invalid_plot") naming the offending field.
 Plot parse_plot(const Json& document);
+std::string_view lesson_mode_name(LessonMode mode);
+std::optional<LessonMode> parse_lesson_mode(std::string_view name);
 std::string_view activity_kind_name(ActivityKind kind);
 const Section* find_section(const Plot& plot, std::string_view id);
 const ActivityPlan* find_activity(const Plot& plot, std::string_view id);

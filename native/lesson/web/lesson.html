@@ -29,11 +29,23 @@
         <p id="section-title" class="ls-section"></p>
       </div>
       <div class="ls-head-side">
+        <span id="lesson-mode" class="co-tag"></span>
         <p id="status" class="ls-status" role="status"></p>
         <a id="prep" class="ls-link" href="#" download>予習シート (pptx)</a>
       </div>
     </header>
     <p id="conduct" class="ls-conduct" role="alert" hidden></p>
+
+    <section id="push-offer" class="ls-card ls-push" hidden aria-labelledby="push-offer-heading" aria-live="polite">
+      <h2 id="push-offer-heading">一緒に確認しますか？（あなただけに表示）</h2>
+      <p id="push-offer-topic" class="ls-note"></p>
+      <p id="push-offer-prompt" class="ls-prompt"></p>
+      <div class="ls-row">
+        <button type="button" id="push-hint">ヒントを見る</button>
+        <button type="button" id="push-consult" class="ls-secondary">講師に相談する</button>
+        <button type="button" id="push-continue" class="ls-secondary">自分で続ける</button>
+      </div>
+    </section>
 
     <section class="ls-card" aria-labelledby="teacher-heading">
       <h2 id="teacher-heading">先生 — バン子</h2>
@@ -60,6 +72,7 @@
         <textarea id="activity-text" rows="4" maxlength="400" hidden></textarea>
         <div class="ls-row">
           <button type="submit" id="activity-send">答える</button>
+          <button type="button" id="activity-stuck" class="ls-secondary">わからない（ヒントを見る）</button>
           <span id="activity-state" class="ls-note"></span>
         </div>
       </form>
@@ -103,6 +116,7 @@
 
     <section id="private-card" class="ls-card" aria-labelledby="private-heading">
       <h2 id="private-heading">先生からあなたへ</h2>
+      <label class="ls-inline"><input id="notify-optin" type="checkbox">デスクトップ通知を受け取る</label>
       <ul id="private" class="ls-feed" role="log" aria-live="polite" aria-relevant="additions"><li class="ls-note">ここには、あなただけに向けたヒントや質問の答えが届きます。</li></ul>
     </section>
 

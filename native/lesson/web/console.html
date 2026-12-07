@@ -18,12 +18,20 @@
     </div>
     <div class="co-bar">
       <label>コース<select id="plots"></select></label>
+      <label>授業モード
+        <select id="open-mode">
+          <option value="">コース既定</option>
+          <option value="exercise">演習モード</option>
+          <option value="discussion">議論モード</option>
+        </select>
+      </label>
       <button type="button" id="open">開講する</button>
       <label>開講中の授業<select id="classes"></select></label>
       <a id="prep" class="ls-link" href="#" download>予習シート (pptx)</a>
     </div>
     <div id="class-bar" class="co-bar" hidden>
       <span class="ls-note">参加コード</span><span id="code" class="co-code"></span>
+      <span id="class-mode" class="co-tag"></span>
       <label class="ls-inline"><input id="entry-lock" type="checkbox">入室を締め切る</label>
       <button type="button" id="close" class="ls-danger-button">授業を閉じる</button>
     </div>
@@ -98,6 +106,16 @@
           <button type="button" id="assignment-close" class="ls-secondary">終える</button>
           <span id="assignment-state" class="ls-note"></span>
         </div>
+      </section>
+
+      <section class="ls-card" aria-labelledby="push-heading">
+        <h2 id="push-heading">つまずき支援（3 択プッシュ）</h2>
+        <p id="push-mode-note" class="ls-note"></p>
+        <div id="push-controls" class="co-bar" hidden>
+          <label>失敗回数しきい値<input id="push-threshold" type="number" min="1" max="20" value="2"></label>
+          <button type="button" id="push-config-apply" class="ls-secondary">しきい値を反映</button>
+        </div>
+        <p id="push-metrics" class="ls-note" hidden></p>
       </section>
 
       <section class="ls-card" aria-labelledby="questions-heading">

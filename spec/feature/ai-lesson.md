@@ -147,7 +147,7 @@ pptx は OOXML を直接書き、ZIP は無圧縮。時刻を埋め込まない�
 | --- | --- |
 | `POST /v1/tool/pair` `{link, tool}` | → `{token, role: student \| presenter, class: {title}, poll_ms}`。`link_not_found` (404) / `rate_limited` (429) |
 | `GET /v1/tool/state` (`Authorization: Bearer`) | → `{role, class, features, assignment, demo}`。無効なトークンは `tool_unlinked` (401) |
-| `POST /v1/tool/progress` `{assignment_id, step, done: true}` | 生徒の道具だけ。`not_assigned` (409) / `forbidden_role` (403)。`done: false` は受け付けない |
+| `POST /v1/tool/progress` `{assignment_id, step, done: true}` または `{status: "failed" \| "passed", assignment_id+step \| test}` | 生徒の道具だけ。`not_assigned` (409) / `forbidden_role` (403)。`status` 未指定時は `done: true` 必須（`done: false` は拒否）。`status` 指定時は `StruggleDesk` の連続失敗／成功を記録し、演習モードでしきい値到達時に本人のみへ `push.offer` を送る |
 
 - POST は `Content-Type: application/json`、本文 4 KiB まで (JSON は値 64 個・入れ子 4 段まで。超えたら `invalid_request` (400))。Host / Origin の検査は他の経路と同じ (別サイトからは呼べない)。
 - `features`: 実演の名前 → ゲームの bool 変数名 (プロットの `tool.features`)。
@@ -303,9 +303,28 @@ Ergo のサンプル `examples/lesson_action_feel` (仕様は Ergo `spec/feature
 スクロールできるよう、知らせの高さだけ下に余白を取る。各操作の確かめの表示 (トースト) は、その操作でサーバが実際にしたことだけを言う
 (「まだ分からない」→ 先生の回答待ちに戻した、「私も知りたい」→ 受け付けた、「質問する」→ 送った)。
 
+## 授業モード切替とつまずき検知・3 択プッシュ
+
+授業前に **演習モード (`exercise`)** と **議論モード (`discussion`)** を選択できる。プロットの `mode`（既定 `exercise`）と `push` 設定（`failure_threshold`: 1..20 既定 2、`activity_nudge_percent`: 10..95 既定 50、`cooldown_seconds`: 15..1800 既定 120、`private_questions`: 既定 `false`）、および `activity.hints`（最大 5 件・各 400 字、予習シートには一切出力しない）で制御し、操作卓の開講時 (`class.open` の任意 `mode`) にも上書きできる。
+
+- **議論モード (`discussion`) のハード不変条件**:
+  - 自動つまずき判定・自動 `push.offer` は一切発火させない（連続失敗・問いかけ未回答・結果不正解・課題滞留・質問未解決のいずれでも自動提案しない）。
+  - `AssignmentBoard` の自動声かけ（未着手／滞留・全体ヒント）も抑止し、本人が明示的に `help`／質問したときのみ応答する。
+  - タイムラインの自動 `questions.share`（`share_best`）では質問を教室全体へ投影しない（`push.private_questions: true` の場合も同様）。
+- **演習モード (`exercise`) のつまずき検知と個別 3 択プッシュ (`core/struggle.*`)**:
+  - 同じテスト／課題手順の連続失敗（`POST /v1/tool/progress` の `status: "failed"` が `failure_threshold` 回以上。`status: "passed"` または `done: true` でリセット）、問いかけ開始から `seconds * activity_nudge_percent / 100` 経過時の未回答 (`activity_unanswered`)、結果発表後の無回答／不正解 (`activity_missed`)、質問の「まだ分からない」 (`question_unresolved`) を検知すると、対象学生の個別画面だけ（`Audience::student`、教室全体へは投影しない）に `push.offer`（1 生徒あたり同時 1 件まで）を提示する。
+  - 生徒は `push.respond` `{id, choice: "hint" | "consult" | "continue"}`（発言停止中でも利用可）で応答する:
+    - `hint`: 段階ヒントを 1 つ返す（用意ヒントが無ければ一歩目の確認ヒント。出し切ったら `exhausted=true` で操作卓へ `attention` (`push_hints_exhausted`)＋要フォロー）。再開時間計測を開始。
+    - `consult`: `consult_requested` / `needs_followup` を立てて操作卓へ `attention` (`push_consult_requested`) を通知。再開時間計測を開始。
+    - `continue`: `cooldown_seconds` のあいだ自動再提案を抑止して静かに閉じる。
+  - 問いかけ中の「わからない（ヒントを見る）」(`activity.stuck` `{activity_id}`、発言停止中でも利用可) は段階ヒントを個別返信し、枯渇時は `push_hints_exhausted` を通知する。演習モードで接続中生徒の 3 人以上かつ 4 割以上がつまずいたら全体へ `class_hint` を 1 回だけ送る。
+  - 2 問連続して問いかけに無回答または不正解だった場合は `needs_followup` を立てて操作卓へ `attention` (`repeated_activity_misses`) を通知する（正解・`open` 回答でリセット、`student.tell` / `questions.answer` でフォロー解除）。
+  - 支援応答（`hint` / `consult`）後に次の操作・回答（回答・課題進捗・ツール報告・質問・発話）へ戻るまでの経過時間をメモリ上で計測し、操作卓スナップショットの `push`（提案数・3 択内訳・再開件数・平均再開時間 `avg_resume_ms`、匿名カウントのみ）で確認できる。操作卓コマンド `push.config` で `failure_threshold` / `cooldown_seconds` を実行時に調整できる。
+  - 生徒ページの `welcome` には `lesson.mode` と `state.push_offer`（再接続復元用）を含める。「先生からあなたへ」には任意同意のデスクトップ通知トグルを備え、許可済みかつ `document.hidden` のときのみ最小限の文言で通知する。
+
 ## 個人データ
 
-表示名・回答・質問・発話は授業が動いている間だけメモリに持ち、ファイルにも DB にも書かない。授業を閉じるかプロセスを
+表示名・回答・質問・発話・プッシュ提案本文は授業が動いている間だけメモリに持ち、ファイルにも DB にも書かない。授業を閉じるかプロセスを
 終えると消える。音声そのものはサーバに送らない (音量の数値だけ)。ログに名前と本文を出さない。
 
 ## ビルドと検証

@@ -8,6 +8,7 @@ namespace odeum::lesson {
 namespace {
 constexpr std::size_t max_sections = 40, max_points = 30, max_list = 40, max_choices = 6, max_steps = 20;
 constexpr std::array kind_names{"choice", "text", "missing", "open"};
+constexpr std::array mode_names{"exercise", "discussion"};
 
 [[noreturn]] void invalid(const std::string& where) { throw ProtocolError("invalid_plot", "Invalid plot: " + where); }
 
@@ -103,6 +104,7 @@ ActivityPlan activity(const Json& source, const std::string& where, std::set<std
     plan.code = text(source, "code", 4000, where, false);
     plan.model_answer = text(source, "model_answer", 1000, where, false);
     plan.explanation = text(source, "explanation", 600, where, false);
+    plan.hints = strings(source, "hints", 5, 400, where);
     plan.seconds = integer(source, "seconds", 15, 1800, 120, where);
     if (plan.kind == ActivityKind::choice) {
         plan.choices = strings(source, "choices", max_choices, 60, where);
@@ -160,6 +162,19 @@ Plot parse_plot(const Json& document) {
     plot.reference = text(document, "reference", 300, "plot", false);
     plot.audience = text(document, "audience", 200, "plot", false);
     plot.minutes = integer(document, "minutes", 5, 480, 60, "plot");
+    if (const auto found = document.find("mode"); found != document.end()) {
+        if (!found->is_string()) invalid("plot.mode");
+        const auto parsed = parse_lesson_mode(trim(found->get_ref<const std::string&>()));
+        if (!parsed) invalid("plot.mode");
+        plot.mode = *parsed;
+    }
+    if (const auto found = document.find("push"); found != document.end()) {
+        object(*found, "plot.push");
+        plot.push.failure_threshold = static_cast<std::size_t>(integer(*found, "failure_threshold", 1, 20, 2, "plot.push"));
+        plot.push.activity_nudge_percent = integer(*found, "activity_nudge_percent", 10, 95, 50, "plot.push");
+        plot.push.cooldown_seconds = integer(*found, "cooldown_seconds", 15, 1800, 120, "plot.push");
+        plot.push.private_questions = flag(*found, "private_questions", false, "plot.push");
+    }
     plot.goals = strings(document, "goals", max_list, 200, "plot");
     plot.preparation = strings(document, "preparation", max_list, 300, "plot");
     for (const auto& item : list(document, "vocabulary", max_list, "plot")) {
@@ -213,6 +228,12 @@ Plot parse_plot(const Json& document) {
     if (plot.sections.empty()) invalid("plot.sections");
     for (const auto& faq : plot.faq) if (!faq.after.empty() && !activity_ids.contains(faq.after)) invalid("plot.faq.after");
     return plot;
+}
+std::string_view lesson_mode_name(LessonMode mode) { return mode_names.at(static_cast<std::size_t>(mode)); }
+std::optional<LessonMode> parse_lesson_mode(std::string_view name) {
+    if (name == "exercise") return LessonMode::exercise;
+    if (name == "discussion") return LessonMode::discussion;
+    return std::nullopt;
 }
 std::string_view activity_kind_name(ActivityKind kind) { return kind_names.at(static_cast<std::size_t>(kind)); }
 const Section* find_section(const Plot& plot, std::string_view id) {

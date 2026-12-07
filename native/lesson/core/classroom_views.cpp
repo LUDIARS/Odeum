@@ -29,9 +29,10 @@ Json Classroom::welcome(const Student& to, Millis now) const {
         state["assignment"] = assignment_->brief();
         state["assignment"]["done"] = assignment_->progress(to.id).at("done");
     }
+    if (auto offer = struggle_.active_offer_json(to.id); !offer.is_null()) state["push_offer"] = std::move(offer);
     return {{"type", "welcome"}, {"student", to.id}, {"name", to.name}, {"resume", to.resume},
-        {"lesson", {{"id", plot_.id}, {"title", plot_.title}, {"subtitle", plot_.subtitle}, {"engine", plot_.engine}, {"sections", std::move(sections)},
-            {"tool", has_checked_steps(plot_)}}},
+        {"lesson", {{"id", plot_.id}, {"title", plot_.title}, {"subtitle", plot_.subtitle}, {"engine", plot_.engine},
+            {"mode", lesson_mode_name(plot_.mode)}, {"sections", std::move(sections)}, {"tool", has_checked_steps(plot_)}}},
         {"state", std::move(state)}};
 }
 Json Classroom::tool_state(const std::string& id) const {
@@ -59,14 +60,15 @@ Json Classroom::console_snapshot(Millis now) const {
         const auto standing = conduct_.standing(id, now);
         Json entry{{"id", id}, {"name", who.name}, {"connected", who.connections > 0}, {"standing", standing_name(standing)},
             {"points", conduct_.points(id, now)}, {"speaking", voice_.speaking(id, now)},
-            {"answered", activity_ && activity_->answered(id)}};
+            {"answered", activity_ && activity_->answered(id)}, {"followup", struggle_.student_state_json(id)}};
         if (standing == Conduct::Standing::locked) entry["remaining_ms"] = conduct_.locked_until(id) - now;
         if (!progress.is_null() && progress.at("students").contains(id)) entry["progress"] = progress.at("students").at(id);
         students.push_back(std::move(entry));
     }
     Json out{{"type", "snapshot"},
-        {"class", {{"plot", plot_.id}, {"title", plot_.title}, {"entry_locked", entry_locked_}, {"model", model_->name()},
-            {"demo_tool", !plot_.tool_features.empty()}}},
+        {"class", {{"plot", plot_.id}, {"title", plot_.title}, {"mode", lesson_mode_name(plot_.mode)},
+            {"entry_locked", entry_locked_}, {"model", model_->name()}, {"demo_tool", !plot_.tool_features.empty()}}},
+        {"push", struggle_.metrics_json()},
         {"player", {{"state", player_state_name(player_.state())}, {"position_ms", player_.position(now)},
             {"duration_ms", player_.timeline().duration}, {"section", section_ ? Json(section_->id) : Json(nullptr)}}},
         {"students", std::move(students)}, {"speakers", voice_.speakers(now)}, {"questions", questions_.console_list()},
