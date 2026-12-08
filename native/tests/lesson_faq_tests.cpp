@@ -77,6 +77,25 @@ int main() { return run([] {
     if (!problems.empty()) throw std::runtime_error("Prepared answers give away later questions:" + problems);
     check(gated > 0, "The sample course gates some prepared answers");
 
+    // Same spoiler guard across all 12 built-in courses.
+    std::string all_course_problems;
+    for (const auto& course : builtin_plots()) {
+        std::vector<const ActivityPlan*> course_order;
+        for (const auto& section : course.sections) if (section.activity) course_order.push_back(&*section.activity);
+        const auto course_pos = [&](std::string_view id) {
+            for (std::size_t i = 0; i < course_order.size(); ++i) if (course_order[i]->id == id) return static_cast<std::ptrdiff_t>(i);
+            return static_cast<std::ptrdiff_t>(-1);
+        };
+        for (const auto& faq : course.faq) {
+            for (std::size_t i = 0; i < course_order.size(); ++i) {
+                if (!gives_away(*model, faq, *course_order[i])) continue;
+                if (faq.after.empty() || course_pos(faq.after) < static_cast<std::ptrdiff_t>(i))
+                    all_course_problems += "\n  [" + course.id + "] FAQ [" + faq.keywords.front() + "] gives away " + course_order[i]->id + " but has after=\"" + faq.after + "\"";
+            }
+        }
+    }
+    if (!all_course_problems.empty()) throw std::runtime_error("Prepared answers give away later questions:" + all_course_problems);
+
     // The guard itself: it does find the case seen in the third attended run.
     const auto* length = &*std::find_if(plot.faq.begin(), plot.faq.end(), [](const Faq& faq) { return faq.answer.find("威力 ÷ 24 秒") != std::string::npos
         && std::find(faq.keywords.begin(), faq.keywords.end(), "何秒") != faq.keywords.end(); });

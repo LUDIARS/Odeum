@@ -24,7 +24,16 @@ set(ODEUM_LESSON_ASSETS
   "/web/socket.js|${CMAKE_CURRENT_SOURCE_DIR}/../relay/web/socket.js|text/javascript"
   "/courses/action-game.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/action-game.plot.json|application/json"
   "/courses/action-lab.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/action-lab.plot.json|application/json"
-  "/courses/fair-combat.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/fair-combat.plot.json|application/json")
+  "/courses/fair-combat.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/fair-combat.plot.json|application/json"
+  "/courses/mech-game-feel.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/mech-game-feel.plot.json|application/json"
+  "/courses/mech-risk-reward.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/mech-risk-reward.plot.json|application/json"
+  "/courses/mech-fair-combat.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/mech-fair-combat.plot.json|application/json"
+  "/courses/se-separation.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/se-separation.plot.json|application/json"
+  "/courses/se-observer.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/se-observer.plot.json|application/json"
+  "/courses/se-state-machine.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/se-state-machine.plot.json|application/json"
+  "/courses/wf-prototype.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/wf-prototype.plot.json|application/json"
+  "/courses/wf-playtest.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/wf-playtest.plot.json|application/json"
+  "/courses/wf-team-build.plot.json|${CMAKE_CURRENT_SOURCE_DIR}/courses/wf-team-build.plot.json|application/json")
 set(ODEUM_LESSON_ASSET_FILES "")
 set(ODEUM_LESSON_ASSET_LIST "")
 foreach(entry IN LISTS ODEUM_LESSON_ASSETS)

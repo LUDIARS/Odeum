@@ -10,7 +10,14 @@ AI が進行する授業を Odeum の上で行うためのサービス。授業�
 配信映像の埋め込みではない。仕様は [教室表示](ai-lesson-classroom.md)。
 
 - 置き場所: `native/lesson/` (C++20、`odeum_protocol`・`odeum_relay_state`・Boost.Beast を利用)
-- サンプル教材: `native/lesson/courses/action-game.plot.json`「アクションゲームの作り方」(Ergo Studio、90 分)。
+- 組み込み教材（計 12 コース）:
+  - **Ergo 向け 3 コース（既存維持）**: `action-game`（アクションゲームの作り方・90 分）、`action-lab`（アクションゲーム実験室・90 分）、`fair-combat`（強い敵と、理不尽な敵の違い・30 分）。
+  - **Unity 向け 3 軸 × 3 本（計 9 コース、`GLabAI_Unity.pdf` 準拠）**:
+    - 軸 1（ゲームプレイメカニクス）: `mech-game-feel`（90 分・演習）、`mech-risk-reward`（60 分・議論）、`mech-fair-combat`（90 分・演習）
+    - 軸 2（ソフトウェアエンジニアリング）: `se-separation`（90 分・演習）、`se-observer`（90 分・演習）、`se-state-machine`（90 分・演習）
+    - 軸 3（チームビルドワークフロー）: `wf-prototype`（60 分・議論）、`wf-playtest`（90 分・演習）、`wf-team-build`（60 分・議論）
+    - 演習 6 本は `mode: "exercise"`, `push.failure_threshold: 2`, `push.private_questions: true`、各問いかけに段階 `hints`、手動 5 手順課題＋発展課題 `extra`（`check` なし）を備え、議論 3 本は `mode: "discussion"` で自動プッシュ・個人課題を停止する。
+- サンプル教材詳細: `native/lesson/courses/action-game.plot.json`「アクションゲームの作り方」(Ergo Studio、90 分)。
   参考実装は <https://github.com/vtn-team/ActionGameSample> (Unity)。その演出 6 つ (`Setting` の切り替え: ヒットストップ・
   ノックバック・カメラの揺れ・ヒットエフェクト・ダメージの数字・体力ゲージの演出) を抜いた状態を考えさせ、何が足りないかを当てさせる。
   実演と課題は Ergo のサンプルのゲーム `examples/lesson_action_feel` (壁に囲まれたアリーナで敵の波とボスを倒す小さな

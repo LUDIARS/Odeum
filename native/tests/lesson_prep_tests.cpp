@@ -75,6 +75,23 @@ int main() { return run([] {
         check(!explanation.empty() && !has(everything, explanation.substr(0, 60)), "Choice explanations are not on the prep sheet");
     }
 
+    // All 12 built-in courses build valid prep sheets and never leak model answers, explanations, or activity hints.
+    for (const auto& course : builtin_plots()) {
+        const auto course_sheet = build_prep_sheet(course, build_timeline(course, *model));
+        const auto course_files = unzip(write_pptx(course_sheet));
+        std::string slides_xml;
+        for (std::size_t i = 1; i <= course_sheet.slides.size(); ++i)
+            slides_xml += course_files.at("ppt/slides/slide" + std::to_string(i) + ".xml");
+        check(has(slides_xml, course.title), "Prep sheet contains course title");
+        for (const auto& section : course.sections) {
+            if (!section.activity) continue;
+            const auto& act = *section.activity;
+            if (!act.model_answer.empty()) check(!has(slides_xml, act.model_answer), "Prep sheet never leaks model_answer");
+            if (!act.explanation.empty()) check(!has(slides_xml, act.explanation), "Prep sheet never leaks explanation");
+            for (const auto& hint : act.hints) check(!has(slides_xml, hint), "Prep sheet never leaks activity.hints");
+        }
+    }
+
     // Text that needs escaping survives as text.
     PrepSheet tricky{"A & B <tag>", {{SheetSlide::Kind::bullets, "x < y & \"z\"", {}, {"1 > 0"}, {}}}};
     const auto tricky_files = unzip(write_pptx(tricky));

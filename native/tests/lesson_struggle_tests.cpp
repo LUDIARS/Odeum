@@ -104,9 +104,11 @@ int main() { return run([] {
     // ---- 1. Plot parsing: mode, push policy, activity hints, defaults & backward compatibility ----
     {
         for (const auto& plot : builtin_plots()) {
-            check(plot.mode == LessonMode::exercise && plot.push.failure_threshold == 2
-                && plot.push.activity_nudge_percent == 50 && plot.push.cooldown_seconds == 120
-                && !plot.push.private_questions, "Built-in courses default to exercise mode and standard push policy");
+            if (plot.id == "action-game" || plot.id == "action-lab" || plot.id == "fair-combat") {
+                check(plot.mode == LessonMode::exercise && plot.push.failure_threshold == 2
+                    && plot.push.activity_nudge_percent == 50 && plot.push.cooldown_seconds == 120
+                    && !plot.push.private_questions, "Legacy Ergo courses default to exercise mode and standard push policy");
+            }
         }
         auto doc = minimal_doc();
         doc["mode"] = "discussion";

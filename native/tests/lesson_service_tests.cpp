@@ -1,13 +1,15 @@
 #include "lesson_fixture.hpp"
 #include "console_guard.hpp"
+#include "prep_sheet.hpp"
 #include "school.hpp"
+#include "timeline.hpp"
 #include <filesystem>
 #include <fstream>
 using namespace odeum;
 using namespace odeum::lesson;
 
 int main() { return run([] {
-    check(builtin_plots().size() == 3, "Legacy course, graphical lab and reusable follow-up course");
+    check(builtin_plots().size() == 12, "3 Ergo courses plus 9 Unity courses (3 axes x 3)");
     School school(builtin_plots(), std::shared_ptr<const LessonModel>(make_provisional_model()), 60);
     rejects([&] { school.open("nope"); }, "unknown_plot");
     const auto opened = school.open("action-game");
@@ -24,6 +26,45 @@ int main() { return run([] {
         for (const auto& section : plot->sections) minutes += section.minutes;
         check(minutes == plot->minutes, "Course section time matches its advertised length");
         check(!has_checked_steps(*plot), "Offline graphical exercises use honest manual completion");
+    }
+    const auto model = make_provisional_model();
+    for (const auto id : {"mech-game-feel", "mech-fair-combat", "se-separation", "se-observer", "se-state-machine", "wf-playtest"}) {
+        const auto plot = school.plot(id);
+        check(plot != nullptr, "Unity exercise course is registered");
+        check(plot->mode == LessonMode::exercise && plot->minutes == 90, "Unity exercise course is 90 min exercise mode");
+        check(plot->push.private_questions && plot->push.failure_threshold == 2
+            && plot->push.activity_nudge_percent == 50 && plot->push.cooldown_seconds == 120,
+            "Unity exercise course uses private questions and 2-failure threshold");
+        int minutes = 0;
+        std::size_t assignments = 0;
+        for (const auto& section : plot->sections) {
+            minutes += section.minutes;
+            if (section.activity) check(!section.activity->hints.empty(), "Unity exercise activities carry progressive hints");
+            if (section.assignment) {
+                ++assignments;
+                check(section.assignment->steps.size() == 5 && !section.assignment->extra.empty(),
+                    "Unity exercise assignment has 5 steps and stretch goal");
+            }
+        }
+        check(minutes == plot->minutes && assignments == 1 && !has_checked_steps(*plot),
+            "Unity exercise course time, manual 5-step assignment, and no tool checks");
+        const auto timeline = build_timeline(*plot, *model);
+        check(timeline.duration == static_cast<Millis>(plot->minutes) * 60'000, "Unity exercise timeline builds");
+        check(!write_pptx(build_prep_sheet(*plot, timeline)).empty(), "Unity exercise prep sheet builds");
+    }
+    for (const auto id : {"mech-risk-reward", "wf-prototype", "wf-team-build"}) {
+        const auto plot = school.plot(id);
+        check(plot != nullptr, "Unity discussion course is registered");
+        check(plot->mode == LessonMode::discussion && plot->minutes == 60, "Unity discussion course is 60 min discussion mode");
+        int minutes = 0;
+        for (const auto& section : plot->sections) {
+            minutes += section.minutes;
+            check(!section.assignment.has_value(), "Discussion course has no individual assignment");
+        }
+        check(minutes == plot->minutes && !has_checked_steps(*plot), "Unity discussion course time matches and has no checks");
+        const auto timeline = build_timeline(*plot, *model);
+        check(timeline.duration == static_cast<Millis>(plot->minutes) * 60'000, "Unity discussion timeline builds");
+        check(!write_pptx(build_prep_sheet(*plot, timeline)).empty(), "Unity discussion prep sheet builds");
     }
 
     // Wrong codes are throttled service-wide; right codes are not counted.
