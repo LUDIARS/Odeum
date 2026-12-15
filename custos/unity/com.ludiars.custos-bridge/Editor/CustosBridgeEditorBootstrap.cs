@@ -6,6 +6,7 @@
 //   - AssemblyReloadEvents.beforeAssemblyReload と EditorApplication.quitting で停止
 //   - PlayMode 遷移 (playModeStateChanged) で listener は維持、provider だけ切替
 //   - Editor 内では Runtime bootstrap (CustosBridgeRuntime) は動かない (二重 bind 防止)
+//   - Asset Import Worker (別プロセスの Editor) では何もしない (本体 Editor の port を奪わない)
 using UnityEngine;
 using UnityEditor;
 using System;
@@ -27,11 +28,20 @@ namespace Ludiars.Custos.Bridge.Editor
         private static GameObject    _hostGo;
         private static VideoEncoding.H264StreamEncoder _h264Encoder;
         private static H264Streamer  _h264;
+        private static AudioStreamer _audio;
+        private static BridgeStartRetry _startRetry;
+        private static string _lastStartError;
 
         // ── 静的コンストラクタ ────────────────────────────
 
         static CustosBridgeEditorBootstrap()
         {
+            // Asset Import Worker も Editor の domain を読み込むので [InitializeOnLoad] が走る。
+            // ここで listener を開くと、本体 Editor が domain reload で port を手放した隙に worker が
+            // port を握り、本体は開けなくなる。worker は EditorApplication.update を回さないので、
+            // 外からの要求はすべて "main thread timeout" で返り、Play を止められなくなる (§4.2)。
+            if (AssetDatabase.IsAssetImportWorkerProcess()) return;
+
             // /editor/log と /editor/compile-status はブリッジ停止中の出来事も返すので、常に記録する。
             Control.EditorLogBuffer.Install();
             Control.CompileStatusTracker.Install();
@@ -114,6 +124,8 @@ namespace Ludiars.Custos.Bridge.Editor
         private static void StartBridge(BridgeConfig cfg)
         {
             if (_server != null && _server.IsRunning) return;
+            // 開き直し待ちの前回分が残っていれば片付けてから組み直す (メニューで OFF→ON したとき)
+            if (_server != null) StopBridge();
 
             if (cfg.RunInBackground)
                 Application.runInBackground = true;
@@ -168,7 +180,17 @@ namespace Ludiars.Custos.Bridge.Editor
             _h264 = new H264Streamer(_h264Encoder);
             runtimeProvider.SetH264Target(_h264);
             _server.H264Stream = _h264;
-            _server.Start();
+            // 音声配信 (/audio)。タップの付け外しは OnEditorUpdate の Maintain が行う。
+            _audio = new AudioStreamer();
+            _server.AudioStream = _audio;
+            CustosAudioFeed.Bind(_audio);
+            // domain reload 直後は前の listener の port がまだ空いていないことがあるので、開けなければ開き直す (§4.2)
+            _startRetry = new BridgeStartRetry(
+                () => _server != null && _server.TryStart(out _lastStartError),
+                () => _lastStartError,
+                cfg.Port);
+            if (!_server.TryStart(out _lastStartError))
+                _startRetry.Schedule(EditorApplication.timeSinceStartup, _lastStartError);
 
             // quitting で injector も片付ける
             EditorApplication.quitting += () =>
@@ -182,6 +204,8 @@ namespace Ludiars.Custos.Bridge.Editor
 
         private static void StopBridge()
         {
+            _startRetry?.Clear();
+            _startRetry = null;
             _server?.Stop();
             _server = null;
 
@@ -194,6 +218,8 @@ namespace Ludiars.Custos.Bridge.Editor
             _h264Encoder?.Dispose();
             _h264Encoder = null;
             _h264 = null;
+            _audio = null;
+            CustosAudioFeed.Bind(null);
             CustosCapturePublisher.Reset();
         }
 
@@ -202,6 +228,8 @@ namespace Ludiars.Custos.Bridge.Editor
         private static void OnEditorUpdate()
         {
             MainThreadDispatcher.Pump();
+            _audio?.Maintain();
+            _startRetry?.Tick(EditorApplication.timeSinceStartup);
 
             // ストリーム接続中はフレームキャプチャをリクエスト
             // (EditorApplication.update は ~100Hz 程度で呼ばれる)

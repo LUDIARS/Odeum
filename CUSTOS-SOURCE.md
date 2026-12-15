@@ -19,3 +19,11 @@ tracking for the active player, including phone front-camera selection,
 calibration and local gaze overlay. See `spec/feature/mobile-play-eye-tracking.md`.
 This adapts the preserved player source; it does not register or launch a second
 Custos service, replace the native relay, or claim this page is deployed.
+
+2026-12-13: the Unity bridge package `custos/unity/com.ludiars.custos-bridge` was
+replaced with Custos main `df937cd` (Asset Import Worker guard, port retry after domain
+reload, `/audio` and `CustosAudioFeed`; spec §0.0.1 in `custos/spec/feature/unity-bridge.md`)
+and bumped to 0.2.0. Its Unity `.meta` files are now tracked so the package also loads
+from a git URL. From this change on, Odeum is the source of truth for the bridge; the
+copy in the Custos repository is no longer updated. Package name, namespace, menu,
+`custos-bridge.json` and port 17778 are unchanged.

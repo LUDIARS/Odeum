@@ -43,6 +43,25 @@ Custos 本体 (TS) は一切変更せずに Unity アプリ/Editor を遠隔操�
 
 `codec` を付けない `GET /stream` は今までどおり生 BGRA。
 
+### 0.0.1 追加 endpoint: 音声配信 (2026-10-26)
+
+| endpoint | 内容 |
+|---|---|
+| `GET /audio` | 有効な AudioListener のミックス済み音声。本体は `[u32 BE 長さ][i64 BE 時刻µs][u8 チャンネル数]` + PCM s16le (チャンネル交互) の繰り返し、長さ 0 は 1 秒ごとの keepalive。ヘッダ `X-Audio-Format: s16le`、`X-Audio-Rate` (Hz)。ブリッジに音声が組み込まれていなければ 404 |
+
+- 見出しは `/stream?codec=h264` と同じ 13 バイトで、フラグのバイトにチャンネル数を入れる。時刻は Unix 時刻の µs
+  (映像の時刻はエンコーダ起動からの経過なので、両者を合わせるときは受け手の到着時刻で揃える)。
+- 音は `AudioTap` (`OnAudioFilterRead`) が音声スレッドで受け取り、接続ごとのキュー (約 10 秒分) に入れる。キューが溢れた分は送らない。
+- タップは main thread の `AudioStreamer.Maintain()` が 1 秒ごとに付け外しする: `/audio` の接続があって Play 中なら有効な AudioListener に付け
+  (シーンが変わって listener が替われば付け直す)、接続が無くなれば外す。接続が無い間は音を読まない。
+- タップは読むだけで、スピーカーへの出力は変えない。
+- 音が AudioListener を通らないゲーム (独自の音声エンジン・ミドルウェアで鳴らすもの) は、`CustosAudioFeed` で自分のミックスを渡す:
+  `Use(レート)` で宣言すると、その間タップは使わず (付いていれば外す)、`/audio` の `X-Audio-Rate` は宣言の値になる。
+  `IsListening` の間だけ `Push(float[] チャンネル交互, 個数, チャンネル数)` で渡す (どのスレッドからでもよい)。`Release()` でタップに戻る。
+  宣言は Editor のドメイン再読み込み (Play に入るとき) で消えるので、ゲームは Play ごとに宣言し直す。
+  内部では、タップの音は `AudioStreamer.Push`、ゲームの音は `AudioStreamer.PushExternal` (宣言が無ければ捨てる) が受け、
+  どちらも同じ変換 (float → s16le、チャンネル交互で個数がチャンネル数で割り切れないものは捨てる) で各接続のキューへ入れる。
+
 ### 0.1 既存プロトタイプ (prior art / 置き換え対象)
 
 `GameUnity/Assets/Scripts/Editor/Musa/UnityErgoCustosBridge.cs` (port 8687、`[InitializeOnLoad]`、
@@ -321,7 +340,16 @@ HttpListener.GetContext() loop
   (プロジェクト側に自動 ON 用のスクリプトを足さない)。明示的に OFF にした Editor は起動しない。
   `AssemblyReloadEvents.beforeAssemblyReload` と `EditorApplication.quitting` で必ず停止
   (domain reload 後に `[InitializeOnLoad]` が再起動する — プロトタイプ実証済)。
+  domain reload (Play に入るときを含む) の直後は、前の domain の listener の port がまだ解放されて
+  いないことがある。Editor は listener を開けなければ `EditorApplication.update` から 2 秒おきに開き直し、
+  60 秒開けなければ諦めてエラーを出す (`BridgeStartRetry`、`BridgeServer.TryStart`)。
+  一度の失敗で止めると、ブリッジが無いまま次の reload まで戻らず、外から Play を止められなくなる。
   PlayMode 遷移 (`playModeStateChanged`) では listener を維持し、provider だけ切り替える。
+  **Asset Import Worker では起動しない** (`AssetDatabase.IsAssetImportWorkerProcess()`)。worker は
+  Editor の domain を読み込むので `[InitializeOnLoad]` が走るが、ここで listener を開くと本体 Editor が
+  reload で port を手放した隙に worker が port を握る。worker は `EditorApplication.update` を回さないため
+  要求はすべて `main thread timeout` で返り、本体は開き直しも諦めるまで失敗し、外から Play を止められない
+  (Editor を落とすまで戻らない)。
 - **二重 bind 防止**: Editor 内では Editor bootstrap のみが listener を持つ (§1)。
 - **リリースビルド除外**: Runtime asmdef に `defineConstraints: ["UNITY_EDITOR || DEVELOPMENT_BUILD"]`
   を設定し、非 development の Player ビルドからコードごと除外する (テスト機能を本番に同梱しない)。

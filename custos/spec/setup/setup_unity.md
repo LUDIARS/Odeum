@@ -35,26 +35,28 @@
 ```jsonc
 {
   "dependencies": {
-    "com.ludiars.custos-bridge": "file:<Packages から Custos/unity/com.ludiars.custos-bridge への相対パス>"
+    "com.ludiars.custos-bridge": "file:<Packages から Odeum/custos/unity/com.ludiars.custos-bridge への相対パス>"
     // ... 既存の依存はそのまま
   }
 }
 ```
 
 - **GameUnity の具体例** (`E:/Document/Ars/PrivateGame/GameUnity`):
-  `Packages` → `GameUnity` → `PrivateGame` → `Ars` と 3 つ上がって `Custos/...` なので
+  `Packages` → `GameUnity` → `PrivateGame` → `Ars` と 3 つ上がって `Odeum/custos/...` なので
 
   ```json
-  "com.ludiars.custos-bridge": "file:../../../Custos/unity/com.ludiars.custos-bridge"
+  "com.ludiars.custos-bridge": "file:../../../Odeum/custos/unity/com.ludiars.custos-bridge"
   ```
 
-- 絶対パスも可: `"file:E:/Document/Ars/Custos/unity/com.ludiars.custos-bridge"`
+- 絶対パスも可: `"file:E:/Document/Ars/Odeum/custos/unity/com.ludiars.custos-bridge"`
   (リポを跨ぐので移植性は落ちる)。
 
 ### Git URL (安定版・他マシン)
 
+パッケージには .meta を入れてあるので、git URL で読み込んでも資材は無視されない。
+
 ```json
-"com.ludiars.custos-bridge": "https://github.com/LUDIARS/Custos.git?path=unity/com.ludiars.custos-bridge#v0.1.0"
+"com.ludiars.custos-bridge": "https://github.com/LUDIARS/Odeum.git?path=custos/unity/com.ludiars.custos-bridge#custos-bridge-v0.2.0"
 ```
 
 > 追加後、Unity がパッケージを再解決する必要がある。Editor を開けば自動。ヘッドレスなら

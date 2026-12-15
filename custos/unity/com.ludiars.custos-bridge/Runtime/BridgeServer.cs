@@ -96,9 +96,26 @@ namespace Ludiars.Custos.Bridge
         /// </summary>
         public H264Streamer H264Stream { get; set; }
 
+        /// <summary>
+        /// 音声配信 (/audio、AudioListener のミックス済み音声を PCM で送る)。未設定なら /audio は 404。
+        /// <see cref="Start"/> 前に設定する。
+        /// </summary>
+        public AudioStreamer AudioStream { get; set; }
+
         public void Start()
         {
-            if (_isRunning) return;
+            if (!TryStart(out var error))
+                Debug.LogError($"[CustosBridge] Server start failed: {error}");
+        }
+
+        /// <summary>
+        /// listener を開く。開けなければ false と理由を返し、ログは呼び手に任せる
+        /// (domain reload 直後は前の listener の port がまだ解放されていないことがあり、呼び手がやり直す)。
+        /// </summary>
+        public bool TryStart(out string error)
+        {
+            error = null;
+            if (_isRunning) return true;
             try
             {
                 _listener = new HttpListener();
@@ -113,11 +130,15 @@ namespace Ludiars.Custos.Bridge
                 };
                 _listenerThread.Start();
                 Debug.Log($"[CustosBridge] Server started on port {_config.Port}");
+                return true;
             }
             catch (Exception e)
             {
-                Debug.LogError($"[CustosBridge] Server start failed: {e.Message}");
+                try { _listener?.Close(); } catch { }
+                _listener = null;
                 _isRunning = false;
+                error = e.Message;
+                return false;
             }
         }
 
@@ -208,6 +229,10 @@ namespace Ludiars.Custos.Bridge
                 case "/stream":
                     if (req.HttpMethod != "GET") { HttpJson.WriteJson(res, 405, "{\"error\":\"GET only\"}"); return; }
                     HandleStream(ctx);
+                    break;
+                case "/audio":
+                    if (req.HttpMethod != "GET") { HttpJson.WriteJson(res, 405, "{\"error\":\"GET only\"}"); return; }
+                    HandleAudio(ctx);
                     break;
                 case "/stream/keyframe":
                     if (req.HttpMethod != "POST") { HttpJson.WriteJson(res, 405, "{\"error\":\"POST only\"}"); return; }
@@ -438,6 +463,15 @@ namespace Ludiars.Custos.Bridge
                 return;
             }
             StartStreamThread(() => _streamer.StartStream(ctx));
+        }
+
+        // ── /audio ───────────────────────────────────────
+
+        private void HandleAudio(HttpListenerContext ctx)
+        {
+            var audio = AudioStream;
+            if (audio == null) { HttpJson.WriteJson(ctx.Response, 404, "{\"error\":\"audio stream not configured\"}"); return; }
+            StartStreamThread(() => audio.StartStream(ctx));
         }
 
         private void HandleStreamKeyframe(HttpListenerResponse res)

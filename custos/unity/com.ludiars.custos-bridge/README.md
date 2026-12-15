@@ -78,16 +78,18 @@ ffmpeg -f rawvideo -pix_fmt bgra -s WxH -r F -i pipe:0 ...
 
 ### GameUnity / ローカル開発 (local path)
 
+正本は Odeum の `custos/unity/com.ludiars.custos-bridge`。Custos リポのものは更新しない (Custos はアーカイブ予定)。
+
 `Packages/manifest.json` に追加:
 
 ```json
-"com.ludiars.custos-bridge": "file:../../../Custos/unity/com.ludiars.custos-bridge"
+"com.ludiars.custos-bridge": "file:../../../Odeum/custos/unity/com.ludiars.custos-bridge"
 ```
 
 ### Git URL (安定版)
 
 ```json
-"com.ludiars.custos-bridge": "https://github.com/LUDIARS/Custos.git?path=unity/com.ludiars.custos-bridge#v0.1.0"
+"com.ludiars.custos-bridge": "https://github.com/LUDIARS/Odeum.git?path=custos/unity/com.ludiars.custos-bridge#custos-bridge-v0.2.0"
 ```
 
 ## セットアップ

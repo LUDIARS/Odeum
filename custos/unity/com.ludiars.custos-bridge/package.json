@@ -1,6 +1,6 @@
 {
   "name": "com.ludiars.custos-bridge",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Custos Unity Bridge",
   "description": "In-process HTTP bridge that exposes the ergo_custos protocol (/screenshot, /key, /health, /stream) inside the Unity Editor and Player, enabling Custos (remote test runner) to control Unity games without nut-js or window-capture.",
   "unity": "6000.0",
