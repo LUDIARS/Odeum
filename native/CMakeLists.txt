@@ -105,11 +105,18 @@ else()
   FetchContent_MakeAvailable(json boost)
 endif()
 # Lorica: input budgets and target hardening for every native target (job cpp-lorica-20261111).
-# Pass LORICA_SOURCE_DIR for a local checkout; otherwise the pinned commit is fetched.
+# A host that embeds Odeum (Ergo Studio) may already have added Lorica: use its targets, because adding
+# it again would define lorica_boundary twice. Otherwise pass LORICA_SOURCE_DIR for a local checkout, or
+# the pinned commit is fetched.
 set(LORICA_SOURCE_DIR "" CACHE PATH "Local Lorica checkout (empty = fetch the pinned commit)")
 set(LORICA_BUILD_PROTECTION OFF CACHE BOOL "" FORCE)
 set(LORICA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-if(LORICA_SOURCE_DIR)
+if(TARGET Lorica::boundary)
+  if(NOT COMMAND lorica_harden_target)
+    message(FATAL_ERROR "Odeum: Lorica::boundary exists but lorica_harden_target is not defined; add Lorica with its CMake module")
+  endif()
+  message(STATUS "Odeum: using the host's Lorica")
+elseif(LORICA_SOURCE_DIR)
   add_subdirectory(${LORICA_SOURCE_DIR} ${CMAKE_BINARY_DIR}/_lorica EXCLUDE_FROM_ALL)
 else()
   FetchContent_Declare(lorica GIT_REPOSITORY https://github.com/LUDIARS/Lorica.git
