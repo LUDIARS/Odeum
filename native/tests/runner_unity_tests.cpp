@@ -140,6 +140,11 @@ int main(int argc, char** argv) {
             check(bridge.seen.at(2) == "GET /editor/log?since=5&limit=200&level=error", bridge.seen.at(2));
             check(bridge.seen.at(3) == "GET /editor/log?since=0&limit=0", bridge.seen.at(3));
         }},
+        {"bridge address > IPv6 hosts are accepted with and without brackets", [] {
+            check(BridgeEndpoint{"::1", 17778}.base_url() == "http://[::1]:17778", "bare");
+            check(BridgeEndpoint{"[::1]", 17778}.base_url() == "http://[::1]:17778", "bracketed, as in a URL");
+            check(BridgeEndpoint{"127.0.0.1", 1}.base_url() == "http://127.0.0.1:1", "IPv4");
+        }},
         {"ergo-custos-client > /screenshot must be a PNG; /pointer 404 is unsupported", [] {
             boost::asio::io_context io;
             FakeHttpServer bridge(io, [](const FakeHttpServer::Request& r) {

@@ -1,5 +1,5 @@
 #include "settings.hpp"
-#include <odeum/environment.hpp>
+#include "../adapters/environment.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstdlib>
@@ -8,7 +8,7 @@
 namespace odeum::runner {
 EnvReader process_environment() {
     return [](const char* name) -> std::optional<std::string> {
-        return odeum::environment_value(name);
+        return environment_utf8(name);
     };
 }
 
@@ -95,11 +95,11 @@ RunnerSettings load_settings(const EnvReader& env, const std::string& cwd) {
     s.farm_config = env("CUSTOS_FARM_CONFIG");
     s.farm_state = env("CUSTOS_FARM_STATE_FILE");
     const auto gaze = env("ODEUM_RUNNER_GAZE_ASSETS_DIR");
-    s.gaze_assets_dir = gaze && !gaze->empty() ? *gaze : join_path(cwd, "custos/public/gaze-assets");
+    s.gaze_assets_dir = gaze && !gaze->empty() ? *gaze : join_path(cwd, "native/runner/web/gaze-assets");
     s.windir = env("WINDIR").value_or(env("SystemRoot").value_or(""));
     s.temp_dir = env("TEMP").value_or(env("TMP").value_or(env("TMPDIR").value_or("/tmp")));
     const auto loopback = env("ODEUM_RUNNER_PROCESS_LOOPBACK_SOURCE");
-    s.process_loopback_source = loopback && !loopback->empty() ? *loopback : join_path(cwd, "custos/src/capture/process-loopback/ProcessLoopback.cs");
+    s.process_loopback_source = loopback && !loopback->empty() ? *loopback : join_path(cwd, "native/runner/process_loopback/ProcessLoopback.cs");
     s.access.bind_host = s.host;
     s.access.enforce_host = is_loopback_host(s.host);
     s.access.extra_hosts = list(env("LUDIARS_ALLOWED_HOSTS"));

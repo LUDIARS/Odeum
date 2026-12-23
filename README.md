@@ -1,8 +1,9 @@
 # Odeum
 
 Odeum provides network screen capture (`odeum-presenter`), relay (`odeum-relay`), and program
-composition (`odeum-program`). Custos remains a separate, unchanged product; its complete source
-copy is described in [CUSTOS-SOURCE.md](CUSTOS-SOURCE.md).
+composition (`odeum-program`). `odeum-runner` is the remote test runner ported from Custos
+([native/runner](native/runner/README.md)); the Unity bridge it talks to lives in `custos/unity`. The
+import from Custos is described in [CUSTOS-SOURCE.md](CUSTOS-SOURCE.md).
 
 `odeum-lesson` runs AI-led classes on top of these: a lesson plot becomes a timeline and a prep sheet (pptx), students answer
 in-class questions and work on assignments from their own devices, and the lecturer responds to each student. See

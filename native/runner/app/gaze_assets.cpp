@@ -3,7 +3,7 @@
 
 namespace odeum::runner {
 std::optional<GazeFile> gaze_asset(std::string_view path) {
-    // The files custos/scripts/setup-gaze.mjs writes for @mediapipe/tasks-vision 1.0.1. Nothing else
+    // The files native/runner/setup_gaze.cmake writes for @mediapipe/tasks-vision 1.0.1. Nothing else
     // under the directory is reachable, so traversal, symlink names and other files cannot be named.
     struct Entry { std::string_view name, type; };
     static constexpr std::array<Entry, 9> files{{

@@ -17,7 +17,7 @@ struct SharedRtpSourcePool::Source {
     std::unique_ptr<RtpPipeline> pipeline;
     int rtp_port = 0;
     std::map<std::string, RtpSink> sinks;
-    std::deque<std::string> stderr_tail;
+    std::shared_ptr<std::deque<std::string>> stderr_tail = std::make_shared<std::deque<std::string>>();
     std::vector<std::pair<std::string, std::function<void(std::variant<int, std::string>)>>> waiting;
     std::array<char, datagram_buffer> buffer{};
     bool ready = false, closed = false;
@@ -65,8 +65,8 @@ std::shared_ptr<SharedRtpSourcePool::Source> SharedRtpSourcePool::open(const App
     events.exit = [this, weak] { if (auto s = weak.lock()) teardown(s, true); };
     events.stderr_line = [weak](const std::string& line) {
         if (auto s = weak.lock()) {
-            s->stderr_tail.push_back(line);
-            while (s->stderr_tail.size() > stderr_tail_max) s->stderr_tail.pop_front();
+            s->stderr_tail->push_back(line);
+            while (s->stderr_tail->size() > stderr_tail_max) s->stderr_tail->pop_front();
         }
     };
     source->pipeline->start(app, source->rtp_port, std::move(events), [this, weak, kind = kind_, app_id = app.id](std::optional<StartError> error) {
@@ -162,10 +162,9 @@ void SharedRtpSourcePool::teardown(const std::shared_ptr<Source>& source, bool n
     if (notify) for (auto& [id, sink] : sinks) if (sink.end) sink.end();
 }
 
-std::vector<std::string> SharedRtpSourcePool::stderr_tail(const std::string& app_id) const {
+StderrLog SharedRtpSourcePool::stderr_log(const std::string& app_id) const {
     auto it = sources_.find(app_id);
-    if (it == sources_.end()) return {};
-    return {it->second->stderr_tail.begin(), it->second->stderr_tail.end()};
+    return it == sources_.end() ? nullptr : it->second->stderr_tail;
 }
 
 std::size_t SharedRtpSourcePool::subscribers(const std::string& app_id) const {

@@ -1,19 +1,16 @@
-node_modules/
-public/gaze-assets/
-dist/
 *.log
-.env
-.env.local
 .DS_Store
 Thumbs.db
-out/
-.vite/
 
-# Anatomia のローカル状態 (ドメイン定義の正本は spec/domains/)
+# Anatomia のローカル状態
 .anatomia/
 
 # 遠隔プレイの行動ログ (個人の操作記録。リポに入れない)
 logs/plays/
 
-# Anatomia が書き出す解析データ (spec/domains/ が正本)
-spec/data/
+# 撤去した Node 版が作ったもの。古い作業コピーに残っていてもコミットしない
+node_modules/
+dist/
+public/
+.env
+.env.local

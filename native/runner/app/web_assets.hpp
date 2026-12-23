@@ -1,6 +1,6 @@
 #pragma once
-// The browser UI (custos/public), embedded at build time. The server never reads the file system
-// for these pages. The optional on-device gaze model (prepared by custos/scripts/setup-gaze.mjs)
+// The browser UI (native/runner/web), embedded at build time. The server never reads the file system
+// for these pages. The optional on-device gaze model (prepared by native/runner/setup_gaze.cmake)
 // is the only file-system content, and only under fixed names.
 #include <optional>
 #include <string>

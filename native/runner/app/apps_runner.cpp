@@ -1,5 +1,6 @@
 #include "apps_runner.hpp"
 #include "../adapters/log.hpp"
+#include "../adapters/paths.hpp"
 #include "../core/json.hpp"
 #include <algorithm>
 #include <filesystem>
@@ -98,7 +99,7 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
     const auto op_id = new_id_();
     ProcessSpec spec;
     std::error_code ignored;
-    spec.program = resolve_bare_exe(cmd.cmd, cmd.working_dir, std::filesystem::current_path(ignored).string(), windows_paths);
+    spec.program = resolve_bare_exe(cmd.cmd, cmd.working_dir, from_path(std::filesystem::current_path(ignored)), windows_paths);
     spec.args = cmd.args;
     spec.cwd = cmd.working_dir;
     spec.env = cmd.env;

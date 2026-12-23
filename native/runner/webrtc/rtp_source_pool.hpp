@@ -36,6 +36,9 @@ public:
 };
 using PipelineFactory = std::function<std::unique_ptr<RtpPipeline>()>;
 
+// The last ffmpeg problem lines of one source. Holders keep seeing new lines while the source runs.
+using StderrLog = std::shared_ptr<const std::deque<std::string>>;
+
 struct RtpSink {
     std::function<void(std::string_view packet)> packet;
     std::function<void()> end;
@@ -50,7 +53,7 @@ public:
     void picture_loss(const std::string& app_id, const std::string& subscriber);
     void estimate(const std::string& app_id, const std::string& subscriber, double bps);
     void release(const std::string& app_id, const std::string& subscriber);
-    std::vector<std::string> stderr_tail(const std::string& app_id) const;
+    StderrLog stderr_log(const std::string& app_id) const;  // null without a source
     std::size_t subscribers(const std::string& app_id) const;
     void shutdown();
 private:

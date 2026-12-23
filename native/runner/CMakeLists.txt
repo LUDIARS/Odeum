@@ -1,4 +1,4 @@
-# odeum-runner: the remote test runner ported from the imported Custos copy (custos/). Every
+# odeum-runner: the remote test runner ported from the imported Custos copy (see CUSTOS-SOURCE.md). Every
 # target here is hardened with Lorica; external input is charged against Lorica budgets.
 #   odeum_runner_core      pure rules (configuration, policies, wire shapes); no I/O, no environment
 #   odeum_runner_adapters  processes, HTTP client, files, OS input, logging
@@ -14,16 +14,17 @@ target_compile_features(odeum_runner_core PUBLIC cxx_std_20)
 target_link_libraries(odeum_runner_core PUBLIC nlohmann_json::nlohmann_json Lorica::boundary OpenSSL::Crypto)
 
 add_library(odeum_runner_adapters STATIC
-  adapters/log.cpp adapters/clock.cpp adapters/process_common.cpp adapters/process_posix.cpp adapters/process_windows.cpp
+  adapters/log.cpp adapters/clock.cpp adapters/environment.cpp adapters/process_common.cpp adapters/process_posix.cpp adapters/process_windows.cpp
   adapters/http_client.cpp adapters/cernere_client.cpp adapters/bridge_client.cpp adapters/desktop_input.cpp adapters/adb.cpp
   adapters/media_tools.cpp adapters/playlog_files.cpp adapters/private_file_windows.cpp adapters/farm_store.cpp adapters/ice_provider.cpp)
 target_link_libraries(odeum_runner_adapters PUBLIC odeum_runner_core odeum_boost OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
 if(WIN32)
-  target_link_libraries(odeum_runner_adapters PRIVATE advapi32)
+  target_link_libraries(odeum_runner_adapters PRIVATE advapi32 crypt32 shell32)
 endif()
 
-# The browser UI is the unchanged custos/public, embedded at build time (no file-system serving).
-set(ODEUM_RUNNER_WEB_DIR "${PROJECT_SOURCE_DIR}/../custos/public" CACHE PATH "Browser UI served by odeum-runner")
+# The browser UI (web/), embedded at build time (no file-system serving). Not a cache variable: a build
+# tree configured before the UI moved here would keep the old path.
+set(ODEUM_RUNNER_WEB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/web")
 set(ODEUM_RUNNER_WEB_FILES
   index.html audience-log.html favicon.ico favicon.svg apple-touch-icon.png
   css/styles.css css/windows.css css/pad.css css/audience.css css/gaze.css

@@ -1,11 +1,14 @@
 # Custos source copy
 
-`custos/` is the complete tracked source tree of Custos commit
+Since 2026-12-23 `custos/` holds only the Unity bridge and the documents (see
+[below](#removal-of-the-node-runner)). The rest of this page records the import.
+
+`custos/` was imported as the complete tracked source tree of Custos commit
 `9993aa9cd73de610c2b49808d14388b012c0a40f`, imported by `git archive` on 2026-10-17.
 All 249 tracked files were originally imported byte-for-byte. The original Custos repository is unchanged.
 Git metadata, untracked logs, installed dependencies, generated builds and local secrets are not copied.
 
-This snapshot retains its original product names and configuration for provenance. It is not
+This snapshot retained its original product names and configuration for provenance. It is not
 registered as a second Custos service and must not be started with the original machine-specific
 application configuration. Odeum's active capture, transport, composition and recording entry points
 are `native/presenter`, `native/relay`, and `native/program`; the existing native pipeline is retained
@@ -27,3 +30,25 @@ and bumped to 0.2.0. Its Unity `.meta` files are now tracked so the package also
 from a git URL. From this change on, Odeum is the source of truth for the bridge; the
 copy in the Custos repository is no longer updated. Package name, namespace, menu,
 `custos-bridge.json` and port 17778 are unchanged.
+
+## Removal of the Node runner
+
+2026-12-23: TypeScript is being removed from all LUDIARS repositories. The Node / TypeScript
+runner of this copy had been ported to C++ (`native/runner`, see
+[the port record](spec/plan/2026-10-30-runner-cpp-port.md)), so it was removed: `src/`, the server
+tests, the Electron shell, `package.json`, the lockfile and the npm-related settings. This replaces
+the earlier decision to keep the copy unedited. What is still used moved or stayed:
+
+| Was | Now |
+|---|---|
+| `custos/public/` (browser UI) | `native/runner/web/` |
+| `custos/src/capture/process-loopback/ProcessLoopback.cs` | `native/runner/process_loopback/ProcessLoopback.cs` |
+| `custos/scripts/setup-gaze.mjs` (needed `npm ci`) | `native/runner/setup_gaze.cmake` (no Node) |
+| browser UI tests, `custos/tests/*-logic.test.ts` and `play-eye-tracking.test.ts` | `native/runner/tests/web/*.test.mjs` (`node --test`, no packages) |
+| `custos/unity/com.ludiars.custos-bridge` | unchanged: Unity projects read this path (`file:` and git URL) |
+| `custos/native/custos-h264` | unchanged: builds the bridge's DLL into the package by relative path |
+| `custos/config/*.json`, `custos/spec/`, `custos/review/` | unchanged |
+
+Comments in `native/` and the documents under `custos/spec` that name `custos/src/...`, `src/...ts` or
+`custos/tests/...` refer to the removed files. Read them with
+`git show 916c193:custos/src/<path>`; the port record lists the C++ file for each one.

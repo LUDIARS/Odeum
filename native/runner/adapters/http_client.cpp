@@ -10,6 +10,11 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#ifdef _WIN32
+#include <openssl/x509.h>
+#include <windows.h>
+#include <wincrypt.h>
+#endif
 
 namespace odeum::runner {
 namespace asio = boost::asio;
@@ -68,10 +73,29 @@ constexpr std::size_t header_limit = 16 * 1024;
 const char* const timeout_message = "The operation was aborted due to timeout";
 const char* const network_message = "fetch failed";
 
+// OpenSSL finds no CA file on a plain Windows installation, so the system's ROOT store is added (as the
+// relay does); without it every https:// Cernere or TURN request would fail.
+void add_system_roots([[maybe_unused]] asio::ssl::context& context) {
+#ifdef _WIN32
+    const auto store = CertOpenSystemStoreW(0, L"ROOT");
+    if (!store) return;  // requests then fail closed: verify_peer stays on
+    auto* roots = SSL_CTX_get_cert_store(context.native_handle());
+    for (PCCERT_CONTEXT cert = nullptr; (cert = CertEnumCertificatesInStore(store, cert)) != nullptr;) {
+        const unsigned char* data = cert->pbCertEncoded;
+        if (auto* x509 = d2i_X509(nullptr, &data, static_cast<long>(cert->cbCertEncoded))) {
+            X509_STORE_add_cert(roots, x509);
+            X509_free(x509);
+        }
+    }
+    CertCloseStore(store, 0);
+#endif
+}
+
 asio::ssl::context& tls_context() {
     static asio::ssl::context context = [] {
         asio::ssl::context c(asio::ssl::context::tls_client);
         c.set_default_verify_paths();
+        add_system_roots(c);
         c.set_verify_mode(asio::ssl::verify_peer);
         c.set_options(asio::ssl::context::default_workarounds | asio::ssl::context::no_sslv2 | asio::ssl::context::no_sslv3 |
             asio::ssl::context::no_tlsv1 | asio::ssl::context::no_tlsv1_1);
@@ -222,8 +246,8 @@ private:
 
 class PlainStream final : public HttpStream {
 public:
-    PlainStream(asio::io_context& io, Url url, std::chrono::milliseconds timeout, std::size_t error_limit, Handlers handlers)
-        : resolver_(io), stream_(io), timer_(io), url_(std::move(url)), timeout_(timeout), error_limit_(error_limit), handlers_(std::move(handlers)) {}
+    PlainStream(asio::io_context& io, Url url, std::chrono::milliseconds timeout, std::size_t error_limit, Handlers handlers, std::chrono::milliseconds idle)
+        : resolver_(io), stream_(io), timer_(io), url_(std::move(url)), timeout_(timeout), idle_(idle), error_limit_(error_limit), handlers_(std::move(handlers)) {}
 
     void start() {
         auto self = std::static_pointer_cast<PlainStream>(shared_from_this());
@@ -276,7 +300,7 @@ private:
     beast::tcp_stream stream_;
     asio::steady_timer timer_;
     Url url_;
-    std::chrono::milliseconds timeout_;
+    std::chrono::milliseconds timeout_, idle_;
     std::size_t error_limit_;
     Handlers handlers_;
     beast::flat_buffer buffer_;
@@ -303,8 +327,13 @@ private:
         auto self = std::static_pointer_cast<PlainStream>(shared_from_this());
         parser_.get().body().data = chunk_.data();
         parser_.get().body().size = chunk_.size();
-        http::async_read(stream_, buffer_, parser_, [self](boost::system::error_code error, std::size_t) {
+        const bool idle_limit = !collect_error_ && idle_.count() > 0;
+        if (idle_limit) arm(idle_);
+        // read_some: each arrival is handed on at once. async_read would first fill the whole 64 KiB
+        // chunk, which delays a low-bitrate H.264 stream by seconds.
+        http::async_read_some(stream_, buffer_, parser_, [self, idle_limit](boost::system::error_code error, std::size_t) {
             if (self->ended_) return;
+            if (idle_limit) self->timer_.cancel();
             const std::size_t n = self->chunk_.size() - self->parser_.get().body().size;
             if (error == http::error::need_buffer) error = {};
             if (n > 0) {
@@ -351,14 +380,14 @@ void http_request(asio::io_context& io, HttpRequest request, std::function<void(
 }
 
 std::shared_ptr<HttpStream> HttpStream::open(asio::io_context& io, const std::string& url_text, std::chrono::milliseconds header_timeout,
-    std::size_t error_body_limit, Handlers handlers) {
+    std::size_t error_body_limit, Handlers handlers, std::chrono::milliseconds idle_timeout) {
     auto url = parse_url(url_text);
     if (!url || url->tls) {
         auto end = std::move(handlers.on_end);
         asio::post(io, [end] { if (end) end(HttpError{HttpFailure::invalid_url, "invalid URL"}); });
         return nullptr;
     }
-    auto stream = std::make_shared<PlainStream>(io, *url, header_timeout, error_body_limit, std::move(handlers));
+    auto stream = std::make_shared<PlainStream>(io, *url, header_timeout, error_body_limit, std::move(handlers), idle_timeout);
     stream->start();
     return stream;
 }

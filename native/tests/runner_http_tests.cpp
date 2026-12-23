@@ -9,6 +9,7 @@
 #include <adapters/playlog_files.hpp>
 #include <app/api_router.hpp>
 #include <app/http_server.hpp>
+#include <app/settings.hpp>
 #include <app/ws_broker.hpp>
 #include <boost/beast/websocket.hpp>
 #include <filesystem>
@@ -26,12 +27,14 @@ struct Options {
     AuthSettings auth;
     bool farm = false;
     bool loopback_policy = true;
+    std::size_t droppable_queue_bytes = ServerLimits{}.ws_droppable_queue_bytes;
+    std::string bridge_screenshot{};  // the demo app gets an in-app bridge that returns this
 };
 
 struct Runner {
     boost::asio::io_context io;
     fs::path dir;
-    std::unique_ptr<FakeHttpServer> cernere;
+    std::unique_ptr<FakeHttpServer> cernere, bridge;
     std::unique_ptr<AppsRegistry> registry;
     std::unique_ptr<AppsRunner> runner;
     std::unique_ptr<CernereAuth> auth;
@@ -72,6 +75,12 @@ struct Runner {
         }
         auto apps = parse_apps_config(Json::parse(R"({"apps":[{"id":"demo","name":"Demo","run":{"cwd":".","cmd":"sh","args":["-c","echo hi"]},
             "build":{"cwd":".","cmd":"sh","args":["-c","sleep 5"]},"input":{"buttons":[{"label":"Big Jump","key":"Space"},{"label":"Quit","action":"kill"}]},"playLog":{}}]})"));
+        if (!o.bridge_screenshot.empty()) {
+            bridge = std::make_unique<FakeHttpServer>(io, [png = o.bridge_screenshot](const FakeHttpServer::Request&) { return FakeResponse{200, png, {}, {}}; });
+            auto config = to_json(apps.apps.at(0));
+            config["inAppBridge"] = Json{{"kind", "ergo"}, {"port", bridge->port()}};
+            apps = parse_apps_config(Json{{"apps", Json::array({config})}});
+        }
         registry = std::make_unique<AppsRegistry>(apps.apps, epoch_ms);
         runner = std::make_unique<AppsRunner>(io, *registry, [this](const ProcessSpec& s, ChildProcess::Handlers h) { return ChildProcess::spawn(io, s, std::move(h)); }, random_uuid);
         auth = std::make_unique<CernereAuth>(io, o.auth, epoch_ms);
@@ -100,6 +109,7 @@ struct Runner {
         WebAccessPolicy access{o.loopback_policy, {}, {}, "127.0.0.1"};
         ServerLimits limits;
         limits.ws_messages_per_second = 50;
+        limits.ws_droppable_queue_bytes = o.droppable_queue_bytes;
         server = std::make_unique<HttpServer>(io, *router, *broker, access, limits);
         port = server->listen("127.0.0.1", 0, "backend");
         second_port = server->listen("127.0.0.1", 0, "frontend");
@@ -337,6 +347,29 @@ int main(int argc, char** argv) {
             replay.next();
             replay.send(R"({"type":"audience-subscribe","appId":"demo"})");
             check(replay.until("audience-history")["events"].size() == 1, "history replayed");
+        }},
+        {"ws > a screenshot larger than the droppable queue limit is still sent when nothing is queued", [] {
+            Options o;
+            o.droppable_queue_bytes = 1000;
+            o.bridge_screenshot = std::string("\x89PNG\r\n\x1a\n", 8) + std::string(5000, 'x');
+            Runner r(o);
+            WsClient viewer(r.port);
+            viewer.next();
+            viewer.send(R"({"type":"subscribe","appId":"demo"})");
+            const auto frame = viewer.until("screenshot");
+            check(frame.value("type", "") == "screenshot" && frame["png_b64"].get<std::string>().size() > 5000, "large frame delivered: " + frame.dump().substr(0, 200));
+        }},
+        {"settings > defaults, required pairs and the runner's own asset locations", [] {
+            auto load = [](std::map<std::string, std::string> values) {
+                return load_settings([values](const char* name) { auto it = values.find(name); return it == values.end() ? std::nullopt : std::optional<std::string>(it->second); }, "/work");
+            };
+            const auto s = load({});
+            check(s.backend_port == 7676 && s.frontend_port == 4649 && s.host == "127.0.0.1" && s.apps_file == "/work/config/apps.json" && s.playlog_dir == "/work/logs/plays", "defaults");
+            check(s.gaze_assets_dir == "/work/native/runner/web/gaze-assets" && s.process_loopback_source == "/work/native/runner/process_loopback/ProcessLoopback.cs", "asset locations in this repository");
+            throws([&] { load({{"CUSTOS_TURN_KEY_ID", "id"}}); }, "TURN key id without a token");
+            throws([&] { load({{"CUSTOS_TURN_KEY_API_TOKEN", "token"}}); }, "TURN token without a key id");
+            check(load({{"CUSTOS_TURN_KEY_ID", " id "}, {"CUSTOS_TURN_KEY_API_TOKEN", "token"}}).turn_key_id == "id", "both");
+            throws([&] { load({{"CUSTOS_PORT", "http"}}); }, "port");
         }},
         {"boundary > WebSocket message size and rate limits close the connection", [] {
             Runner r({});

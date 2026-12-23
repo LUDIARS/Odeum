@@ -3,9 +3,6 @@
   "repository": "LUDIARS/Odeum",
   "defaultBus": "local",
   "runners": {
-    "vitest": {
-      "command": ["node", "custos/node_modules/vitest/vitest.mjs", "run"]
-    },
     "command": {}
   }
 }

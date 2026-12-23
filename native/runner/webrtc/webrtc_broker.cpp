@@ -8,6 +8,8 @@
 #include <boost/asio/post.hpp>
 #include <boost/asio/steady_timer.hpp>
 #include <rtc/rtc.hpp>
+#include <rtc/rtcpnackresponder.hpp>
+#include <rtc/rtcpsrreporter.hpp>
 #include <algorithm>
 #include <cctype>
 #include <deque>
@@ -65,7 +67,8 @@ struct Diag {
     std::optional<long long> closed_at, first_rtp_at_ms;
     int rtp_port = 0;
     long long rtp_received = 0, audio_rtp_received = 0;
-    std::vector<std::string> pc_states, ice_states, ffmpeg_stderr;
+    std::vector<std::string> pc_states, ice_states;
+    StderrLog ffmpeg_stderr;  // shared with the source: lines after the start show up too
     std::size_t answer_sdp_lines = 0;
     std::optional<std::string> audio_error;
     Json to_json() const {
@@ -76,7 +79,7 @@ struct Diag {
         if (first_rtp_at_ms) out["firstRtpAtMs"] = *first_rtp_at_ms;
         out["pcStates"] = pc_states;
         out["iceStates"] = ice_states;
-        out["ffmpegStderr"] = ffmpeg_stderr;
+        out["ffmpegStderr"] = ffmpeg_stderr ? Json(*ffmpeg_stderr) : Json::array();
         out["answerSdpLines"] = answer_sdp_lines;
         out["audioRtpReceived"] = audio_rtp_received;
         if (audio_error) out["audioError"] = *audio_error;
@@ -198,6 +201,8 @@ private:
         }
         video_media.addSSRC(session->video_ssrc, std::string("custos"), std::string("custos"), std::string("custos-video"));
         session->video = session->pc->addTrack(video_media);
+        // As werift did: sender reports (audio / video sync), and lost packets are sent again on NACK.
+        report_and_resend(session->video, session->video_ssrc, session->video_pt, 90'000);
         if (audio) {
             session->audio_pt = audio->payload_type;
             session->audio_ssrc = 1 + random_below(0x7ffffffe);
@@ -205,6 +210,7 @@ private:
             audio_media.addOpusCodec(audio->payload_type, std::string("minptime=10;useinbandfec=1"));
             audio_media.addSSRC(session->audio_ssrc, std::string("custos"), std::string("custos"), std::string("custos-audio"));
             session->audio = session->pc->addTrack(audio_media);
+            report_and_resend(session->audio, session->audio_ssrc, session->audio_pt, 48'000);
         }
         rtc::Description remote(offer, rtc::Description::Type::Offer);
         // Every other offered section is rejected (port 0) instead of being answered send-only.
@@ -312,6 +318,13 @@ private:
         });
     }
 
+    // Packets are already RTP with the session's payload type and SSRC, so the configuration only names them.
+    static void report_and_resend(const std::shared_ptr<rtc::Track>& track, std::uint32_t ssrc, int payload_type, std::uint32_t clock_rate) {
+        auto config = std::make_shared<rtc::RtpPacketizationConfig>(ssrc, "custos", static_cast<std::uint8_t>(payload_type), clock_rate);
+        track->setMediaHandler(std::make_shared<rtc::RtcpSrReporter>(std::move(config)));
+        track->chainMediaHandler(std::make_shared<rtc::RtcpNackResponder>());
+    }
+
     static void send(const std::shared_ptr<rtc::Track>& track, std::string_view packet, int payload_type, std::uint32_t ssrc) {
         if (!track || !track->isOpen()) return;
         std::string copy(packet);
@@ -345,7 +358,7 @@ private:
                 return done(*error);
             }
             s->diag->rtp_port = std::get<int>(result);
-            s->diag->ffmpeg_stderr = video_.stderr_tail(app.id);
+            s->diag->ffmpeg_stderr = video_.stderr_log(app.id);
             auto finish = [this, weak, done, sdp, app](std::optional<std::string> audio_error) {
                 auto s = weak.lock();
                 if (!s || s->closed) return done(std::string("session closed while starting"));
@@ -382,7 +395,7 @@ private:
             auto s = weak.lock();
             if (!s || s->closed || s->diag->rtp_received > 0) return;
             log::warn("webrtc-broker", "no RTP after 5s — check ffmpeg / window title",
-                {{"sessionId", s->id}, {"pcStates", s->diag->pc_states}, {"iceStates", s->diag->ice_states}, {"ffmpegTail", video_.stderr_tail(s->app_id)}});
+                {{"sessionId", s->id}, {"pcStates", s->diag->pc_states}, {"iceStates", s->diag->ice_states}, {"ffmpegTail", s->diag->ffmpeg_stderr ? Json(*s->diag->ffmpeg_stderr) : Json::array()}});
         });
     }
 };

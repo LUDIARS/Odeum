@@ -1,6 +1,6 @@
 #pragma once
 // Named test cases for the odeum-runner suites. Case names follow the former vitest names in
-// custos/tests so the correspondence table can be checked by name.
+// custos/tests (removed; see CUSTOS-SOURCE.md) so the correspondence table can be checked by name.
 #include <core/json.hpp>
 #include <fstream>
 #include <functional>
