@@ -7,6 +7,7 @@
   "membership": [
     {"pathPattern": "(^|/)custos/unity/com[.]ludiars[.]custos-bridge/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)custos/spec/(feature/unity-bridge|setup/setup_unity)[.]md$"},
+    {"pathPattern": "(^|/)custos/(README[.]md|native/custos-h264/(?:.*/)?[^/]+)$"},
     {"pathPattern": "(^|/)CUSTOS-SOURCE[.]md$"},
     {"pathPattern": "(^|/)spec/domains/unity-bridge[.]domain[.]json$"}
   ]

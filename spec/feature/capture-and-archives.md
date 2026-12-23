@@ -6,7 +6,8 @@ record the program in the background and distribute the recording later without 
 
 ## Evidence and implementation boundary
 
-- Custos source: `9993aa9cd73de610c2b49808d14388b012c0a40f`, complete tracked copy in `custos/`.
+- Custos source: `9993aa9cd73de610c2b49808d14388b012c0a40f`, complete tracked copy in `custos/`
+  (its Node runner was removed on 2026-12-23 after the C++ port; see `CUSTOS-SOURCE.md`).
 - Odeum base: `adc2b5c`; existing native relay/program/presenter are retained.
 - Praeforma: Custos project `01M3FVMFAGZXJ6BBC8QQP7NE1T`, UX revision 1. Odeum was absent from
   the project list. Anatomia has `custos` but no Odeum registration; inspected the native source directly.

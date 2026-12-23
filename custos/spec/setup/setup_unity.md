@@ -16,7 +16,7 @@
 |------|----------|--------|
 | Unity 6000.0 (Unity 6) 以上 | `<Project>/ProjectSettings/ProjectVersion.txt` | パッケージ `package.json` の `"unity": "6000.0"` 未満は非対応 |
 | Input System 1.14.2 導入済 | `<Project>/Packages/manifest.json` に `com.unity.inputsystem` | パッケージ依存で自動解決されるが、`Active Input Handling` 要設定 (§4) |
-| Custos 本体がホストで起動可能 | `Custos/` で `npm run build` が通る | 配信側は Custos が担う |
+| odeum-runner がホストで起動可能 | `native/build/bin/odeum-runner` ([手順](../../../native/runner/README.md)) | 配信側は odeum-runner が担う |
 | ffmpeg がホスト PATH に在る | `ffmpeg -version` | WebRTC 動画化に必須 (`CUSTOS_FFMPEG` で上書き可) |
 
 > パッケージのコードは `#if UNITY_EDITOR || DEVELOPMENT_BUILD` でガードされている
@@ -184,9 +184,9 @@
 
 ## 5. Custos 側 `apps.json` に登録
 
-Custos が当該 Unity を遠隔操作するエントリを `Custos/config/apps.json` の `apps[]`
-に追加 (zod schema: `src/config/apps-config.ts`)。**`inAppBridge` を書くと WebRTC 動画源が
-gdigrab ではなくブリッジの `/stream` になる** (`src/capture/webrtc-broker.ts`)。
+Custos が当該 Unity を遠隔操作するエントリを apps ファイル (`CUSTOS_APPS_FILE`) の `apps[]`
+に追加 (検証: `native/runner/core/app_config.cpp`)。**`inAppBridge` を書くと WebRTC 動画源が
+gdigrab ではなくブリッジの `/stream` になる** (`native/runner/webrtc/webrtc_broker.cpp`)。
 
 ```jsonc
 {
@@ -239,7 +239,7 @@ curl -I "http://127.0.0.1:17778/stream?fps=24"
 ```
 
 - `token` を設定した場合は全リクエストに `-H "X-Auth-Token: <token>"` を付ける。
-- HID usage code 表は `Custos/src/capture/ergo-custos-client.ts` の `KEY_TABLE`、
+- HID usage code 表は `native/runner/core/keys.cpp`、
   Unity 側逆引きは `unity/com.ludiars.custos-bridge/Runtime/Input/HidKeyMap.cs`。
   (A-Z=4-29, 1-0=30-39, Enter/Esc/BS/Tab/Space=40-44, F1-F12=58-69, 矢印=79-82,
   L 修飾子=224-227)
@@ -270,5 +270,5 @@ Custos 経由の WebRTC:
 
 - 設計の正本: [`spec/unity-bridge.md`](./unity-bridge.md)
 - パッケージ README: `unity/com.ludiars.custos-bridge/README.md`
-- protocol / HID code: `src/capture/ergo-custos-client.ts`
-- Custos 側 WebRTC 配線: `src/capture/{webrtc-broker,ffmpeg-pipeline,bridge-stream}.ts`
+- protocol / HID code: `native/runner/adapters/bridge_client.cpp`、`native/runner/core/keys.cpp`
+- odeum-runner 側 WebRTC 配線: `native/runner/webrtc/`

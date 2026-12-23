@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-// HTTP / WebSocket compatibility check between the former Node runner (custos/src/main.ts) and
+// HTTP / WebSocket compatibility check between two runners: two builds of odeum-runner, or the former
+// Node runner (custos/src/main.ts up to commit 916c193, with its npm packages installed there) and
 // odeum-runner. Node 22+ standard library only (fetch, WebSocket); no npm packages.
 //
 //   node native/runner/tests/compat/http_compat.mjs record <out.json> -- <server command...>
-//   node native/runner/tests/compat/http_compat.mjs compare <node.json> <cpp.json>
+//   node native/runner/tests/compat/http_compat.mjs compare <before.json> <after.json>
 //
 // `record` starts the server with a synthetic apps.json (no real app, no external service; the
 // Unity bridge address points at a closed local port), plays a fixed scenario, normalises volatile

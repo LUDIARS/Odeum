@@ -3,8 +3,8 @@
 ## Scope
 
 Odeum's `praesidium.json` registers every tracked C/C++ translation unit,
-including native tests and the archived Custos encoder, except the eight remaining runner units described in
-[Runner, fuzz and limits units](#SPEC-ODEUM-NATIVE-REVIEW-RUNNER) (242 of 250). The registry does not
+including native tests and the archived Custos encoder, except the three remaining runner units described in
+[Runner, fuzz and limits units](#SPEC-ODEUM-NATIVE-REVIEW-RUNNER) (at that time 242 of 250). The registry does not
 exclude optional targets or mark unavailable dependencies as successful.
 Praesidium performs compiler analysis; it does not execute these programs.
 Windows is the configured analysis platform. Objective-C++ macOS sources are
@@ -45,12 +45,12 @@ with Python's zip reader because Windows tar reports unreadable archive entries.
 
 ## Browser test preparation
 
-Revisor's existing Odeum registration retains all previous cases and adds
-`install-play-dependencies`: `npm ci --ignore-scripts`, with `cwd: custos`.
-This installs the lockfile's Vitest runner in a fresh review checkout without
-running dependency lifecycle scripts. `.augur/tests.config.json` points to that
-runner. This preparation does not launch the player, acquire a camera, or claim
-that the tests passed.
+Since 2026-12-23 the browser tests run on Node's own test runner
+(`node --test native/runner/tests/web/...`, Node 22.7 or later) and need no packages. The
+`install-play-dependencies` case (`npm ci --ignore-scripts`, `cwd: custos`) in Revisor's Odeum
+registration must be removed on the host: `custos/package-lock.json` no longer exists, so that
+preparation would fail and stop the review before any test runs. The tests do not launch the
+player or acquire a camera.
 
 ## Known boundary
 
@@ -307,9 +307,11 @@ used by the successful build. Other host mappings are preserved.
 
 Revisor now uses system includes for host packages and a bounded 120-second compiler
 process limit, so these changed units are submitted to actual analysis, not exempted.
-Eight unchanged units from the historical list remain unregistered: adapters
+Eight unchanged units from the historical list remained unregistered: adapters
 `http_client`, `process_common`, `process_windows`; app `apps_runner`; tests `runner_auth`,
-`runner_media`, `runner_unity`, `runner_webrtc`. A future change to any of them still
+`runner_media`, `runner_unity`, `runner_webrtc`. On 2026-12-23 the five of them changed with the removal of
+the Node runner were registered (all but `process_common`, `runner_auth` and `runner_media`), with the new
+`runner/adapters/environment.cpp`; their analysis has not been run. A future change to any of them still
 requires registration; this PR does not claim their compiler analysis passed.
 
 The combined lesson connection unit exceeded the 120-second analyzer limit even

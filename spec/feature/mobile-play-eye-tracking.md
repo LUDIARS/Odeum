@@ -6,7 +6,7 @@ other purposes. This refines the earlier Vo capture-session interpretation.
 
 ## Ownership and lifecycle
 
-The Odeum-owned remote-play frontend (`custos/public/js/app.js`) starts tracking
+The Odeum-owned remote-play frontend (`native/runner/web/js/app.js`) starts tracking
 only for the server-assigned `player`, a running game, live video, connected
 control socket and visible page. Observers and idle pages never acquire cameras.
 Role loss, game stop, disconnect, app change, hidden page and pagehide stop the
@@ -34,9 +34,10 @@ locally, without interpreting identity or emotions.
 
 ## Assets and preparation
 
-In the Odeum-owned `custos/` package: `npm ci`, then `npm run setup:gaze`.
-The latter installs MediaPipe Tasks Vision 1.0.1 (Apache-2.0) browser/WASM assets
-and the pinned float16 Face Landmarker v1 model under ignored `public/gaze-assets/`.
+From the repository root: `cmake -P native/runner/setup_gaze.cmake` (no Node or npm since 2026-12-23).
+It installs MediaPipe Tasks Vision 1.0.1 (Apache-2.0) browser/WASM assets
+and the pinned float16 Face Landmarker v1 model under ignored
+`native/runner/web/gaze-assets/`. The package archive is checked against the SHA-512 of the former lockfile.
 An offline copy can be supplied as `ODEUM_GAZE_MODEL_PATH`; the checksum must
 match the same model. The expected SHA-256 is
 `64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff`.
@@ -88,9 +89,9 @@ OpenSSL, Boost and libdatachannel). Do not exclude native sources, stub headers,
 or mark this check successful to unblock a frontend change.
 
 The gaze guardrail file is registered in `.augur/tests.jsonl` with `always: true`
-and zero recorded runs. Its runner uses the Odeum-owned
-`custos/node_modules/vitest/vitest.mjs`; review setup must install the locked
-dependencies in `custos` before executing it. Registry lint validates metadata,
+and zero recorded runs. Since 2026-12-23 it is
+`native/runner/tests/web/play-eye-tracking.test.mjs` on Node's own test runner; review setup
+no longer installs packages for it. Registry lint validates metadata,
 not behavior. Native preflight repair, test execution and device acceptance
 remain prerequisites to a successful review and deployment.
 

@@ -365,6 +365,7 @@ int main(int argc, char** argv) {
             };
             const auto s = load({});
             check(s.backend_port == 7676 && s.frontend_port == 4649 && s.host == "127.0.0.1" && s.apps_file == "/work/config/apps.json" && s.playlog_dir == "/work/logs/plays", "defaults");
+            check(s.gaze_assets_dir == "/work/native/runner/web/gaze-assets" && s.process_loopback_source == "/work/native/runner/process_loopback/ProcessLoopback.cs", "asset locations in this repository");
             throws([&] { load({{"CUSTOS_TURN_KEY_ID", "id"}}); }, "TURN key id without a token");
             throws([&] { load({{"CUSTOS_TURN_KEY_API_TOKEN", "token"}}); }, "TURN token without a key id");
             check(load({{"CUSTOS_TURN_KEY_ID", " id "}, {"CUSTOS_TURN_KEY_API_TOKEN", "token"}}).turn_key_id == "id", "both");

@@ -1,4 +1,4 @@
-# odeum-runner: the remote test runner ported from the imported Custos copy (custos/). Every
+# odeum-runner: the remote test runner ported from the imported Custos copy (see CUSTOS-SOURCE.md). Every
 # target here is hardened with Lorica; external input is charged against Lorica budgets.
 #   odeum_runner_core      pure rules (configuration, policies, wire shapes); no I/O, no environment
 #   odeum_runner_adapters  processes, HTTP client, files, OS input, logging
@@ -22,8 +22,9 @@ if(WIN32)
   target_link_libraries(odeum_runner_adapters PRIVATE advapi32 crypt32 shell32)
 endif()
 
-# The browser UI is the unchanged custos/public, embedded at build time (no file-system serving).
-set(ODEUM_RUNNER_WEB_DIR "${PROJECT_SOURCE_DIR}/../custos/public" CACHE PATH "Browser UI served by odeum-runner")
+# The browser UI (web/), embedded at build time (no file-system serving). Not a cache variable: a build
+# tree configured before the UI moved here would keep the old path.
+set(ODEUM_RUNNER_WEB_DIR "${CMAKE_CURRENT_SOURCE_DIR}/web")
 set(ODEUM_RUNNER_WEB_FILES
   index.html audience-log.html favicon.ico favicon.svg apple-touch-icon.png
   css/styles.css css/windows.css css/pad.css css/audience.css css/gaze.css

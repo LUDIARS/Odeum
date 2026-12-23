@@ -22,13 +22,13 @@ port 既定: **17778** (loopback only)
 ### H.264 配信とネイティブプラグイン
 
 `/stream?codec=h264` は `Runtime/Plugins/x86_64/custos_h264.dll` (Windows、Media Foundation のハードウェア
-H.264) を使う。DLL はリポの `native/custos-h264/build.cmd` で作る (Visual Studio 2022 Build Tools)。DLL が無い・
+H.264) を使う。DLL はリポの `custos/native/custos-h264/build.cmd` で作る (Visual Studio 2022 Build Tools)。DLL が無い・
 エンコーダが作れない環境では 415 を返し、Custos は従来の BGRA (`/stream`) + ffmpeg に戻す。
 設計は Custos の `spec/feature/webrtc-efficiency.md` §7。
 
 ### Editor 専用エンドポイント (`/editor/*`)
 
-Editor で動かしたときだけ有効。Custos の Unity パネルと `unityctl` が使う (契約: `src/unity/bridge-contract.ts`)。
+Editor で動かしたときだけ有効。Custos の Unity パネルと `unityctl` が使う (契約: Odeum の `native/runner/core/bridge_contract.*`)。
 
 | Method | Path | 説明 |
 |--------|------|------|
@@ -116,7 +116,7 @@ ffmpeg -f rawvideo -pix_fmt bgra -s WxH -r F -i pipe:0 ...
 3. **Player ビルド** の場合: `DEVELOPMENT_BUILD` が有効であれば自動起動する。
    本番ビルドにはコードごと含まれない (`defineConstraints`)。
 
-4. Custos `config/apps.json` の当該エントリに追記:
+4. odeum-runner の apps ファイル (`CUSTOS_APPS_FILE`) の当該エントリに追記:
 
 ```json
 "inAppBridge": { "kind": "unity", "host": "127.0.0.1", "port": 17778, "fps": 24 }
@@ -158,7 +158,7 @@ grep -rn "Input\.Get\|Input\.GetAxis\|Input\.GetButton" Assets/
 
 ### KEY_TABLE (HID usage コード対応)
 
-`src/capture/ergo-custos-client.ts` の `KEY_TABLE`、
+Odeum の `native/runner/core/keys.cpp`、
 `Runtime/Input/HidKeyMap.cs`、`ergo include/ergo/input/types.h` の 3 点は同期が必要。
 改訂時は必ず 3 点を同一 PR で更新すること。
 

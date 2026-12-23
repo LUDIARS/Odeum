@@ -1,0 +1,5 @@
+# Embedded byte for byte at build time: the same bytes on every platform.
+*.html text eol=lf
+*.css  text eol=lf
+*.js   text eol=lf
+*.svg  text eol=lf

@@ -34,10 +34,10 @@ struct RunnerSettings {
     std::optional<std::string> stun_urls;              // CUSTOS_STUN_URLS (unset = Cloudflare STUN)
     std::string turn_key_id, turn_key_token;           // CUSTOS_TURN_KEY_ID / CUSTOS_TURN_KEY_API_TOKEN
     std::optional<std::string> farm_config, farm_state;  // CUSTOS_FARM_CONFIG / CUSTOS_FARM_STATE_FILE
-    std::string gaze_assets_dir;                       // ODEUM_RUNNER_GAZE_ASSETS_DIR (default custos/public/gaze-assets)
+    std::string gaze_assets_dir;                       // ODEUM_RUNNER_GAZE_ASSETS_DIR (default native/runner/web/gaze-assets)
     std::string windir;                                // WINDIR / SystemRoot (csc.exe for process audio)
     std::string temp_dir;                              // TEMP / TMP / TMPDIR (ProcessLoopback.exe cache)
-    std::string process_loopback_source;               // ODEUM_RUNNER_PROCESS_LOOPBACK_SOURCE (default custos/src/capture/process-loopback/ProcessLoopback.cs)
+    std::string process_loopback_source;               // ODEUM_RUNNER_PROCESS_LOOPBACK_SOURCE (default native/runner/process_loopback/ProcessLoopback.cs)
     WebAccessPolicy access;                            // LUDIARS_ALLOWED_HOSTS / CUSTOS_ALLOWED_ORIGINS
     std::string log_level = "info";                    // CUSTOS_LOG_LEVEL
 };
