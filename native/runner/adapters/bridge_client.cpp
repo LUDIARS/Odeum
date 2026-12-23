@@ -24,7 +24,7 @@ std::string failure(const HttpError& error) { return error.message; }
 }
 
 std::string BridgeEndpoint::base_url() const {
-    const bool v6 = host.find(':') != std::string::npos;
+    const bool v6 = host.find(':') != std::string::npos && host.front() != '[';  // "[::1]" is already bracketed
     return "http://" + (v6 ? "[" + host + "]" : host) + ":" + std::to_string(port);
 }
 

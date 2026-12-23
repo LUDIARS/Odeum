@@ -1,5 +1,5 @@
 #include "settings.hpp"
-#include <odeum/environment.hpp>
+#include "../adapters/environment.hpp"
 #include <charconv>
 #include <cmath>
 #include <cstdlib>
@@ -8,7 +8,7 @@
 namespace odeum::runner {
 EnvReader process_environment() {
     return [](const char* name) -> std::optional<std::string> {
-        return odeum::environment_value(name);
+        return environment_utf8(name);
     };
 }
 

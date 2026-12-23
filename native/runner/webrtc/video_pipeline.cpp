@@ -5,6 +5,7 @@
 #include "../adapters/log.hpp"
 #include "../adapters/process.hpp"
 #include "../core/h264.hpp"
+#include <boost/asio/post.hpp>
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -14,6 +15,7 @@ namespace {
 constexpr std::size_t stdin_pause_bytes = 16u * 1024 * 1024;   // raw frames waiting for ffmpeg: pause the bridge
 constexpr std::size_t stdin_resume_bytes = 4u * 1024 * 1024;
 constexpr auto connect_timeout = std::chrono::milliseconds(10'000);
+constexpr auto raw_idle_timeout = std::chrono::milliseconds(10'000);  // a bridge that stops sending frames without closing
 
 std::string spawn_message(const std::string& kind, const std::string& error) {
     return kind + " のパイプラインを起動できません (" + error + ")。ffmpeg は PATH に入れるか CUSTOS_FFMPEG で実行ファイルを指定してください";
@@ -57,7 +59,7 @@ public:
             } catch (const SpawnError& error) {
                 return started(StartError{spawn_message("video", error.what())});
             }
-            log::info("ffmpeg-capture", "spawn ffmpeg (rtp)", {{"appId", app.id}});
+            log::info("ffmpeg-capture", "spawn ffmpeg (rtp)", {{"appId", app.id}, {"args", spec.args}});
             started(std::nullopt);
         });
     }
@@ -132,7 +134,7 @@ public:
             log::info("ffmpeg-capture", error ? "bridge stream error — triggering session teardown" : "bridge stream ended — triggering session teardown");
             finish("bridge stream ended");
         };
-        stream_ = HttpStream::open(io_, ep.base_url() + "/stream?fps=" + std::to_string(bridge.fps), connect_timeout, 500, std::move(handlers));
+        stream_ = HttpStream::open(io_, ep.base_url() + "/stream?fps=" + std::to_string(bridge.fps), connect_timeout, 500, std::move(handlers), raw_idle_timeout);
     }
     void stop() override {
         *alive_ = false;
@@ -268,7 +270,9 @@ public:
         inner_ = std::make_unique<H264BridgePipeline>(io_);
         inner_->start(app, rtp_port, events, [this, app, rtp_port, events, started, codec](std::optional<StartError> error) {
             if (!error) { h264_ = true; return started(std::nullopt); }
-            inner_.reset();
+            // This runs inside the failed pipeline's own stream callback: it is stopped (so the stream no
+            // longer refers to it) and freed after the callback returns.
+            boost::asio::post(io_, [failed = std::shared_ptr<RtpPipeline>(std::move(inner_))] { failed->stop(); });
             if (!error->h264_unavailable || codec == "h264") return started(error);
             log::info("video-pipeline", "bridge h264 unavailable — falling back to BGRA + ffmpeg", {{"reason", error->message}});
             start_raw(app, rtp_port, events, started);

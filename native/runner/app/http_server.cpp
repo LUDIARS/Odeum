@@ -62,7 +62,8 @@ public:
 
     void send_text(std::string text, bool droppable) override {
         if (closed_ || closing_) return;
-        if (droppable && queued_ + text.size() > shared_->limits.ws_droppable_queue_bytes) return;  // skip, the next frame replaces it
+        // An empty queue always takes one frame, so a single large screenshot is not refused forever.
+        if (droppable && queued_ > 0 && queued_ + text.size() > shared_->limits.ws_droppable_queue_bytes) return;  // skip, the next frame replaces it
         if (queued_ + text.size() > shared_->limits.ws_queue_bytes) {
             log::warn("ws", "outgoing queue full — closing", {{"sessionId", id_}});
             close(1008, "slow consumer");
@@ -301,7 +302,11 @@ std::uint16_t HttpServer::listen(const std::string& host, std::uint16_t port, co
     auto acceptor = std::make_shared<tcp::acceptor>(shared_->io);
     const tcp::endpoint endpoint(asio::ip::make_address(host == "localhost" ? "127.0.0.1" : host), port);
     acceptor->open(endpoint.protocol());
+#ifndef _WIN32
+    // Restart without waiting for TIME_WAIT. On Windows the same option would let a second runner share
+    // the port silently; without it the second bind fails.
     acceptor->set_option(tcp::acceptor::reuse_address(true));
+#endif
     acceptor->bind(endpoint);
     acceptor->listen(asio::socket_base::max_listen_connections);
     const auto bound = acceptor->local_endpoint().port();

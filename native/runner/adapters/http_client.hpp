@@ -47,7 +47,8 @@ using HttpResult = std::variant<HttpResponse, HttpError>;
 void http_request(boost::asio::io_context& io, HttpRequest request, std::function<void(HttpResult)> done);
 
 // A long-lived plain-HTTP GET whose body is delivered in chunks (bridge video streams). The
-// connect + header phase has `header_timeout`; the body has none (cancel() ends it).
+// connect + header phase has `header_timeout`. The body has no total limit; with `idle_timeout` > 0 a
+// single read that brings nothing for that long ends the stream (time spent paused does not count).
 class HttpStream : public std::enable_shared_from_this<HttpStream> {
 public:
     struct Handlers {
@@ -59,7 +60,7 @@ public:
         std::function<void(const std::optional<HttpError>&)> on_end;
     };
     static std::shared_ptr<HttpStream> open(boost::asio::io_context& io, const std::string& url, std::chrono::milliseconds header_timeout,
-        std::size_t error_body_limit, Handlers handlers);
+        std::size_t error_body_limit, Handlers handlers, std::chrono::milliseconds idle_timeout = std::chrono::milliseconds(0));
     virtual ~HttpStream() = default;
     virtual void cancel() = 0;
     // Back-pressure: no further body reads until resume() (the consumer is behind).

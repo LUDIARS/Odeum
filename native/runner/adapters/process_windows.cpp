@@ -364,6 +364,12 @@ private:
         running_ = false;
         DWORD code = 0;
         GetExitCodeProcess(process_.value, &code);
+        // Only a kill or a timeout ends the whole tree. After an ordinary exit, programs the command
+        // started and left running (a launcher, a compiler server) survive closing the job.
+        if (!stop_signal_) {
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits{};
+            SetInformationJobObject(job_.value, JobObjectExtendedLimitInformation, &limits, sizeof(limits));
+        }
         ExitStatus exit;
         if (stop_signal_) exit.signal = *stop_signal_;
         else exit.code = static_cast<int>(code);

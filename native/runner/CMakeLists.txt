@@ -14,12 +14,12 @@ target_compile_features(odeum_runner_core PUBLIC cxx_std_20)
 target_link_libraries(odeum_runner_core PUBLIC nlohmann_json::nlohmann_json Lorica::boundary OpenSSL::Crypto)
 
 add_library(odeum_runner_adapters STATIC
-  adapters/log.cpp adapters/clock.cpp adapters/process_common.cpp adapters/process_posix.cpp adapters/process_windows.cpp
+  adapters/log.cpp adapters/clock.cpp adapters/environment.cpp adapters/process_common.cpp adapters/process_posix.cpp adapters/process_windows.cpp
   adapters/http_client.cpp adapters/cernere_client.cpp adapters/bridge_client.cpp adapters/desktop_input.cpp adapters/adb.cpp
   adapters/media_tools.cpp adapters/playlog_files.cpp adapters/private_file_windows.cpp adapters/farm_store.cpp adapters/ice_provider.cpp)
 target_link_libraries(odeum_runner_adapters PUBLIC odeum_runner_core odeum_boost OpenSSL::SSL OpenSSL::Crypto Threads::Threads)
 if(WIN32)
-  target_link_libraries(odeum_runner_adapters PRIVATE advapi32)
+  target_link_libraries(odeum_runner_adapters PRIVATE advapi32 crypt32 shell32)
 endif()
 
 # The browser UI is the unchanged custos/public, embedded at build time (no file-system serving).

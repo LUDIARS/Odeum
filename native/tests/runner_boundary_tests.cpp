@@ -62,6 +62,29 @@ int main(int argc, char** argv) {
             run_until(io, [&] { return body.has_value(); });
             check(body && body->size() == 500, "bounded error body");
         }},
+        {"bridge > a stream chunk is delivered on arrival, and a silent stream ends after the idle limit", [] {
+            boost::asio::io_context io;
+            boost::asio::ip::tcp::acceptor acceptor(io, {boost::asio::ip::make_address("127.0.0.1"), 0});
+            boost::asio::ip::tcp::socket socket(io);
+            std::string request(4096, '\0');
+            const std::string reply = "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nframe";
+            acceptor.async_accept(socket, [&](boost::system::error_code error) {
+                if (!error) socket.async_read_some(boost::asio::buffer(request), [&](boost::system::error_code e, std::size_t) {
+                    if (!e) boost::asio::async_write(socket, boost::asio::buffer(reply), [](boost::system::error_code, std::size_t) {});
+                });
+            });
+            std::string received;
+            std::optional<std::optional<HttpError>> ended;
+            HttpStream::Handlers h;
+            h.on_headers = [](unsigned status, const std::map<std::string, std::string>&) { return status == 200; };
+            h.on_data = [&](std::string_view chunk) { received.append(chunk); return true; };
+            h.on_end = [&](const std::optional<HttpError>& error) { ended = error; };
+            const auto stream = HttpStream::open(io, "http://127.0.0.1:" + std::to_string(acceptor.local_endpoint().port()) + "/stream", std::chrono::seconds(5), 500, h, std::chrono::milliseconds(1000));
+            run_until(io, [&] { return !received.empty(); }, std::chrono::milliseconds(800));
+            check(received == "frame" && !ended, "small chunk not held back: '" + received + "'");
+            run_until(io, [&] { return ended.has_value(); });
+            check(ended && *ended && (*ended)->kind == HttpFailure::timeout, "silent stream ended");
+        }},
         {"farm > configuration budget and limits on hosts / devices / tags", [] {
             Json config = Json::parse(R"({"version":1,"hosts":[{"id":"h","tokenEnv":"HOST_TOKEN"}],"devices":[]})");
             for (int i = 0; i < 1000; ++i) config["devices"].push_back(Json{{"id", "d" + std::to_string(i)}, {"hostId", "h"}, {"platform", "android"}, {"serial", "s" + std::to_string(i)}, {"model", "m"}, {"osVersion", "1"}});

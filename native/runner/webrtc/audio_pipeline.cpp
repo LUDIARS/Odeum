@@ -132,7 +132,8 @@ private:
     }
 
     std::function<void(std::string_view)> stderr_of(const char* name) {
-        return [this, name](std::string_view chunk) {
+        return [this, alive = alive_, name](std::string_view chunk) {
+            if (!*alive) return;  // the processes outlive this pipeline until they have ended
             auto text = sanitize_utf8(chunk);
             const auto begin = text.find_first_not_of(" \t\r\n");
             if (begin == std::string::npos) return;
@@ -145,19 +146,20 @@ private:
     void launch(const std::string& exe, long long pid, int rtp_port, std::function<void(std::optional<StartError>)> started) {
         ChildProcess::Handlers encoder_handlers;
         encoder_handlers.on_stderr = stderr_of("ffmpeg");
-        encoder_handlers.on_exit = [this](const ExitStatus& s) { ended("ffmpeg", s); };
+        encoder_handlers.on_exit = [this, alive = alive_](const ExitStatus& s) { if (*alive) ended("ffmpeg", s); };
         try {
             encoder_ = ChildProcess::spawn(io_, ProcessSpec{media_.ffmpeg(), audio_args(rtp_port), {}, {}, true, false, true, true}, std::move(encoder_handlers));
         } catch (const SpawnError& error) {
             return started(StartError{"audio のパイプラインを起動できません (ffmpeg: " + std::string(error.what()) + ")。ffmpeg は PATH に入れるか CUSTOS_FFMPEG で実行ファイルを指定してください"});
         }
         ChildProcess::Handlers capture_handlers;
-        capture_handlers.on_stdout = [this](std::string_view pcm) {
+        capture_handlers.on_stdout = [this, alive = alive_](std::string_view pcm) {
+            if (!*alive) return;
             // Audio is not worth stalling for: a backlog beyond ~10 s is dropped.
             if (encoder_ && encoder_->stdin_queued_bytes() + pcm.size() <= pcm_backlog_limit) encoder_->write_stdin(std::make_shared<const std::string>(pcm), nullptr);
         };
         capture_handlers.on_stderr = stderr_of("process loopback");
-        capture_handlers.on_exit = [this](const ExitStatus& s) { ended("process loopback", s); };
+        capture_handlers.on_exit = [this, alive = alive_](const ExitStatus& s) { if (*alive) ended("process loopback", s); };
         try {
             capture_ = ChildProcess::spawn(io_, ProcessSpec{exe, {std::to_string(pid)}, {}, {}, false, true, true, true}, std::move(capture_handlers));
         } catch (const SpawnError& error) {

@@ -1,10 +1,10 @@
 // odeum-unityctl: the Unity bridge CLI (custos/src/cli/unityctl.ts). Talks to the bridge directly,
 // so compiles work while odeum-runner is down. Exit codes: 0 ok, 1 compile errors, 2 unreachable.
 #include "../adapters/bridge_client.hpp"
+#include "../adapters/environment.hpp"
 #include "../adapters/paths.hpp"
 #include "../adapters/playlog_files.hpp"
 #include "../core/unityctl.hpp"
-#include <odeum/environment.hpp>
 #include <chrono>
 #include <cstdlib>
 #include <filesystem>
@@ -25,7 +25,7 @@ private:
 // <CUSTOS_UNITY_PROJECT or cwd>/custos/bridge-port, else 17778.
 int resolve_bridge_port() {
     std::string root;
-    if (const auto project = odeum::environment_value("CUSTOS_UNITY_PROJECT")) root = *project;
+    if (const auto project = environment_utf8("CUSTOS_UNITY_PROJECT")) root = *project;
     else { std::error_code e; root = from_path(std::filesystem::current_path(e)); }
     const auto file = from_path(to_path(root) / "custos" / "bridge-port");
     if (auto text = read_file_limited(file, 64)) if (auto port = parse_bridge_port_file(*text)) return *port;
@@ -132,7 +132,8 @@ int run(const UnityctlArgs& args) {
 }
 
 int main(int argc, char** argv) {
-    std::vector<std::string> arguments(argv + 1, argv + argc);
+    const Utf8Console console;
+    const auto arguments = arguments_utf8(argc, argv);
     UnityctlArgs args;
     try {
         args = parse_unityctl_args(arguments);

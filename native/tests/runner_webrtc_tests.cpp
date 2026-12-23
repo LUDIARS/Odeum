@@ -11,8 +11,11 @@
 #include <webrtc/rtp_source_pool.hpp>
 #include <webrtc/video_pipeline.hpp>
 #include <webrtc/webrtc_broker.hpp>
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <future>
+#include <mutex>
 #include <thread>
 
 using namespace odeum::runner;
@@ -57,6 +60,13 @@ std::string pli(std::uint32_t media_ssrc) {
     return p;
 }
 
+std::string nack(std::uint32_t media_ssrc, std::uint16_t sequence) {
+    std::string p = pli(media_ssrc) + std::string(4, '\0');
+    p[1] = static_cast<char>(205); p[3] = 3;
+    p[12] = static_cast<char>(sequence >> 8); p[13] = static_cast<char>(sequence & 0xff);
+    return p;
+}
+
 // An ergo bridge that streams raw BGRA frames (64x48 at 10 fps) for /stream.
 class RawBridge {
 public:
@@ -84,6 +94,62 @@ private:
             if (e) return;
             auto timer = std::make_shared<asio::steady_timer>(io_, std::chrono::milliseconds(100));
             timer->async_wait([this, s, timer, n](boost::system::error_code) { frame(s, n + 1); });
+        });
+    }
+};
+
+std::string without_candidates(const std::string& sdp) {
+    std::istringstream in(sdp);
+    std::string out, line;
+    while (std::getline(in, line)) if (line.rfind("a=candidate:", 0) != 0) out += line + "\n";
+    return out;
+}
+
+// A UDP hop between the browser and the runner that can lose one RTP packet.
+class LossyPath {
+public:
+    explicit LossyPath(asio::io_context& io) : browser_side_(io, {asio::ip::make_address("127.0.0.1"), 0}), runner_side_(io, {asio::ip::udp::v4(), 0}) {}
+    std::atomic<bool> drop_next_rtp{false};
+    std::atomic<int> dropped{-1};  // the lost packet's sequence number
+    // The answer with the runner's first IPv4 candidate replaced by this hop, and no other candidate.
+    std::string redirect(const std::string& sdp) {
+        std::istringstream in(sdp);
+        std::string out, line;
+        while (std::getline(in, line)) {
+            if (line.rfind("a=candidate:", 0) == 0) {
+                std::istringstream fields(line);
+                std::string foundation, component, transport, priority, address, port;
+                fields >> foundation >> component >> transport >> priority >> address >> port;
+                if (runner_.port() != 0 || address.find(':') != std::string::npos) continue;
+                runner_ = {asio::ip::make_address(address), static_cast<unsigned short>(std::stoi(port))};
+                line = foundation + " " + component + " " + transport + " " + priority + " 127.0.0.1 " + std::to_string(browser_side_.local_endpoint().port()) + " typ host\r";
+            }
+            out += line + "\n";
+        }
+        if (runner_.port() == 0) throw std::runtime_error("no IPv4 candidate in the answer");
+        asio::post(browser_side_.get_executor(), [this] { from_browser(); from_runner(); });
+        return out;
+    }
+private:
+    asio::ip::udp::socket browser_side_, runner_side_;
+    asio::ip::udp::endpoint browser_, runner_, sender_;
+    std::array<char, 2048> up_{}, down_{};
+    void from_browser() {
+        browser_side_.async_receive_from(asio::buffer(up_), browser_, [this](boost::system::error_code error, std::size_t n) {
+            if (error) return;
+            boost::system::error_code ignored;
+            runner_side_.send_to(asio::buffer(up_.data(), n), runner_, 0, ignored);
+            from_browser();
+        });
+    }
+    void from_runner() {
+        runner_side_.async_receive_from(asio::buffer(down_), sender_, [this](boost::system::error_code error, std::size_t n) {
+            if (error) return;
+            const auto byte = [this](std::size_t i) { return static_cast<unsigned char>(down_[i]); };
+            const bool rtp = n > 12 && (byte(0) & 0xC0) == 0x80 && !is_rtcp(std::string_view(down_.data(), n));
+            if (rtp && drop_next_rtp.exchange(false)) dropped = (byte(2) << 8) | byte(3);
+            else { boost::system::error_code ignored; browser_side_.send_to(asio::buffer(down_.data(), n), browser_, 0, ignored); }
+            from_runner();
         });
     }
 };
@@ -252,6 +318,49 @@ int main(int argc, char** argv) {
             shared->events.exit();
             check(ended == 1 && pool.subscribers("u") == 0, "source exit ends the sessions");
         }},
+        {"shared-rtp-source > ffmpeg problem lines stay visible to a session after the start (diagnostic route)", [] {
+            asio::io_context io;
+            auto shared = std::make_shared<FakePipeline::Shared>();
+            SharedRtpSourcePool pool(io, [shared] { return std::make_unique<FakePipeline>(shared, false); }, "video", [] { return 0LL; });
+            pool.acquire(bridge_app(), "a", RtpSink{}, [](auto) {});
+            shared->started(std::nullopt);
+            const auto lines = pool.stderr_log("u");
+            check(lines && lines->empty() && !pool.stderr_log("other"), "nothing yet");
+            shared->events.stderr_line("Can't find window 'Demo'");
+            check(lines->size() == 1 && lines->front() == "Can't find window 'Demo'", "a later line shows up");
+            for (int i = 0; i < 30; ++i) shared->events.stderr_line(std::to_string(i));
+            check(lines->size() == 20 && lines->back() == "29", "last 20 lines");
+            pool.release("u", "a");
+            check(lines->size() == 20 && !pool.stderr_log("u"), "kept after the source ended");
+        }},
+        {"video-pipeline > an unexpected h264 reply or no bridge is an error without fallback; codec rawvideo skips h264", [] {
+            asio::io_context io;
+            FakeResponse reply;
+            FakeHttpServer bridge(io, [&](const FakeHttpServer::Request&) { return reply; });
+            MediaTools media(io, "ffmpeg-missing", CaptureHost{Platform::linux_os, "", ""}, "x264");
+            auto start = [&](unsigned short port, const std::string& codec) {
+                auto app = bridge_app();
+                app.in_app_bridge->port = port;
+                app.in_app_bridge->video.codec = codec;
+                auto pipeline = make_video_pipeline(io, media, VideoSettings{});
+                std::optional<std::optional<StartError>> result;
+                pipeline->start(app, 5004, RtpPipeline::Events{}, [&](std::optional<StartError> e) { result = std::move(e); });
+                run_until(io, [&] { return result.has_value(); });
+                pipeline->stop();
+                pipeline.reset();
+                io.restart();
+                io.run_for(std::chrono::milliseconds(100));  // the refused stream ends after its pipeline is gone
+                return result->value_or(StartError{"(started)"}).message;
+            };
+            reply = FakeResponse{500, "broken", {}, {}};
+            check(start(bridge.port(), "auto") == "bridge /stream?codec=h264 returned HTTP 500 codec=-", "HTTP 500");
+            reply = FakeResponse{200, std::string(300'000, '\0'), {{"x-frame-width", "64"}, {"x-frame-height", "48"}, {"x-frame-pixfmt", "bgra"}}, {}};
+            check(start(bridge.port(), "auto") == "bridge /stream?codec=h264 returned HTTP 200 codec=-", "an old bridge that ignores codec");
+            check(bridge.seen.size() == 2, "no fallback request");
+            check(start(1, "auto") == "fetch failed", "connection refused");
+            start(bridge.port(), "rawvideo");
+            check(bridge.seen.size() == 3 && bridge.seen.back() == "GET /stream?fps=24", "rawvideo asks for raw frames only");
+        }},
         {"video-pipeline > bridge H.264 first; 415 falls back to raw + ffmpeg (auto) but not for codec h264; ergo goes straight to raw", [] {
             asio::io_context io;
             FakeHttpServer bridge(io, [](const FakeHttpServer::Request& r) {
@@ -311,6 +420,7 @@ int main(int argc, char** argv) {
         {"webrtc-broker > end to end: browser offer, answer, H.264 from the bridge reaches the browser, PLI reaches the bridge", [] {
             asio::io_context io;
             StreamingBridge bridge(io);
+            LossyPath path(io);
             auto app = parse_apps_config(Json::parse(R"({"apps":[{"id":"u","name":"U","run":{"cwd":".","cmd":"x"},"inAppBridge":{"kind":"unity","port":)" +
                 std::to_string(bridge.port()) + R"(,"video":{"codec":"h264"}}}]})")).apps.at(0);
             RunnerSettings settings;
@@ -325,15 +435,24 @@ int main(int argc, char** argv) {
             rtc::Description::Video media_line("0", rtc::Description::Direction::RecvOnly);
             media_line.addH264Codec(102, std::string("level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"));
             auto track = browser->addTrack(media_line);
-            std::atomic<int> rtp{0};
+            std::atomic<int> rtp{0}, sender_reports{0};
+            std::mutex seen_mutex;
+            std::vector<std::uint16_t> seen;  // RTP sequence numbers as they arrive
             track->onMessage([&](rtc::message_variant data) {
-                if (auto* b = std::get_if<rtc::binary>(&data); b && !is_rtcp(std::string_view(reinterpret_cast<const char*>(b->data()), b->size()))) ++rtp;
+                auto* b = std::get_if<rtc::binary>(&data);
+                if (!b || b->size() < 4) return;
+                const auto byte = [&](std::size_t i) { return std::to_integer<unsigned>((*b)[i]); };
+                if (is_rtcp(std::string_view(reinterpret_cast<const char*>(b->data()), b->size()))) { if (byte(1) == 200) ++sender_reports; return; }
+                std::lock_guard lock(seen_mutex);
+                seen.push_back(static_cast<std::uint16_t>((byte(2) << 8) | byte(3)));
+                ++rtp;
             });
             std::promise<void> gathered;
             browser->onGatheringStateChange([&](rtc::PeerConnection::GatheringState s) { if (s == rtc::PeerConnection::GatheringState::Complete) gathered.set_value(); });
             browser->setLocalDescription(rtc::Description::Type::Offer);
             check(gathered.get_future().wait_for(std::chrono::seconds(10)) == std::future_status::ready, "offer gathered");
-            const auto offer = std::string(*browser->localDescription());
+            // Without its candidates the runner only learns the address of the lossy path below.
+            const auto offer = without_candidates(std::string(*browser->localDescription()));
 
             std::promise<std::variant<RtcAnswer, std::string>> answered;
             asio::post(io, [&] { broker->create_session(app, offer, [&](std::variant<RtcAnswer, std::string> r) { answered.set_value(std::move(r)); }); });
@@ -343,7 +462,7 @@ int main(int argc, char** argv) {
             if (auto* error = std::get_if<std::string>(&result)) throw std::runtime_error("session failed: " + *error);
             const auto& answer = std::get<RtcAnswer>(result);
             check(answer.type == "answer" && answer.sdp.find("H264/90000") != std::string::npos && answer.sdp.find("a=sendonly") != std::string::npos, "send-only H.264 answer");
-            browser->setRemoteDescription(rtc::Description(answer.sdp, rtc::Description::Type::Answer));
+            browser->setRemoteDescription(rtc::Description(path.redirect(answer.sdp), rtc::Description::Type::Answer));
             const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(10);
             while (rtp < 20 && std::chrono::steady_clock::now() < deadline) std::this_thread::sleep_for(std::chrono::milliseconds(50));
             check(rtp >= 20, "RTP received by the browser: " + std::to_string(rtp.load()));
@@ -358,6 +477,21 @@ int main(int argc, char** argv) {
             const auto pli_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
             while (bridge.keyframe_requests <= before && std::chrono::steady_clock::now() < pli_deadline) std::this_thread::sleep_for(std::chrono::milliseconds(50));
             check(bridge.keyframe_requests > before, "browser PLI became POST /stream/keyframe");
+            // A packet lost on the way is asked for with a NACK (RFC 4585) and then arrives.
+            path.drop_next_rtp = true;
+            const auto drop_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+            while (path.dropped < 0 && std::chrono::steady_clock::now() < drop_deadline) std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            check(path.dropped >= 0, "one packet dropped on the path");
+            const auto lost = static_cast<std::uint16_t>(path.dropped.load());
+            auto arrived = [&] { std::lock_guard lock(seen_mutex); return std::count(seen.begin(), seen.end(), lost) > 0; };
+            std::this_thread::sleep_for(std::chrono::milliseconds(200));
+            check(!arrived(), "the packet is missing before the NACK");
+            const auto request_again = nack(ssrc, lost);
+            track->send(reinterpret_cast<const std::byte*>(request_again.data()), request_again.size());
+            const auto nack_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
+            while (!arrived() && std::chrono::steady_clock::now() < nack_deadline) std::this_thread::sleep_for(std::chrono::milliseconds(20));
+            check(arrived(), "the lost packet was sent again after the NACK");
+            check(sender_reports > 0, "sender reports reach the browser");
             std::promise<Json> diag;
             asio::post(io, [&] { diag.set_value(broker->diagnostics()); });
             const auto diagnostics = diag.get_future().get();

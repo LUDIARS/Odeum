@@ -105,6 +105,44 @@ int main(int argc, char** argv) {
             check(farm_code([&] { second.acquire("pixel", "bob", 60); }) == "device_unavailable", "same device");
             check(second.acquire("iphone", "bob", 60)["lease"]["ownerId"] == "bob", "other platform");
         }},
+        {"self-hosted device pool > an acknowledgement of an older generation never makes a device available", [] {
+            TempState t;
+            FileFarmStore store(t.path.string());
+            long long now = 1'000'000;
+            int ids = 0;
+            auto make_id = [&] { char b[40]; std::snprintf(b, sizeof b, "00000000-0000-4000-8000-%012d", ++ids); return std::string(b); };
+            DevicePool pool(config(), store, [&] { return now; }, make_id);
+            auto pixel = [](const Json& list) { return list.at(0); };
+            auto lease = [&](int seconds) { return pool.acquire("pixel", "alice", seconds)["lease"]; };
+
+            pool.report("host", ready());
+            const auto first = lease(60);
+            const auto released = pool.release("pixel", "alice", first["id"].get<std::string>());
+            check(released["availability"] == "cleanup", "released");
+            pool.report("host", ready(first["generation"].get<long long>()));
+            check(farm_code([&] { pool.acquire("pixel", "bob", 60); }) == "device_unavailable", "old acknowledgement after a release");
+            pool.report("host", ready(released["generation"].get<long long>()));
+
+            const auto expiring = lease(10);
+            now += 10'000;
+            const auto expired = pixel(pool.report("host", ready(expiring["generation"].get<long long>())));
+            check(expired["availability"] == "cleanup" && expired["reason"] == "expired" && expired["lease"].is_null(), "late heartbeat after the expiry " + expired.dump());
+            check(farm_code([&] { pool.renew("pixel", "alice", expiring["id"].get<std::string>(), 60); }) == "stale_lease", "expired lease cannot be renewed");
+            pool.report("host", ready(expired["generation"].get<long long>()));
+
+            const auto timed_out = lease(120);
+            DevicePool restarted(config(), store, [&] { return now; }, make_id);
+            check(pixel(restarted.list())["lease"]["id"] == timed_out["id"], "a restart keeps the lease");
+            now += 30'000;
+            check(pixel(restarted.list())["availability"] == "offline", "host timeout");
+            const auto back = pixel(pool.report("host", ready(timed_out["generation"].get<long long>())));
+            check(back["availability"] == "cleanup", "old acknowledgement after a host timeout");
+            pool.report("host", ready(back["generation"].get<long long>()));
+
+            const auto unplugged = lease(60);
+            pool.report("host", {{"pixel", false, std::nullopt}, {"iphone", true, std::nullopt}});
+            check(pixel(pool.report("host", ready(unplugged["generation"].get<long long>())))["availability"] == "cleanup", "old acknowledgement after a disconnect");
+        }},
         {"self-hosted device pool > changing an identity never transfers an existing reservation", [] {
             TempState t;
             FileFarmStore store(t.path.string());
