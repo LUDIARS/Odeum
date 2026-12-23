@@ -68,8 +68,6 @@ void validate_ticket(const std::string& ticket) {
 }
 }
 
-LaunchRequest parse_launch_url(std::string_view text) { return parse_launch_url(text, "present"); }
-
 LaunchRequest parse_launch_url(std::string_view text, std::string_view expected_action) {
     text = trim(text);
     if (text.size() > max_url_bytes) throw LaunchUrlError("invalid_url", "The launch link is too long");
