@@ -2,9 +2,10 @@
   "name": "ai-lesson",
   "description": "AI が進行する授業 odeum-lesson: プロットからのタイムラインと予習シート (pptx)、授業中の問い、課題の見守りと個別対応、発話の聞き分け、発言停止・退出、質問の共有、サンプル教材、その仕様。",
   "presetRules": [],
-  "specRefs": ["spec/feature/ai-lesson.md", "spec/feature/ai-lesson-classroom.md", "spec/feature/ai-lesson-production.md"],
+  "specRefs": ["spec/feature/ai-lesson.md", "spec/feature/ai-lesson-classroom.md", "spec/feature/ai-lesson-production.md", "spec/feature/lesson-local-startup.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/feature/lesson-local-startup\\.md$"},
     {"pathPattern": "(^|/)native/lesson/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/lesson_[^/]+$"},
     {"pathPattern": "(^|/)native/fuzz/(?:fuzz_lesson_(?:message|plot)\\.cpp|seeds/lesson_(?:message|plot)/[^/]+)$"},

@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "base64url.hpp"
 
 namespace odeum::presenter {

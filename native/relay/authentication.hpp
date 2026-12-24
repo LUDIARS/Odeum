@@ -1,4 +1,5 @@
 // Domain: live-relay
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #pragma once
 #include <odeum/ticket.hpp>
 #include <map>

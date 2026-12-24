@@ -1,4 +1,5 @@
 // Domain: unity-bridge
+// @implements SPEC-CUSTOS-H264-ENCODER
 // d3d_nv12_uploader.h — NV12 のフレームを D3D11 テクスチャに載せ、MF のサンプルにする
 //
 // ハードウェアエンコーダ (MFT) は D3D11 のサーフェスを入力に取るのが確実なので、プラグインが

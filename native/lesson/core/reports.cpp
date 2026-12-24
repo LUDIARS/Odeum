@@ -1,4 +1,5 @@
 // Domain: ai-lesson
+// @implements SPEC-ODEUM-LESSON-IN-CLASS
 #include "reports.hpp"
 #include <algorithm>
 

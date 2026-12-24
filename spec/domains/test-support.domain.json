@@ -2,8 +2,10 @@
   "name": "test-support",
   "description": "複数のドメインのテストが共有する土台: 検査の補助ヘッダ、テストと fuzz の CMake、seed の再生、Lorica が全 target に効いているかの検査。機能ごとのテストは、その機能のドメインに置く。",
   "presetRules": [],
+  "specRefs": ["spec/feature/native-review.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)(?:spec/feature/native-review\\.md|praesidium\\.json|\\.github/workflows/native\\.yml|\\.augur/[^/]+)$"},
     {"pathPattern": "(^|/)native/tests/(?:CMakeLists\\.txt|(?:check|contract_check|rtc_exit|signing|test_private_permissions|test_process_id)\\.hpp|lorica_[^/]+|tsan\\.supp)$"},
     {"pathPattern": "(^|/)native/fuzz/(?:CMakeLists\\.txt|regress_main\\.cpp)$"},
     {"pathPattern": "(^|/)spec/domains/test-support\\.domain\\.json$"}

@@ -1,4 +1,5 @@
 // Domain: unity-bridge
+// @implements SPEC-CUSTOS-H264-ENCODER
 #include <initguid.h>
 #include "mf_h264_encoder.h"
 

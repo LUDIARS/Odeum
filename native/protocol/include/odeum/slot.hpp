@@ -1,4 +1,5 @@
 // Domain: live-protocol
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #pragma once
 #include <cstddef>
 #include <optional>

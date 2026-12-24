@@ -1,4 +1,5 @@
 // Domain: live-relay
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #include "ice_directory.hpp"
 #include <stdexcept>
 

@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #pragma once
 // Objective-C++ only: shared by the ScreenCaptureKit video and audio sources.
 #import <ScreenCaptureKit/ScreenCaptureKit.h>

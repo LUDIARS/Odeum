@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "connection_monitor.hpp"
 
 namespace odeum::presenter {

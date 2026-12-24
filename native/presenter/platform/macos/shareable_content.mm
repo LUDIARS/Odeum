@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "shareable_content.hpp"
 #include <stdexcept>
 #include <string>

@@ -1,4 +1,5 @@
 // Domain: ai-lesson
+// @implements SPEC-ODEUM-LESSON-IN-CLASS
 #pragma once
 #include "types.hpp"
 #include <map>

@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #pragma once
 #include "audio_source.hpp"
 #include <functional>

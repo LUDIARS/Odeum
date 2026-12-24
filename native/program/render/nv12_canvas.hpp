@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #pragma once
 #include "../core/layout.hpp"
 #include "../core/media_codecs.hpp"

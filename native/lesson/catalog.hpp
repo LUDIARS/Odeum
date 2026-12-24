@@ -1,4 +1,5 @@
 // Domain: ai-lesson
+// @implements SPEC-ODEUM-LESSON-PLOT
 #pragma once
 #include "plot.hpp"
 

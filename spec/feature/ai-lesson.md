@@ -37,7 +37,7 @@ AI が進行する授業を Odeum の上で行うためのサービス。授業�
 キーワードで引くだけで、プロットに無い内容は作らない。本物のモデルが届いたら `LessonModel` を実装して差し替える
 (`native/lesson/core/model.hpp`)。教室の制御の流れは変わらない。
 
-## プロットからタイムラインを起こす
+## プロットからタイムラインを起こす {#SPEC-ODEUM-LESSON-PLOT}
 
 プロット (JSON) は授業全体の時間、ゴール、準備、用語、FAQ と、セクションの並びを持つ。セクションは
 語りの要点 (`points`)、実演の切替 (`demos`)、問い (`activity`)、課題 (`assignment`)、予習の問い (`prep`) を持てる。
@@ -62,14 +62,14 @@ FAQ の各項目は任意の `after` (問いの id) を持てる。その答え�
 `TimelinePlayer` は外から渡された単調時計で進む (開始・一時停止・再開・位置指定・次のセクションへ)。
 CLI: `odeum-lesson timeline <コース id | plot.json>` でタイムラインを JSON で出す。
 
-## 予習シート (pptx)
+## 予習シート (pptx) {#SPEC-ODEUM-LESSON-PREP-SHEET}
 
 `build_prep_sheet` → `write_pptx`。表紙・今日のゴール・準備・キーワード・予習の問い (セクションごと)・授業の流れ。
 授業の流れの分数はタイムラインから取る。**問いの答え (模範解答・採点観点) は載せない。**
 pptx は OOXML を直接書き、ZIP は無圧縮。時刻を埋め込まないので同じプロットからは同じバイト列になる。
 取得: `GET /v1/prep.pptx?plot=<id>` または `odeum-lesson prep-sheet <コース id | plot.json> <出力.pptx>`。
 
-## 授業中の問い (ClassPoint 風)
+## 授業中の問い (ClassPoint 風) {#SPEC-ODEUM-LESSON-IN-CLASS}
 
 問いは生徒の端末に出て、結果を見せるまで他人の回答は見えない。生徒が回答欄から後で出した回答は前の回答を置き換える。
 
@@ -139,7 +139,7 @@ pptx は OOXML を直接書き、ZIP は無圧縮。時刻を埋め込まない�
 - 手順は任意の `how` (800 字) を持てる。その手順のやり方そのもの (そのまま打てるコマンド、読むファイルの場所) で、ページは手順の下に
   等幅でそのまま出す。サンプル教材の `how` のコマンドは、Ergo の実物 (Linux、libcurl 版のビルド) で書いたとおりに打って確かめてある。
 
-## 道具との連携 (Ergo Studio)
+## 道具との連携 (Ergo Studio) {#SPEC-ODEUM-LESSON-TOOLS}
 
 生徒や実演者の機械で動く道具 (Ergo Studio の「授業」プラグイン。Ergo 側の仕様は Ergo `spec/feature/tool/lesson.md`) が、
 授業と HTTP でやり取りする。道具は HTTP しか持たなくてよい (WebSocket は使わない)。
@@ -208,7 +208,7 @@ Ergo のサンプル `examples/lesson_action_feel` (仕様は Ergo `spec/feature
 退出は接続を切り、その授業が終わるまで戻れない。同時に入室を締め切る (別名での入り直しを防ぐ。操作者が解除できる)。
 操作者は手動で発言停止・解除・退出・復帰ができる。黙っている生徒が罰を受けることはない。
 
-## 良い質問の共有
+## 良い質問の共有 {#SPEC-ODEUM-LESSON-QUESTIONS}
 
 質問には必ず本人だけに答えを返す。似た質問 (文字 2-gram の一致 0.6 以上) は 1 件にまとめ「私も知りたい」に数える
 (同じ人が同じ質問を出し直したときは数えない)。「私も知りたい」は質問した本人には出さず、本人の投票は `own_question` で断る。
@@ -248,7 +248,7 @@ Ergo のサンプル `examples/lesson_action_feel` (仕様は Ergo `spec/feature
 「授業の時間内に答えが届かなかった」と一度だけ伝える (`reply` の `about: "questions_unanswered"`)。操作卓は先生の回答待ちの数
 (`snapshot` の `questions_waiting`) を常に目立つ帯で出し、「授業を閉じる」の確認にもその数を出す。
 
-## API
+## API {#SPEC-ODEUM-LESSON-API}
 
 生徒側 (`ODEUM_LESSON_BIND`:`ODEUM_LESSON_PORT`):
 

@@ -2,9 +2,10 @@
   "name": "live-relay",
   "description": "ネイティブ中継、ビルド、導入と契約証跡。",
   "presetRules": [],
-  "specRefs": ["spec/feature/sender-reactions.md", "spec/feature/live-relay.md"],
+  "specRefs": ["spec/feature/sender-reactions.md", "spec/feature/live-relay.md", "spec/feature/program-overlay-guest-join.md", "spec/plan/2026-10-04-odeum-live-presentation-design.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/(?:feature/(?:program-overlay-guest-join|sender-reactions)|plan/2026-10-04-odeum-live-presentation-design|tasks/2026-10-04-odeum-relay)\\.md$"},
     {"pathPattern": "(^|/)native/relay/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/CMakeLists\\.txt$"},
     {"pathPattern": "(^|/)spec/plan/2026-11-11-lorica-adoption\\.md$"},

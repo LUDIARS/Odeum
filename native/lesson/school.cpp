@@ -1,4 +1,5 @@
 // Domain: ai-lesson
+// @implements SPEC-ODEUM-LESSON-API
 #include "school.hpp"
 #include "invitations.hpp"
 #include <openssl/rand.h>
