@@ -134,6 +134,13 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/OdeumLorica.cmake)
 # so they get Lorica's baseline hardening too (their sources and CMake files are not changed).
 if(ODEUM_NEEDS_DATACHANNEL)
   odeum_harden_third_party(datachannel datachannel-static juice juice-static srtp2 usrsctp)
+  # libdatachannel calls functions that OpenSSL 4 deprecates, and MSVC's /sdl (part of the hardening)
+  # turns that warning into an error. OpenSSL's own switch, for this target only.
+  foreach(target datachannel datachannel-static)
+    if(TARGET ${target})
+      target_compile_definitions(${target} PRIVATE OPENSSL_SUPPRESS_DEPRECATED)
+    endif()
+  endforeach()
   # Clang's UBSan includes -fsanitize=function, which stops at libjuice's bundled picohash (it calls
   # its SHA-1 update through a pointer of another function type). That is third-party C code we do
   # not change; only this one check is turned off, only for libjuice, only in Clang UBSan builds.
