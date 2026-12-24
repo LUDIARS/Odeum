@@ -1,3 +1,4 @@
+// Domain: live-protocol
 // libFuzzer entry: one relay WebSocket text message (protocol/message.cpp).
 #include <odeum/message.hpp>
 #include <cstddef>

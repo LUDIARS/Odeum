@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Outbound HTTP/1.1 (http and https) with a whole-request deadline and a Lorica-charged response
 // body limit. Redirects are not followed. TLS verifies the peer certificate and host name.

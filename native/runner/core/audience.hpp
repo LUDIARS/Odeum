@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // App-scoped, bounded audience history (custos/src/audience/room.ts). No account identifiers.
 #include "client_message.hpp"

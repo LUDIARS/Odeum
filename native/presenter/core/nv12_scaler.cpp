@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "nv12_scaler.hpp"
 #include <algorithm>
 #include <stdexcept>

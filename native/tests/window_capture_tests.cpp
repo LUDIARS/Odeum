@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // SPEC-odeum-remote-play-one-capture: exercise the same HWND selection, WGC readback and
 // frame pump as Studio. The synthetic target stays covered while its content changes.
 #include "../remote_play/src/window_feed_windows.hpp"

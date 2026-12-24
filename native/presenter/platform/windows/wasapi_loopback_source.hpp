@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../../core/audio_source.hpp"
 #include <atomic>

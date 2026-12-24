@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // apps.json: the operator's pre-registered target apps. Port of custos/src/config/apps-config.ts
 // (zod schema): same fields, defaults, ranges, the legacy `cwd` / `ergoCustos` aliases and the

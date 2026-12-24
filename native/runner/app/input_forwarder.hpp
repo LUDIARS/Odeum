@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Virtual key / click / pointer delivery (custos/src/input/forwarder.ts): Android through adb, apps
 // with an in-app bridge through its /key and /pointer, other desktop apps through the OS injector.

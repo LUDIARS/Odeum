@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // What remote play captures: one game window (spec/feature/remote-play-library.md).
 // Public headers stay readable from C++17 and expose no third-party types.

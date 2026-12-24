@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/shared-rtp-source.test.ts, video-pipeline.test.ts (selection) and the WebRTC session
 // path end to end: a libdatachannel offerer (standing in for the browser) negotiates with the runner
 // over the real /api/apps/:id/rtc/offer route while a fake Unity bridge streams framed H.264.

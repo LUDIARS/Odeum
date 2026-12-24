@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "input_receiver.hpp"
 #include "../core/input_frame_limits.hpp"
 #include "../core/producer_routing.hpp"

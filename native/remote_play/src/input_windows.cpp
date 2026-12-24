@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // Windows DesktopInput: SendInput with scan codes and absolute pointer
 // positions over the virtual desktop.
 #include "odeum/remote_play/input.hpp"

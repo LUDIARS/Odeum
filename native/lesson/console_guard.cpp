@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "console_guard.hpp"
 #include "school.hpp"
 #include <array>

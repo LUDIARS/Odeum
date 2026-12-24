@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 // encode_test.cpp — custos_h264 の結合試験 (合成フレームをエンコードして出力を検査する)
 //
 // 確かめること:

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // The ffmpeg child of one capture: started in a kill-on-close job (its
 // children end with it), output read line by line, the exit reported once.

@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 #include <initguid.h>
 #include "mf_h264_encoder.h"
 

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Wire contract of the in-app HTTP bridge (ergo_custos / Unity custos-bridge) and the Unity editor
 // routes: pure helpers ported from custos/src/capture/ergo-custos-client.ts, bridge-stream.ts,

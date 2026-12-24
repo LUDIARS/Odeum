@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Environment of odeum-runner. The names are those of the former Node runner (CUSTOS_*), so an
 // existing site configuration keeps working; new names are ODEUM_RUNNER_* / LUDIARS_*.

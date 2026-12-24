@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // Windows CaptureProcess: CreateProcessW (suspended, then put in a kill-on-close
 // job), stdout + stderr on one pipe read by a thread, a waiter for the exit.
 #include "capture_process.hpp"

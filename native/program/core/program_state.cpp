@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "program_state.hpp"
 #include <stdexcept>
 

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // One JSON object per line on stdout (the former pino output). Callers pass only operational
 // fields: never tokens, request bodies, SDP, salts or environment values.

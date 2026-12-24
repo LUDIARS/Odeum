@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "assignment.hpp"
 #include <algorithm>
 #include <numeric>

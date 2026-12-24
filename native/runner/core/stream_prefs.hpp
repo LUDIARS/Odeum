@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Runtime overrides of the screenshot auto-stream (custos/src/runtime/stream-prefs.ts). In memory
 // only: a restart returns to apps.json. Patch semantics: value = set, null = clear, absent = keep.

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // One ffmpeg capture per target, fanned out to every viewer's WebRTC peer
 // connection (send-only H.264). Without ODEUM_REMOTE_PLAY_WEBRTC every open()

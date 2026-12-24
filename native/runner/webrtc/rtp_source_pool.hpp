@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // One media source per app shared by every WebRTC session of that app (shared-rtp-source.ts):
 // started by the first subscriber, stopped after the last; ffmpeg sends RTP to a loopback UDP port,

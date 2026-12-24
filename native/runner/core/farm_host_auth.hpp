@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Farm host credentials (custos/src/farm/host-auth.ts): one bearer token per host from the
 // environment variable its configuration names. Only SHA-256 digests are kept; comparison is

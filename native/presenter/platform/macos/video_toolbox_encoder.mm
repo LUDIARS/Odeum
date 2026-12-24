@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #import <Foundation/Foundation.h>
 #import <VideoToolbox/VideoToolbox.h>
 #include "video_toolbox_encoder.hpp"

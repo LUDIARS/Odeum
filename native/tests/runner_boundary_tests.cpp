@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // Boundary inputs on the remaining input paths: files read by the runner, the bridge screenshot body,
 // the bridge stream error body, play-log listing through symlinks, and budgets of the farm files.
 #include "runner_check.hpp"

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // HTTP/1.1 + WebSocket listener (Boost.Beast). One instance serves every configured port with
 // the same handler, as the former Node runner listened on 4649 and 7676 with one Hono app.

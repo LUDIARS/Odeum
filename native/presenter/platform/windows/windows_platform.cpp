@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "windows_platform.hpp"
 #include "graphics_capture_source.hpp"
 #include "media_foundation_encoder.hpp"

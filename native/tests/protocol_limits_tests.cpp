@@ -1,3 +1,4 @@
+// Domain: live-protocol
 // Boundary tests for the protocol's input limits: JSON budgets (bytes, values, depth), bounded
 // operator files and the RTCP keyframe request reader shared by the relay and the presenter.
 #include "signing.hpp"

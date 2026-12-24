@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Input into a top-level window found by its exact title (brought to the
 // front first): keys, pointer, wheel. Windows uses SendInput; other systems

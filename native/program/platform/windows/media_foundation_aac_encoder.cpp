@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "media_foundation_aac_encoder.hpp"
 #include "mf_check.hpp"
 #include "../../core/program_settings.hpp"

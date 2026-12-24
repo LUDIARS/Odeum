@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // WebRTC sessions (custos/src/capture/webrtc-broker.ts) on libdatachannel instead of werift:
 // browser offer -> answer with one send-only H.264 (constrained baseline, packetization-mode 1,

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "playlog_row.hpp"
 #include <openssl/evp.h>
 #include <openssl/hmac.h>

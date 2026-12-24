@@ -1,3 +1,4 @@
+// Domain: live-protocol
 // libFuzzer entry: bounded JSON parsing of operator files and environment values
 // (protocol/json_limits.cpp with config_limits), as the relay reads its keys and ICE servers.
 #include <odeum/json_limits.hpp>

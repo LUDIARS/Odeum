@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "check.hpp"
 #include "core/audio_mixer.hpp"
 #include "core/layout.hpp"

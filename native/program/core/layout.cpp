@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "layout.hpp"
 #include <stdexcept>
 

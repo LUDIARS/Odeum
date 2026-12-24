@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include <array>
 #include <cstddef>

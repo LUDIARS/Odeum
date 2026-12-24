@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "stream_settings.hpp"
 #include <odeum/message.hpp>

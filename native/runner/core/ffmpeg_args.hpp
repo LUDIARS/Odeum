@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // ffmpeg command lines (argument arrays; never a shell string) of the former capture modules:
 // screenshot.ts, scale.ts, ffmpeg-pipeline.ts and audio-pipeline.ts.

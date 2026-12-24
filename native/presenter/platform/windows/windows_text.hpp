@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include <string>
 #include <string_view>

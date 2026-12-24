@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 // custos_h264.h — Custos ブリッジ用のハードウェア H.264 エンコーダ (Windows Media Foundation)
 //
 // Unity ブリッジ (C#) から P/Invoke で呼ぶ。NV12 のフレームを渡すと、H.264 Annex-B

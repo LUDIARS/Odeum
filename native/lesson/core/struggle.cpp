@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "struggle.hpp"
 #include <algorithm>
 

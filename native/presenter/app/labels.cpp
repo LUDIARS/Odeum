@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "labels.hpp"
 #include <algorithm>
 

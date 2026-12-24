@@ -1,3 +1,4 @@
+// Domain: program-production
 // odeum-program for Windows: the operator panel (tela::WindowsView, drawn by Pictor). The
 // programme itself has no window; it is composed in memory.
 #include "windows_program_platform.hpp"

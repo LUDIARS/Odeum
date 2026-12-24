@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "media_foundation_decoder.hpp"
 #include "mf_check.hpp"
 #include <windows.h>

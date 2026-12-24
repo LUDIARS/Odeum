@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // HTTP calls to the in-app bridge of a target app (always the operator-configured host:port from
 // apps.json; no caller-supplied address). Port of ergo-custos-client.ts and unity/bridge-client.ts.

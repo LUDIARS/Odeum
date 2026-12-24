@@ -1,3 +1,4 @@
+// Domain: test-support
 #pragma once
 #include "augur/contract_runtime.hpp"
 #include "check.hpp"

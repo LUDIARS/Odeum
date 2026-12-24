@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 // Boundary tests for odeum-lesson's inputs (job cpp-lorica-20261111): WebSocket messages, tool POST
 // bodies and plot files. Each limit is tried at exactly its value, one over, malformed, and with a
 // huge declared or nested size.

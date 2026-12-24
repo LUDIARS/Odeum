@@ -1,3 +1,4 @@
+// Domain: test-support
 // odeum.lorica_applied.baseline / .extended: this translation unit is built through odeum_harden
 // (tests/lorica_applied_tests.cmake) and checks, from inside the unit, that Lorica's settings
 // really reached the compiler, and that Lorica::boundary is the real one. A build that still

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // ffmpeg as an external program (argument arrays, 8 s deadline, Lorica-charged output): one-frame
 // desktop screenshots, PNG downscaling, and the H.264 encoder probe (screenshot.ts, scale.ts,

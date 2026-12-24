@@ -1,3 +1,4 @@
+// Domain: test-support
 // Runs a libFuzzer entry once per file in the given seed directories, without libFuzzer, so the
 // GCC build (LUDIARS CI) replays the seeds under ctest. Exit 0 when every input returns.
 #include <cstddef>

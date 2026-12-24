@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "graphics_capture_source.hpp"
 #include "windows_text.hpp"
 #include <windows.h>

@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "stream_settings.hpp"
 
 namespace odeum::presenter {

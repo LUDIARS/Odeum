@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "server.hpp"
 #include "connection.hpp"
 #include "console_guard.hpp"

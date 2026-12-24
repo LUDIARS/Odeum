@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 // libFuzzer entry: a plot file (lesson/input_limits.cpp with plot_file_limits, then parse_plot and
 // the timeline built from it), as odeum-lesson reads ODEUM_LESSON_PLOT and its CLI arguments.
 #include "catalog.hpp"

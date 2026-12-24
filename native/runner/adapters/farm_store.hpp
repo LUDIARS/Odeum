@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Locked, atomic JSON transactions on the farm state file (custos/src/farm/store.ts): an exclusive
 // lock file, no cached state, a crash-refusing exclusive temp file, fsync, then rename.

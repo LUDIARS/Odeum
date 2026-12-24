@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #import <CoreMedia/CoreMedia.h>
 #import <ScreenCaptureKit/ScreenCaptureKit.h>
 #include "screen_capture_audio_source.hpp"

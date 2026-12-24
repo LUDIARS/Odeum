@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/playlog-row.test.ts, playlog-recorder.test.ts + golden (playlog_cases).
 #include "runner_check.hpp"
 #include "test_process_id.hpp"

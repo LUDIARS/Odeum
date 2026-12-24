@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // The browser UI (native/runner/web), embedded at build time. The server never reads the file system
 // for these pages. The optional on-device gaze model (prepared by native/runner/setup_gaze.cmake)

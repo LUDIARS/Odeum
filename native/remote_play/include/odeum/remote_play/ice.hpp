@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // ICE servers for remote play: STUN from the environment, Cloudflare TURN
 // credentials (fetched by the caller over HTTPS) and what the peer may use.

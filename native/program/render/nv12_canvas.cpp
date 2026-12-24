@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "nv12_canvas.hpp"
 #include "core/nv12_scaler.hpp"
 #include <algorithm>

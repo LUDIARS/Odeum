@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Process audio for WebRTC (audio-pipeline.ts, audio-source.ts, audio-target.ts, process-loopback.ts):
 // ProcessLoopback.exe <pid> (Windows Application Loopback; built from custos' C# source with the

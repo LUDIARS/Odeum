@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "shareable_content.hpp"
 #include <stdexcept>
 #include <string>

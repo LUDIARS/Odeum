@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "check.hpp"
 #include "core/archive_recorder.hpp"
 #include "core/archive_reader.hpp"

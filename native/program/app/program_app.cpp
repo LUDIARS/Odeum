@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "program_app.hpp"
 #include "program_panel.hpp"
 #include <chrono>

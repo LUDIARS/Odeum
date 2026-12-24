@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // /ws broker (custos/src/ws/handler.ts): per-connection subscriptions, log / status / exit /
 // screenshot / control / audience delivery, and browser input gated by the control lease.

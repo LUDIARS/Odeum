@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/config.test.ts, apps-redact.test.ts, registry.test.ts + golden (config_cases, redact_cases).
 #include "runner_check.hpp"
 #include <core/app_config.hpp>

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "app_config.hpp"
 #include <cmath>
 #include <set>

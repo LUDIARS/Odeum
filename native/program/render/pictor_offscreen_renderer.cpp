@@ -1,3 +1,4 @@
+// Domain: program-production
 // Built only with ODEUM_PROGRAM_PICTOR_OFFSCREEN: written against the offscreen API proposed for
 // Pictor (pictor/surface/offscreen_target.h), which current Pictor does not provide.
 #include "pictor_offscreen_renderer.hpp"

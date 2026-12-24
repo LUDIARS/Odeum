@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include "input_pipeline.hpp"
 #include "platform.hpp"

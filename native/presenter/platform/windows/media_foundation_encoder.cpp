@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "media_foundation_encoder.hpp"
 #include "../../core/h264_bitstream.hpp"
 #include "../../core/nv12_scaler.hpp"

@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "poll_draft.hpp"
 #include <algorithm>
 #include <cctype>

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // build / run / test processes of the registered apps (custos/src/apps/runner.ts). One process per
 // (app, kind); output is delivered line by line; only `run` can be killed; a timeout kills the tree.
