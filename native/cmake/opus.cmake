@@ -12,4 +12,12 @@ set(ODEUM_SAVED_BUILD_TESTING ${BUILD_TESTING})
 set(BUILD_TESTING OFF)
 FetchContent_MakeAvailable(opus)
 odeum_harden_third_party(opus)
+# libopus passes no SSE4.1 flag when CMake says MSVC, which is right for cl; clang-cl needs it to use
+# the intrinsics. libopus still picks these functions at run time, after checking the CPU.
+if(MSVC AND CMAKE_C_COMPILER_ID STREQUAL "Clang")
+  get_target_property(ODEUM_OPUS_SOURCES opus SOURCES)
+  list(FILTER ODEUM_OPUS_SOURCES INCLUDE REGEX "sse4_1\\.c$")
+  list(TRANSFORM ODEUM_OPUS_SOURCES PREPEND "${opus_SOURCE_DIR}/")
+  set_source_files_properties(${ODEUM_OPUS_SOURCES} DIRECTORY ${opus_SOURCE_DIR} PROPERTIES COMPILE_OPTIONS -msse4.1)
+endif()
 set(BUILD_TESTING ${ODEUM_SAVED_BUILD_TESTING})

@@ -82,6 +82,9 @@ set(NO_TESTS ON CACHE BOOL "" FORCE)
 # libsrtp (inside libdatachannel) otherwise registers its own CTest drivers, which are not
 # built here and show up as "Not Run" failures in our ctest run.
 set(LIBSRTP_TEST_APPS OFF CACHE BOOL "" FORCE)
+# libsrtp's own switch: clang-cl finds documentation and alignment warnings in its sources, which are
+# not ours to change.
+set(ENABLE_WARNINGS_AS_ERRORS OFF CACHE BOOL "" FORCE)
 set(NO_MEDIA OFF CACHE BOOL "" FORCE)
 set(USE_GNUTLS OFF CACHE BOOL "" FORCE)
 set(USE_MBEDTLS OFF CACHE BOOL "" FORCE)
