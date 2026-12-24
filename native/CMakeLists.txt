@@ -150,6 +150,9 @@ if(MSVC)
 else()
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
+# Augur's contract runtime (contracts/). Nothing here includes it: `augur inject apply` writes the
+# include into the sources it observes, and the contract tests read the predicates directly.
+include_directories(SYSTEM ${CMAKE_CURRENT_SOURCE_DIR}/../contracts/include)
 add_subdirectory(protocol)
 if(ODEUM_BUILD_RELAY)
   add_subdirectory(relay)

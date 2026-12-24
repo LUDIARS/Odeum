@@ -209,7 +209,9 @@ therefore ledger records (`runner: command`), one per CTest name, for example
   `native/tests/{relay,protocol}_limits_tests.cpp` are only in `test-support`'s membership, so those two records also list
   `test-support`; otherwise a change to the test itself would not run it. The older relay and protocol records
   (`odeum.media`, `odeum.protocol`, ...) have the same gap and are unchanged here.
-- Presenter and program tests (including `odeum.presenter.limits`, `odeum.program.limits` and the `launch_url`, `rtmp`,
+- `odeum.relay_contract` (`live-relay` and `test-support`): the predicates in `contracts/` for the relay and the protocol,
+  held against the real functions and against broken results (`contracts/README.md`).
+- Presenter and program tests (including `odeum.presenter.{limits,contract}`, `odeum.program.{limits,contract}` and the `launch_url`, `rtmp`,
   `amf0`, `archive` fuzz entries) are only built with their CMake options and are not registered here: the review
   build does not contain them, so `--no-tests=error` would fail their records.
 
