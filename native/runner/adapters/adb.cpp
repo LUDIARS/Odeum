@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #include "adb.hpp"
 #include "../core/json.hpp"
 #include "process.hpp"

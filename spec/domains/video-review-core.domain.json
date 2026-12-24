@@ -2,8 +2,10 @@
   "name": "video-review-core",
   "description": "動画レビューの中核。 再生と注釈、 レビュー結果の保持。",
   "presetRules": [],
+  "specRefs": ["spec/design.md", "spec/data-schema.md", "spec/test-plan.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/(?:data-schema\\.md|reaction-raw-data\\.schema\\.json)$"},
     {
       "pathPattern": "(^|/)src/Spectator\\.Core/(?:.*/)?[^/]+$"
     },

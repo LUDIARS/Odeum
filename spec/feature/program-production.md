@@ -8,7 +8,7 @@ Actio 参照: `actio:fc09da45-a7fb-4a61-bb7f-a003a49f991c`
 OBS + MediaMTX を使わずに、relay の入力スロット input1〜4 を受けて切替・合成・リアクション合成を行い、
 YouTube Live へ FLV/RTMPS で送出し、番組を relay の program スロットへ返送する親機プロセス。
 
-## 構成と責務
+## 構成と責務 {#SPEC-ODEUM-PROGRAM-STRUCTURE}
 
 | 層 | 置き場所 | 依存 | 責務 |
 |---|---|---|---|

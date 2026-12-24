@@ -1,4 +1,5 @@
 // Domain: live-relay
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #include "reactions.hpp"
 #include <algorithm>
 

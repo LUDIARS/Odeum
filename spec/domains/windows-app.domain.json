@@ -2,8 +2,11 @@
   "name": "windows-app",
   "description": "Windows アプリの器。 画面と OS 連携、 パッケージング。",
   "presetRules": [],
+  "specRefs": ["spec/design.md", "spec/test-plan.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/(?:design|test-plan)\\.md$"},
+    {"pathPattern": "(^|/)(?:Spectator\\.sln|Directory\\.Build\\.props|RELEASE\\.md)$"},
     {
       "pathPattern": "(^|/)src/Spectator\\.Windows/(?:.*/)?[^/]+$"
     },

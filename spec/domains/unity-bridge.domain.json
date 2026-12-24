@@ -2,9 +2,10 @@
   "name": "unity-bridge",
   "description": "Unity 側のブリッジ UPM パッケージ com.ludiars.custos-bridge (Custos から移した正本、port 17778): Unity 内 HTTP の /health /screenshot /key /pointer /stream /audio、Editor 制御面、キャプチャの送信。odeum-runner / odeum-unityctl が操作する相手。C# で、ネイティブの ctest は持たない。",
   "presetRules": [],
-  "specRefs": ["custos/spec/feature/unity-bridge.md"],
+  "specRefs": ["custos/spec/feature/unity-bridge.md", "custos/spec/feature/webrtc-efficiency.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)custos/spec/(?:feature/webrtc-efficiency|tasks/unity-(?:capture-publisher-p0|webui-panel))\\.md$"},
     {"pathPattern": "(^|/)custos/unity/com[.]ludiars[.]custos-bridge/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)custos/spec/(feature/unity-bridge|setup/setup_unity)[.]md$"},
     {"pathPattern": "(^|/)custos/(README[.]md|native/custos-h264/(?:.*/)?[^/]+)$"},

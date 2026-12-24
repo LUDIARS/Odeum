@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // Wall clock, monotonic clock and random identifiers (OpenSSL RAND_bytes).
 #include <cstdint>

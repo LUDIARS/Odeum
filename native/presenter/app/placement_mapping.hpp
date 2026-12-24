@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #pragma once
 #include "../core/presenter_settings.hpp"
 #include <tela/desktop_placement.hpp>

@@ -6,7 +6,7 @@ Actio 参照: `actio:3d1e10f6-079a-43a3-9a98-50b361b800d4`
 設計の正本 [番組配信の自作 設計](../plan/2026-10-09-odeum-self-made-program-pipeline.md) の「odeum-relay の拡張 (run 1)」節、
 タスク定義 [odeum-relay-slots](../tasks/2026-10-09-odeum-relay-slots.md)。
 
-## 責務と依存
+## 責務と依存 {#SPEC-ODEUM-RELAY-STRUCTURE}
 
 `odeum_protocol` は JSON の型・境界と Ed25519 JWS を検証し、OS・通信を参照しない。
 relay の認証リプレイ台帳、リアクション窓、投票は独立した状態クラス。

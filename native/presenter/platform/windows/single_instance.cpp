@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "single_instance.hpp"
 #include <windows.h>
 #include <stdexcept>

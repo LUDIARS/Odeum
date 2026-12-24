@@ -2,9 +2,12 @@
   "name": "remote-runner",
   "description": "遠隔テストランナー odeum-runner / odeum-unityctl (取り込んだ Custos の C++ 移行): 対象アプリの build/run/test、ログと仮想キー、Unity 制御、行動ログ、実機ファーム、WebRTC 画面送出、他のアプリが組み込む遠隔プレイのライブラリ odeum_remote_play、その仕様とテスト。",
   "presetRules": [],
-  "specRefs": ["spec/plan/2026-10-30-runner-cpp-port.md"],
+  "specRefs": ["spec/plan/2026-10-30-runner-cpp-port.md", "spec/feature/remote-play-library.md", "spec/feature/mobile-play-eye-tracking.md", "custos/spec/feature/remote-play-and-play-log.md", "custos/spec/feature/floating-ui-and-shared-video.md", "custos/spec/feature/spectator-reactions.md", "custos/spec/feature/device-farm.md"],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/feature/mobile-play-eye-tracking\\.md$"},
+    {"pathPattern": "(^|/)custos/spec/(?:feature/(?:device-farm|floating-ui-and-shared-video|remote-play-and-play-log|spectator-reactions)|tasks/2026-(?:09-11-self-hosted-device-farm|10-11-remote-play-action-log))\\.md$"},
+    {"pathPattern": "(^|/)custos/config/[^/]+$"},
     {"pathPattern": "(^|/)native/runner/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/runner_[^/]+$"},
     {"pathPattern": "(^|/)native/remote_play/(?:.*/)?[^/]+$"},

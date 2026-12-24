@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "nv12_scaler.hpp"
 #include <algorithm>
 #include <stdexcept>
