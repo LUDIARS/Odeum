@@ -19,6 +19,11 @@ add_executable(odeum_protocol_limits_tests protocol_limits_tests.cpp)
 target_link_libraries(odeum_protocol_limits_tests PRIVATE odeum_protocol OpenSSL::Crypto)
 odeum_harden(odeum_protocol_limits_tests)
 add_test(NAME odeum.protocol.limits COMMAND odeum_protocol_limits_tests)
+# Replacing a settings or key file (spec/feature/local-files.md).
+add_executable(odeum_files_tests files_tests.cpp)
+target_link_libraries(odeum_files_tests PRIVATE odeum_files odeum_protocol)
+odeum_harden(odeum_files_tests)
+add_test(NAME odeum.files COMMAND odeum_files_tests)
 # Lorica is really applied in the build output (odeum.lorica_applied.*).
 include(${CMAKE_CURRENT_SOURCE_DIR}/lorica_applied_tests.cmake)
 # The remote play library (spec/feature/remote-play-library.md).

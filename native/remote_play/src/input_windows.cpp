@@ -3,7 +3,7 @@
 // positions over the virtual desktop.
 #include "odeum/remote_play/input.hpp"
 
-#include "wide.hpp"
+#include "../../presenter/platform/windows/windows_text.hpp"
 
 #include <windows.h>
 
@@ -13,6 +13,7 @@
 
 namespace odeum::remote_play {
 namespace {
+using presenter::windows::widen;
 
 HWND find_window(const std::string& title, std::string& err) {
     const std::wstring wide = widen(title);

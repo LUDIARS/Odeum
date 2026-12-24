@@ -42,7 +42,8 @@ CH264_API const char* ch264_create_error(void) {
 }
 
 CH264_API int ch264_encode(ch264_encoder* enc, const uint8_t* nv12, int size, int64_t timestamp_us, int force_keyframe) {
-    if (!enc || !nv12 || size <= 0) return CH264_E_ARGS;
+    // Encode は NV12 1 枚分を読む。短いバッファは、範囲の外を読む前に断る。
+    if (!enc || !nv12 || size <= 0 || static_cast<size_t>(size) < enc->impl.FrameBytes()) return CH264_E_ARGS;
     return enc->impl.Encode(nv12, timestamp_us, force_keyframe != 0) ? CH264_OK : CH264_E_MF;
 }
 

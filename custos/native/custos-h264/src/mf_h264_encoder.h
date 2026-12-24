@@ -44,6 +44,8 @@ public:
     bool SetBitrate(int bitrateBps);
     void RequestKeyframe();
 
+    /** NV12 1 枚のバイト数 (Y 面 + UV 面)。Initialize() の後は変わらない。 */
+    size_t FrameBytes() const { return static_cast<size_t>(width_) * static_cast<size_t>(height_) * 3 / 2; }
     const std::string& Name() const { return name_; }
     bool IsHardware() const { return hardware_; }
     const std::string& LastError() const { return lastError_; }

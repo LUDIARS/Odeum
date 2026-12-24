@@ -2,6 +2,7 @@
 #include "dpapi_secret_store.hpp"
 #include <windows.h>
 #include <dpapi.h>
+#include <replace_file.hpp>
 #include <fstream>
 #include <iterator>
 #include <stdexcept>
@@ -37,16 +38,8 @@ std::optional<std::string> DpapiSecretStore::load() {
 
 void DpapiSecretStore::save(const std::string& key) {
     const auto sealed = transform(std::vector<BYTE>(key.begin(), key.end()), true);
-    std::filesystem::create_directories(file_.parent_path());
-    auto temporary = file_;
-    temporary += ".tmp";
-    {
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
-        output.write(reinterpret_cast<const char*>(sealed.data()), static_cast<std::streamsize>(sealed.size()));
-        if (!output) throw std::runtime_error("Cannot write the stream key file");
-    }
-    std::filesystem::rename(temporary, file_);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
+    replace_file(file_, {reinterpret_cast<const char*>(sealed.data()), sealed.size()});
 }
 
 void DpapiSecretStore::erase() {
