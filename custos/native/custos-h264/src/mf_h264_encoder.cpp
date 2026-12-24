@@ -66,6 +66,11 @@ void MfH264Encoder::Fail(const char* what, HRESULT hr) {
     lastError_ = buf;
 }
 
+std::string MfH264Encoder::LastError() const {
+    std::lock_guard<std::mutex> lock(mutex_);
+    return lastError_;
+}
+
 bool MfH264Encoder::Initialize(int width, int height, int fps, int bitrateBps, std::string* error) {
     std::lock_guard<std::mutex> lock(mutex_);
     width_ = width;

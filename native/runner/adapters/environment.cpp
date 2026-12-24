@@ -1,6 +1,7 @@
 // Domain: remote-runner
 #include "environment.hpp"
 #ifdef _WIN32
+#include "utf16_windows.hpp"
 #include <windows.h>
 #include <shellapi.h>
 #include <stdexcept>
@@ -10,16 +11,6 @@
 
 namespace odeum::runner {
 #ifdef _WIN32
-namespace {
-std::string narrow(const wchar_t* text, int length) {
-    if (length <= 0) return {};
-    const int n = WideCharToMultiByte(CP_UTF8, 0, text, length, nullptr, 0, nullptr, nullptr);
-    std::string out(static_cast<std::size_t>(n > 0 ? n : 0), '\0');
-    if (n > 0) WideCharToMultiByte(CP_UTF8, 0, text, length, out.data(), n, nullptr, nullptr);
-    return out;
-}
-}
-
 std::optional<std::string> environment_utf8(const char* name) {
     const std::string ascii(name);
     const std::wstring wide(ascii.begin(), ascii.end());  // names are ASCII literals
@@ -31,7 +22,7 @@ std::optional<std::string> environment_utf8(const char* name) {
             if (GetLastError() == ERROR_SUCCESS) return std::string();
             return std::nullopt;
         }
-        if (n < value.size()) return narrow(value.data(), static_cast<int>(n));
+        if (n < value.size()) return narrow_utf16({value.data(), n});
         value.resize(n);  // too small: n includes the terminator
     }
 }
@@ -41,7 +32,7 @@ std::vector<std::string> arguments_utf8(int, char**) {
     auto** wide = CommandLineToArgvW(GetCommandLineW(), &count);
     if (!wide) throw std::runtime_error("Cannot read the command line");
     std::vector<std::string> out;
-    for (int i = 1; i < count; ++i) out.push_back(narrow(wide[i], lstrlenW(wide[i])));
+    for (int i = 1; i < count; ++i) out.push_back(narrow_utf16(wide[i]));
     LocalFree(wide);
     return out;
 }

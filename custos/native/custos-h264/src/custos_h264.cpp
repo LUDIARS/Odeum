@@ -14,6 +14,7 @@ struct ch264_encoder {
 
 namespace {
 thread_local std::string g_createError;
+thread_local std::string g_lastError;  // ch264_last_error が返す文字列の持ち主
 }
 
 CH264_API int ch264_create(int width, int height, int fps, int bitrate_bps, ch264_encoder** out) {
@@ -42,7 +43,8 @@ CH264_API const char* ch264_create_error(void) {
 }
 
 CH264_API int ch264_encode(ch264_encoder* enc, const uint8_t* nv12, int size, int64_t timestamp_us, int force_keyframe) {
-    if (!enc || !nv12 || size <= 0) return CH264_E_ARGS;
+    // Encode は NV12 1 枚分を読む。短いバッファは、範囲の外を読む前に断る。
+    if (!enc || !nv12 || size <= 0 || static_cast<size_t>(size) < enc->impl.FrameBytes()) return CH264_E_ARGS;
     return enc->impl.Encode(nv12, timestamp_us, force_keyframe != 0) ? CH264_OK : CH264_E_MF;
 }
 
@@ -84,7 +86,9 @@ CH264_API int ch264_is_hardware(ch264_encoder* enc) {
 }
 
 CH264_API const char* ch264_last_error(ch264_encoder* enc) {
-    return enc ? enc->impl.LastError().c_str() : "";
+    if (!enc) return "";
+    g_lastError = enc->impl.LastError();
+    return g_lastError.c_str();
 }
 
 CH264_API void ch264_destroy(ch264_encoder* enc) {

@@ -19,6 +19,11 @@ add_executable(odeum_protocol_limits_tests protocol_limits_tests.cpp)
 target_link_libraries(odeum_protocol_limits_tests PRIVATE odeum_protocol OpenSSL::Crypto)
 odeum_harden(odeum_protocol_limits_tests)
 add_test(NAME odeum.protocol.limits COMMAND odeum_protocol_limits_tests)
+# Replacing a settings or key file (spec/feature/local-files.md).
+add_executable(odeum_files_tests files_tests.cpp)
+target_link_libraries(odeum_files_tests PRIVATE odeum_files odeum_protocol)
+odeum_harden(odeum_files_tests)
+add_test(NAME odeum.files COMMAND odeum_files_tests)
 # Lorica is really applied in the build output (odeum.lorica_applied.*).
 include(${CMAKE_CURRENT_SOURCE_DIR}/lorica_applied_tests.cmake)
 # The remote play library (spec/feature/remote-play-library.md).
@@ -53,6 +58,13 @@ if(TARGET odeum_program_core)
     odeum_harden(odeum_program_${name}_tests)
     add_test(NAME odeum.program.${name} COMMAND odeum_program_${name}_tests)
   endforeach()
+  # A publish to a TLS ingest on loopback, whose certificate the test writes to SSL_CERT_FILE.
+  add_executable(odeum_program_publisher_tests program_publisher_tests.cpp)
+  target_link_libraries(odeum_program_publisher_tests PRIVATE odeum_program_publish odeum_boost OpenSSL::SSL OpenSSL::Crypto)
+  odeum_harden(odeum_program_publisher_tests)
+  add_test(NAME odeum.program.publisher COMMAND odeum_program_publisher_tests)
+  set_tests_properties(odeum.program.publisher PROPERTIES TIMEOUT 90
+    ENVIRONMENT "SSL_CERT_FILE=${CMAKE_CURRENT_BINARY_DIR}/program_publisher_ca.pem")
 endif()
 if(TARGET odeum_lesson_core)
   foreach(name text plot timeline activity assignment conduct questions voice prep classroom speech question_status faq reports tool service limits struggle)

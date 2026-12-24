@@ -61,7 +61,7 @@ CH264_API int ch264_request_keyframe(ch264_encoder* enc);
 CH264_API const char* ch264_encoder_name(ch264_encoder* enc);
 CH264_API int ch264_is_hardware(ch264_encoder* enc);
 
-/** 直近の失敗の理由 (UTF-8)。 */
+/** 直近の失敗の理由 (UTF-8)。返した文字列は、同じスレッドで次にこの関数を呼ぶまで有効。 */
 CH264_API const char* ch264_last_error(ch264_encoder* enc);
 
 CH264_API void ch264_destroy(ch264_encoder* enc);

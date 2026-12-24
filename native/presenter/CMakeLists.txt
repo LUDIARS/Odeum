@@ -78,7 +78,7 @@ endif()
 
 add_library(odeum_presenter_app app/settings_file.cpp app/presenter_controller.cpp app/panel_view.cpp app/inbox_view.cpp
   app/placement_mapping.cpp app/presenter_app.cpp)
-target_link_libraries(odeum_presenter_app PUBLIC odeum_presenter_overlay)
+target_link_libraries(odeum_presenter_app PUBLIC odeum_presenter_overlay PRIVATE odeum_files)
 odeum_harden(odeum_presenter_app)
 
 if(WIN32)

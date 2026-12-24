@@ -1,7 +1,7 @@
 // Domain: live-presenter
 #include "settings_file.hpp"
 #include <odeum/bounded_file.hpp>
-#include <fstream>
+#include <replace_file.hpp>
 #include <stdexcept>
 
 namespace odeum::presenter {
@@ -15,16 +15,7 @@ PresenterSettings load_settings(const std::filesystem::path& path) {
 }
 
 void save_settings(const std::filesystem::path& path, const PresenterSettings& settings) {
-    std::filesystem::create_directories(path.parent_path());
-    auto temporary = path;
-    temporary += ".tmp";
-    {
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        if (!output) throw std::runtime_error("Cannot write " + temporary.string());
-        output << settings_to_json(settings).dump(2) << '\n';
-        if (!output) throw std::runtime_error("Cannot write " + temporary.string());
-    }
-    std::filesystem::rename(temporary, path);
+    replace_file(path, settings_to_json(settings).dump(2) + '\n');
 }
 
 std::filesystem::path resolve_font(const PresenterSettings& settings, const std::vector<std::filesystem::path>& candidates) {
