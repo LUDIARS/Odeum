@@ -14,6 +14,7 @@ struct ch264_encoder {
 
 namespace {
 thread_local std::string g_createError;
+thread_local std::string g_lastError;  // ch264_last_error が返す文字列の持ち主
 }
 
 CH264_API int ch264_create(int width, int height, int fps, int bitrate_bps, ch264_encoder** out) {
@@ -84,7 +85,9 @@ CH264_API int ch264_is_hardware(ch264_encoder* enc) {
 }
 
 CH264_API const char* ch264_last_error(ch264_encoder* enc) {
-    return enc ? enc->impl.LastError().c_str() : "";
+    if (!enc) return "";
+    g_lastError = enc->impl.LastError();
+    return g_lastError.c_str();
 }
 
 CH264_API void ch264_destroy(ch264_encoder* enc) {

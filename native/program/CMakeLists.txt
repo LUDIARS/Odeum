@@ -8,6 +8,14 @@ target_include_directories(odeum_program_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}
 target_link_libraries(odeum_program_core PUBLIC odeum_presenter_core)
 odeum_harden(odeum_program_core)
 
+# The publish to YouTube Live needs only sockets and OpenSSL, so it builds and is tested without the app.
+add_library(odeum_program_publish transport/tls_connection.cpp transport/youtube_publisher.cpp)
+target_link_libraries(odeum_program_publish PUBLIC odeum_program_core Threads::Threads PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+if(WIN32)
+  target_link_libraries(odeum_program_publish PRIVATE ws2_32)
+endif()
+odeum_harden(odeum_program_publish)
+
 if(NOT ODEUM_BUILD_PROGRAM)
   return()
 endif()
@@ -25,12 +33,8 @@ if(ODEUM_PROGRAM_PICTOR_OFFSCREEN)
   target_link_libraries(odeum_program_render PRIVATE ${TELA_PICTOR_LIBRARY})
 endif()
 
-add_library(odeum_program_transport transport/input_receiver.cpp transport/opus_audio_decoder.cpp transport/tls_connection.cpp
-  transport/youtube_publisher.cpp)
-target_link_libraries(odeum_program_transport PUBLIC odeum_program_core odeum_sender PRIVATE opus OpenSSL::SSL OpenSSL::Crypto)
-if(WIN32)
-  target_link_libraries(odeum_program_transport PRIVATE ws2_32)
-endif()
+add_library(odeum_program_transport transport/input_receiver.cpp transport/opus_audio_decoder.cpp)
+target_link_libraries(odeum_program_transport PUBLIC odeum_program_publish odeum_sender PRIVATE opus)
 
 add_library(odeum_program_app app/input_pipeline.cpp app/program_engine.cpp app/program_controller.cpp app/program_labels.cpp
   app/program_panel.cpp app/program_settings_file.cpp app/program_app.cpp)

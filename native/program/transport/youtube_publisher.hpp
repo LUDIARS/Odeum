@@ -26,13 +26,13 @@ struct PublishStats {
 // for one). When the queue falls more than 2 s behind, video is dropped up to the next keyframe.
 // A failure ends the attempt; PublishSupervisor on the UI thread decides when to start again.
 // Thread-safety: start(), start_archive() and stop() are ui-thread-only; video(), audio() and stats()
-// are thread-safe. keyframe_needed can run with the lock held, so it must not call back in.
+// are thread-safe. No callback runs with the lock held, so callbacks may call the thread-safe ones.
 class YouTubePublisher {
 public:
     struct Callbacks {
         std::function<void()> live;                       // UI thread
         std::function<void(const std::string& code)> failed; // UI thread; code is a fixed word
-        std::function<void()> keyframe_needed;            // any thread
+        std::function<void()> keyframe_needed;            // any thread, also from within video() / audio()
         std::function<void()> completed;                  // UI thread, archive reached EOF
     };
     YouTubePublisher(presenter::EventQueue& ui, StreamMetadata metadata, Callbacks callbacks);

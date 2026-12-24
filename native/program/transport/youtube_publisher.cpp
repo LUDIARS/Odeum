@@ -62,26 +62,29 @@ void YouTubePublisher::stop() {
 
 void YouTubePublisher::enqueue(std::vector<FlvTag> tags, bool keyframe, bool video) {
     if (tags.empty()) return;
-    std::lock_guard lock(mutex_);
-    if (!publishing_) return;
-    if (skip_to_keyframe_) {
-        if (!video || !keyframe) { ++dropped_; return; }
-        skip_to_keyframe_ = false;
-    }
-    if (queued_bytes_ > max_queued_bytes_) {
+    {
+        std::lock_guard lock(mutex_);
+        if (!publishing_) return;
+        if (skip_to_keyframe_) {
+            if (!video || !keyframe) { ++dropped_; return; }
+            skip_to_keyframe_ = false;
+        }
+        if (queued_bytes_ <= max_queued_bytes_) {
+            for (auto& tag : tags) {
+                queued_bytes_ += tag.body.size();
+                queue_.push_back(std::move(tag));
+            }
+            wake_.notify_one();
+            return;
+        }
         // The ingest is not keeping up: drop what is queued and resume at the next keyframe.
         dropped_ += queue_.size();
         queue_.clear();
         queued_bytes_ = 0;
         skip_to_keyframe_ = true;
-        if (callbacks_.keyframe_needed) callbacks_.keyframe_needed();
-        return;
     }
-    for (auto& tag : tags) {
-        queued_bytes_ += tag.body.size();
-        queue_.push_back(std::move(tag));
-    }
-    wake_.notify_one();
+    // Outside the lock: the callback may call back in (stats(), audio()).
+    if (callbacks_.keyframe_needed) callbacks_.keyframe_needed();
 }
 
 void YouTubePublisher::video(const presenter::EncodedFrame& frame) {
