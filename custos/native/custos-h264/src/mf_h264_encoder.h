@@ -28,7 +28,7 @@ struct EncodedFrame {
     bool keyframe = false;
 };
 
-// Thread-safety: thread-safe after Initialize(), except LastError(), which reads without the lock.
+// Thread-safety: thread-safe after Initialize().
 class MfH264Encoder {
 public:
     ~MfH264Encoder();
@@ -48,7 +48,8 @@ public:
     size_t FrameBytes() const { return static_cast<size_t>(width_) * static_cast<size_t>(height_) * 3 / 2; }
     const std::string& Name() const { return name_; }
     bool IsHardware() const { return hardware_; }
-    const std::string& LastError() const { return lastError_; }
+    /** 直近の失敗の理由。別のスレッドの失敗が書き換えるので、写しを返す。 */
+    std::string LastError() const;
 
 private:
     bool CreateTransform(bool hardware, std::string* error);
@@ -61,7 +62,7 @@ private:
     bool ProcessOneOutput(bool* gotOutput);
     void Fail(const char* what, HRESULT hr);
 
-    std::mutex mutex_;
+    mutable std::mutex mutex_;
     Microsoft::WRL::ComPtr<IMFTransform> mft_;
     Microsoft::WRL::ComPtr<ICodecAPI> codec_;
     Microsoft::WRL::ComPtr<IMFMediaEventGenerator> events_;
