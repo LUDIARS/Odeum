@@ -1,7 +1,7 @@
 // Domain: program-production
 #include "program_settings_file.hpp"
 #include <odeum/bounded_file.hpp>
-#include <fstream>
+#include <replace_file.hpp>
 #include <stdexcept>
 
 namespace odeum::program {
@@ -15,16 +15,7 @@ ProgramSettings load_settings(const std::filesystem::path& path) {
 }
 
 void save_settings(const std::filesystem::path& path, const ProgramSettings& settings) {
-    std::filesystem::create_directories(path.parent_path());
-    auto temporary = path;
-    temporary += ".tmp";
-    {
-        std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
-        if (!output) throw std::runtime_error("Cannot write " + temporary.string());
-        output << settings_to_json(settings).dump(2) << '\n';
-        if (!output) throw std::runtime_error("Cannot write " + temporary.string());
-    }
-    std::filesystem::rename(temporary, path);
+    replace_file(path, settings_to_json(settings).dump(2) + '\n');
 }
 
 ProgramOptions parse_program_options(const std::vector<std::string>& arguments) {

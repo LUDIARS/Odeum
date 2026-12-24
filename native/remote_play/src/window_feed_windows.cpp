@@ -1,7 +1,7 @@
 // Domain: remote-runner
 #include "window_feed_windows.hpp"
 #include "window_bitmap_windows.hpp"
-#include "wide.hpp"
+#include "../../presenter/platform/windows/windows_text.hpp"
 #include "../../presenter/platform/windows/graphics_capture_source.hpp"
 #include <roapi.h>
 #include <atomic>
@@ -12,6 +12,7 @@
 
 namespace odeum::remote_play {
 namespace {
+using presenter::windows::widen;
 class Apartment {
 public:
     Apartment() {

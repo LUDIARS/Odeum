@@ -9,6 +9,11 @@
 {"file":"native/tests/runner_webrtc_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY","RTC_ENABLE_MEDIA=1","RTC_ENABLE_WEBSOCKET=1","RTC_STATIC"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-datachannel-d9391849","odeum-boost-1-87-0"]},
 {"file":"native/lesson/connection_http.cpp","standard":"c++23","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
 {"file":"native/lesson/connection_websocket.cpp","standard":"c++23","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/files/replace_file.cpp","standard":"c++23","includes":["native/files"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/files/replace_file_posix.cpp","standard":"c++23","includes":["native/files"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/files/replace_file_windows.cpp","standard":"c++23","includes":["native/files"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/runner/adapters/utf16_windows.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/tests/files_tests.cpp","standard":"c++23","includes":["native/tests","native/files","native/protocol/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":["odeum-json-3-11-3"]},
 {"file":"native/runner/adapters/private_file_windows.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
 {"file":"native/runner/app/http_server.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
 {"file":"native/tests/runner_boundary_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
@@ -348,6 +353,7 @@
                        "file":  "native/presenter/app/settings_file.cpp",
                        "standard":  "c++23",
                        "includes":  [
+                                        "native/files",
                                         "native/protocol/include",
                                         "native/relay",
                                         "native/presenter",
@@ -1398,6 +1404,7 @@
                        "file":  "native/program/app/program_settings_file.cpp",
                        "standard":  "c++23",
                        "includes":  [
+                                        "native/files",
                                         "native/protocol/include",
                                         "native/relay",
                                         "native/presenter",
@@ -1850,6 +1857,7 @@
                        "file":  "native/program/platform/windows/dpapi_secret_store.cpp",
                        "standard":  "c++23",
                        "includes":  [
+                                        "native/files",
                                         "native/protocol/include",
                                         "native/relay",
                                         "native/presenter",

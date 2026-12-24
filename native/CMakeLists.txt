@@ -167,6 +167,7 @@ endif()
 # include into the sources it observes, and the contract tests read the predicates directly.
 include_directories(SYSTEM ${CMAKE_CURRENT_SOURCE_DIR}/../contracts/include)
 add_subdirectory(protocol)
+add_subdirectory(files)
 if(ODEUM_BUILD_RELAY)
   add_subdirectory(relay)
 endif()

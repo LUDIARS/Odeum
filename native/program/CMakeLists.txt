@@ -38,7 +38,7 @@ target_link_libraries(odeum_program_transport PUBLIC odeum_program_publish odeum
 
 add_library(odeum_program_app app/input_pipeline.cpp app/program_engine.cpp app/program_controller.cpp app/program_labels.cpp
   app/program_panel.cpp app/program_settings_file.cpp app/program_app.cpp)
-target_link_libraries(odeum_program_app PUBLIC odeum_program_render odeum_program_transport)
+target_link_libraries(odeum_program_app PUBLIC odeum_program_render odeum_program_transport PRIVATE odeum_files)
 foreach(target odeum_program_render odeum_program_transport odeum_program_app)
   odeum_harden(${target})
 endforeach()
@@ -48,7 +48,7 @@ if(WIN32)
     platform/windows/media_foundation_decoder.cpp platform/windows/media_foundation_aac_encoder.cpp
     platform/windows/dpapi_secret_store.cpp)
   target_compile_definitions(odeum-program PRIVATE UNICODE _UNICODE)
-  target_link_libraries(odeum-program PRIVATE odeum_program_app ${ODEUM_TELA_ADAPTER} mfplat mfuuid wmcodecdspuuid crypt32 ole32)
+  target_link_libraries(odeum-program PRIVATE odeum_program_app odeum_files ${ODEUM_TELA_ADAPTER} mfplat mfuuid wmcodecdspuuid crypt32 ole32)
 else()
   enable_language(OBJCXX)
   add_executable(odeum-program platform/macos/macos_main.mm platform/macos/macos_program_platform.mm

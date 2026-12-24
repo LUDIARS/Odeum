@@ -204,6 +204,7 @@ therefore ledger records (`runner: command`), one per CTest name, for example
 - `odeum.runner.*` (11): `remote-runner`, the domain whose membership holds `native/runner/**` and `native/tests/runner_*`.
 - `odeum.fuzz.<entry>` (9, the regress executables that replay `native/fuzz/seeds/<entry>`): the domain of the library the
   entry exercises (`live-protocol`, `live-relay`, `remote-runner`, `ai-lesson`), whose membership also holds that entry and its seeds.
+- `odeum.files`: `local-files`.
 - `odeum.relay.limits` (`live-relay`), `odeum.protocol.limits` (`live-protocol`), `odeum.lesson.limits` (`ai-lesson`).
   Each test file belongs to the domain of what it tests, so a change to the test itself runs it too.
 - `odeum.relay_contract` (`live-relay`): the predicates in `contracts/` for the relay and the protocol,
@@ -212,7 +213,7 @@ therefore ledger records (`runner: command`), one per CTest name, for example
   `amf0`, `archive` fuzz entries) are only built with their CMake options and are not registered here: the review
   build does not contain them, so `--no-tests=error` would fail their records.
 
-Every CTest test of the default build (63) has exactly one record whose `-R` expression selects only that test.
+Every CTest test of the default build (67) has exactly one record whose `-R` expression selects only that test.
 
 The records expect `native/build` to be configured and built by the Revisor registration's
 preparation cases, in this order: `configure` (`cmake -S native -B native/build -G Ninja

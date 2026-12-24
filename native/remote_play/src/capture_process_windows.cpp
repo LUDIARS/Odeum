@@ -3,7 +3,7 @@
 // job), stdout + stderr on one pipe read by a thread, a waiter for the exit.
 #include "capture_process.hpp"
 
-#include "wide.hpp"
+#include "../../presenter/platform/windows/windows_text.hpp"
 #include "window_feed_windows.hpp"
 #include "odeum/remote_play/capture.hpp"
 
@@ -14,6 +14,7 @@
 
 namespace odeum::remote_play {
 namespace {
+using presenter::windows::widen;
 
 constexpr std::size_t kMaxLine = 4096;
 

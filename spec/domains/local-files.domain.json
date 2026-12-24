@@ -1,0 +1,12 @@
+{
+  "name": "local-files",
+  "description": "設定や鍵など、手元の小さなファイルの置き換え odeum_files: 途中で止まっても前の中身か新しい中身のどちらかが残る書き込み。何を書くかは、使う側のドメインが決める。",
+  "presetRules": [],
+  "specRefs": ["spec/feature/local-files.md"],
+  "templateRules": [],
+  "membership": [
+    {"pathPattern": "(^|/)native/files/(?:.*/)?[^/]+$"},
+    {"pathPattern": "(^|/)native/tests/files_tests\\.cpp$"},
+    {"pathPattern": "(^|/)spec/(?:feature/local-files\\.md|domains/local-files\\.domain\\.json)$"}
+  ]
+}

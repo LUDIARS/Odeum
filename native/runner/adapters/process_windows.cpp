@@ -1,6 +1,7 @@
 // Domain: remote-runner
 #ifdef _WIN32
 #include "process.hpp"
+#include "utf16_windows.hpp"
 #include <boost/asio/post.hpp>
 #include <boost/asio/windows/object_handle.hpp>
 #include <boost/asio/windows/stream_handle.hpp>
@@ -17,21 +18,10 @@ namespace asio = boost::asio;
 constexpr std::size_t stdin_queue_limit = 256u * 1024 * 1024;
 
 std::wstring widen(const std::string& text) {
-    if (text.empty()) return {};
     if (!std::in_range<int>(text.size())) throw SpawnError("spawn E2BIG (argument is too long)");
-    const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), static_cast<int>(text.size()), nullptr, 0);
-    if (n <= 0) throw SpawnError("spawn EINVAL (argument is not UTF-8)");
-    std::wstring out(static_cast<std::size_t>(n), L'\0');
-    MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), static_cast<int>(text.size()), out.data(), n);
-    return out;
-}
-
-std::string narrow(const std::wstring& text) {
-    if (text.empty()) return {};
-    const int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
-    std::string out(static_cast<std::size_t>(n > 0 ? n : 0), '\0');
-    if (n > 0) WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), out.data(), n, nullptr, nullptr);
-    return out;
+    auto out = widen_utf8(text);
+    if (!out) throw SpawnError("spawn EINVAL (argument is not UTF-8)");
+    return *std::move(out);
 }
 
 const char* error_name(DWORD error) {
@@ -205,7 +195,7 @@ public:
         const auto program = resolve_program(widen(spec.program), wcwd, path_env);
         if (program.empty()) throw SpawnError("spawn " + spec.program + " ENOENT");
         // Batch files would run through cmd.exe with its own quoting; Node refuses them without a shell.
-        if (is_windows_batch_file(narrow(program))) throw SpawnError("spawn " + spec.program + " EINVAL");
+        if (is_windows_batch_file(narrow_utf16(program))) throw SpawnError("spawn " + spec.program + " EINVAL");
 
         std::optional<PipePair> in, out, err;
         Handle null_handle = null_device();
@@ -216,7 +206,7 @@ public:
         HANDLE child_out = out ? out->child.value : null_handle.value;
         HANDLE child_err = err ? err->child.value : null_handle.value;
 
-        std::wstring command = widen(quote_windows_argument(narrow(program)));
+        std::wstring command = widen(quote_windows_argument(narrow_utf16(program)));
         for (const auto& a : spec.args) command += L" " + widen(quote_windows_argument(a));
         auto block = environment_block(env);
 
