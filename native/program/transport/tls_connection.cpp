@@ -2,6 +2,7 @@
 #include "tls_connection.hpp"
 #include <openssl/err.h>
 #include <openssl/ssl.h>
+#include <openssl/x509_vfy.h>
 #ifdef _WIN32
 #include <winsock2.h>
 #include <ws2tcpip.h>
@@ -119,7 +120,11 @@ TlsConnection::TlsConnection(const std::string& host, int port, std::chrono::mil
     s.ssl = SSL_new(s.context);
     if (!s.ssl) throw TlsError("Cannot create a TLS session");
     SSL_set_tlsext_host_name(s.ssl, host.c_str());
-    SSL_set1_host(s.ssl, host.c_str());
+    // What SSL_set1_host does (deprecated since OpenSSL 4): an IP literal, otherwise a name. Without
+    // it any valid certificate would pass, whatever host it names.
+    auto* verify = SSL_get0_param(s.ssl);
+    if (X509_VERIFY_PARAM_set1_ip_asc(verify, host.c_str()) != 1 && X509_VERIFY_PARAM_set1_host(verify, host.data(), host.size()) != 1)
+        throw TlsError("Cannot set the host name to verify");
     SSL_set_fd(s.ssl, static_cast<int>(s.socket));
     if (SSL_connect(s.ssl) != 1) {
         const bool unverified = SSL_get_verify_result(s.ssl) != X509_V_OK;
