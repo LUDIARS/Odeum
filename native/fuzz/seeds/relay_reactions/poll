@@ -1,0 +1,18 @@
+{"type": "poll.open", "poll_id": "p", "question": "Q", "choices": ["a", "b", "c"], "multi": true}
+{"type": "poll.answer", "poll_id": "p", "choices": [0, 2]}
+{"type": "poll.answer", "poll_id": "p", "choices": [5]}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "good", "count": 1}
+{"type": "poll.close", "poll_id": "p"}

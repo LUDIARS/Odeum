@@ -2,12 +2,20 @@
 #include "presenter_settings.hpp"
 #include <odeum/json_limits.hpp>
 #include <cmath>
+#include <concepts>
 #include <stdexcept>
+#include <utility>
 
 namespace odeum::presenter {
 namespace {
 template<class T> void read(const Json& object, const char* key, T& target) {
     if (!object.contains(key)) return;
+    if constexpr (std::same_as<T, int>) {
+        const auto number = json_integer(object.at(key));
+        if (!number || !std::in_range<int>(*number)) throw std::invalid_argument(std::string("Invalid settings value: ") + key);
+        target = static_cast<int>(*number);
+        return;
+    }
     try { target = object.at(key).get<T>(); }
     catch (const Json::exception&) { throw std::invalid_argument(std::string("Invalid settings value: ") + key); }
 }

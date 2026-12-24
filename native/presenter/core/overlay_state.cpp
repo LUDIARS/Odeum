@@ -1,8 +1,16 @@
 // Domain: live-presenter
 #include "overlay_state.hpp"
 #include <algorithm>
+#include <limits>
 
 namespace odeum::presenter {
+namespace {
+// Relay counts are 0..INT64_MAX each, so a sum of them stops at the largest value instead of overflowing.
+std::int64_t add_count(std::int64_t total, std::int64_t count) {
+    constexpr auto most = std::numeric_limits<std::int64_t>::max();
+    return count > most - total ? most : total + count;
+}
+}
 OverlayState::OverlayState(OverlayLimits limits) : limits_(limits) {}
 
 void OverlayState::push(std::deque<TimedReaction>& list, std::size_t limit, Millis lifetime, const Json& body,
@@ -31,10 +39,13 @@ bool OverlayState::apply(const Message& message, Millis now) {
     case MessageType::reaction_burst: {
         const auto good = body.at("good").get<std::int64_t>();
         if (good > 0) {
-            good_total_ += good;
+            good_total_ = add_count(good_total_, good);
             bursts_.push_back({good, now});
         }
-        for (const auto& [kind, n] : body.at("stamps").items()) stamp_totals_[kind] += n.get<std::int64_t>();
+        for (const auto& [kind, n] : body.at("stamps").items()) {
+            auto& total = stamp_totals_[kind];
+            total = add_count(total, n.get<std::int64_t>());
+        }
         return true;
     }
     case MessageType::stamp:
@@ -103,7 +114,7 @@ bool OverlayState::animating() const noexcept {
 
 double OverlayState::heat(Millis now) const {
     std::int64_t recent = 0;
-    for (const auto& burst : bursts_) if (now - burst.at < limits_.heat_window) recent += burst.count;
+    for (const auto& burst : bursts_) if (now - burst.at < limits_.heat_window) recent = add_count(recent, burst.count);
     const double per_second = static_cast<double>(recent) * 1000.0 / static_cast<double>(limits_.heat_window);
     return std::clamp(per_second / limits_.full_heat_per_second, 0.0, 1.0);
 }

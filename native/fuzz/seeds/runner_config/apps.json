@@ -1,0 +1,77 @@
+{
+ "apps": [
+  {
+   "id": "demo",
+   "name": "Demo",
+   "description": "d",
+   "run": {
+    "cwd": "C:/demo",
+    "cmd": "demo.exe",
+    "args": [
+     "-x"
+    ],
+    "env": {
+     "A": "1"
+    },
+    "timeoutSec": 60
+   },
+   "build": {
+    "workingDir": "C:/demo",
+    "cmd": "cmake"
+   },
+   "capture": {
+    "type": "window",
+    "windowTitle": "Demo",
+    "fps": 30,
+    "intervalSec": 0.5
+   },
+   "inAppBridge": {
+    "kind": "unity",
+    "port": 17778,
+    "fps": 30,
+    "video": {
+     "codec": "h264",
+     "width": 1280,
+     "height": 720,
+     "bitrate": 3000000
+    }
+   },
+   "input": {
+    "buttons": [
+     {
+      "label": "Stop",
+      "action": "kill"
+     },
+     {
+      "label": "Go",
+      "key": "Enter"
+     }
+    ],
+    "pad": {
+     "dpad": {
+      "up": "w",
+      "down": "s",
+      "left": "a",
+      "right": "d"
+     },
+     "face": {
+      "a": "z"
+     },
+     "menu": []
+    }
+   },
+   "logs": {
+    "stdout": true,
+    "files": [
+     "log.txt"
+    ]
+   },
+   "playLog": {
+    "enabled": true
+   },
+   "audio": {
+    "source": "process-loopback"
+   }
+  }
+ ]
+}

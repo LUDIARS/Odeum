@@ -1,0 +1,3 @@
+{"type": "poll.open", "poll_id": "p", "question": "Q", "choices": ["a", "b"], "multi": false}
+{"type": "tally", "poll_id": "p", "counts": [1, 2], "answered": 3}
+{"type": "poll.closed", "poll_id": "p", "tally": {"counts": [1, 2, 3], "answered": 3}}

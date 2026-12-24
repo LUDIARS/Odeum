@@ -83,6 +83,8 @@ void ice_helpers() {
         {"urls":"turn:no-credential:3478"}]})");
     check(turn.size() == 1 && turn[0].urls.size() == 2 && *turn[0].username == "u", "TURN entries, port 53 dropped");
     check(parse_turn_response("not json").empty() && parse_turn_response("{\"iceServers\":null}").empty(), "bad responses");
+    const std::string deep(32000, '['), end(32000, ']');
+    check(parse_turn_response("{\"iceServers\":[" + deep + end + "]}").empty(), "a deeply nested response is ignored");
     std::vector<IceServer> all = stun_servers(std::nullopt);
     all.insert(all.end(), turn.begin(), turn.end());
     const auto peer = for_peer(all);

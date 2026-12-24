@@ -104,6 +104,12 @@ int main() { return run([] {
     check(!read_file_within(exact.string() + ".missing", 1000), "Missing file is nullopt");
     for (const auto& path : {exact, over, large}) std::filesystem::remove(path);
 
+    // json_integer: whole numbers within std::int64_t only.
+    check(json_integer(Json(-5)) == -5 && json_integer(Json(2.0)) == 2 && json_integer(Json(INT64_MAX)) == INT64_MAX, "Whole numbers");
+    check(json_integer(Json(-9007199254740992.0)) == -9007199254740992, "The largest double read as a whole number");
+    for (const Json& value : {Json(UINT64_MAX), Json(2.5), Json(1e300), Json(-1e300), Json(9007199254740994.0), Json("5"), Json(true), Json()})
+        check(!json_integer(value), "Not a whole number in range");
+
     // RTCP keyframe requests.
     const auto pli = bytes({0x81, 206, 0, 2, 0, 0, 0, 1, 0x12, 0x34, 0x56, 0x78});
     const auto fir = bytes({0x84, 206, 0, 4, 0, 0, 0, 1, 0, 0, 0, 0, 0x12, 0x34, 0x56, 0x78, 1, 0, 0, 0});

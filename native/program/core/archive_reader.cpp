@@ -29,8 +29,9 @@ bool finalized(const std::filesystem::path& file) {
     try { text = read_file_within(manifest, max_manifest_bytes); } catch (const FileTooLarge&) { return false; }
     if (!text) return false;
     const auto json = parse_json_within(*text, manifest_limits);
-    return json.value("version", 0) == 1 && json.value("status", "") == "ready" && json.value("file", "") == "program.flv" &&
-        json.value("bytes", std::uint64_t{}) == std::filesystem::file_size(file);
+    // Compared as JSON numbers: converting first would let 4294967297 pass as version 1.
+    return json.value("version", Json()) == 1 && json.value("status", "") == "ready" && json.value("file", "") == "program.flv" &&
+        json.value("bytes", Json()) == std::filesystem::file_size(file);
 }
 }
 ArchiveReader::ArchiveReader(const std::filesystem::path& file) {

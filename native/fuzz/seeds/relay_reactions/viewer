@@ -1,0 +1,5 @@
+{"type": "good", "count": 50}
+{"type": "stamp", "kind": "wow"}
+{"type": "comment", "text": "こんにちは"}
+{"type": "telop", "text": "t"}
+{"type": "submission", "text": "q", "show_on_screen": false, "category": "question"}

@@ -1,0 +1,9 @@
+{
+ "devices": [
+  {
+   "id": "pixel",
+   "connected": true,
+   "readyGeneration": 3
+  }
+ ]
+}

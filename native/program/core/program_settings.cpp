@@ -2,7 +2,9 @@
 #include "program_settings.hpp"
 #include <odeum/json_limits.hpp>
 #include <charconv>
+#include <concepts>
 #include <stdexcept>
+#include <utility>
 
 namespace odeum::program {
 namespace {
@@ -21,6 +23,12 @@ presenter::H264Profile profile_of(const std::string& name) {
 
 template<class T> void read(const Json& object, const char* key, T& target) {
     if (!object.contains(key)) return;
+    if constexpr (std::same_as<T, int>) {
+        const auto number = json_integer(object.at(key));
+        if (!number || !std::in_range<int>(*number)) throw std::invalid_argument(std::string(key) + " must be a whole number in range");
+        target = static_cast<int>(*number);
+        return;
+    }
     try { target = object.at(key).get<T>(); }
     catch (const Json::exception&) { throw std::invalid_argument(std::string(key) + " has the wrong type"); }
 }

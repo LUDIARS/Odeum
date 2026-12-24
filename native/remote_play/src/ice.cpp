@@ -23,9 +23,14 @@ bool on_port_53(const std::string& url) {
     return colon != std::string::npos && base.substr(colon + 1) == "53";
 }
 
-std::vector<nlohmann::json> as_list(const nlohmann::json& v) {
-    if (v.is_array()) return {v.begin(), v.end()};
-    return {v};
+/// The array's items, or the value itself. Pointers into `v`: a copy of a value nested
+/// tens of thousands deep would recurse until the stack runs out.
+std::vector<const nlohmann::json*> as_list(const nlohmann::json& v) {
+    if (!v.is_array()) return {&v};
+    std::vector<const nlohmann::json*> items;
+    items.reserve(v.size());
+    for (const auto& item : v) items.push_back(&item);
+    return items;
 }
 
 std::string encode_uri_component(const std::string& text) {
@@ -69,15 +74,16 @@ std::vector<IceServer> parse_turn_response(const std::string& json_text) {
     if (body.is_discarded() || !body.is_object()) return out;
     const auto list = body.find("iceServers");
     if (list == body.end() || list->is_null()) return out;
-    for (const auto& entry : as_list(*list)) {
+    for (const auto* item : as_list(*list)) {
+        const auto& entry = *item;
         if (!entry.is_object()) continue;
         const auto user = entry.find("username"), cred = entry.find("credential");
         if (user == entry.end() || !user->is_string() || cred == entry.end() || !cred->is_string()) continue;
         IceServer server;
         if (const auto urls = entry.find("urls"); urls != entry.end()) {
-            for (const auto& url : as_list(*urls)) {
-                if (!url.is_string()) continue;
-                const auto text = url.get<std::string>();
+            for (const auto* url : as_list(*urls)) {
+                if (!url->is_string()) continue;
+                const auto text = url->get<std::string>();
                 if (text.rfind("turn", 0) == 0 && !on_port_53(text)) server.urls.push_back(text);
             }
         }

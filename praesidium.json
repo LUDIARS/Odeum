@@ -4495,7 +4495,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_amf0.cpp",
+                       "file":  "native/fuzz/program/fuzz_amf0.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/program",
@@ -4515,7 +4515,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_archive.cpp",
+                       "file":  "native/fuzz/program/fuzz_archive.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/program",
@@ -4535,7 +4535,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_cloudflare_turn.cpp",
+                       "file":  "native/fuzz/relay/fuzz_cloudflare_turn.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/relay",
@@ -4554,7 +4554,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_http_target.cpp",
+                       "file":  "native/fuzz/relay/fuzz_http_target.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/relay",
@@ -4573,7 +4573,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_json_limits.cpp",
+                       "file":  "native/fuzz/protocol/fuzz_json_limits.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
@@ -4591,7 +4591,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_launch_url.cpp",
+                       "file":  "native/fuzz/presenter/fuzz_launch_url.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/presenter",
@@ -4610,7 +4610,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_lesson_message.cpp",
+                       "file":  "native/fuzz/lesson/fuzz_message.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/lesson",
@@ -4631,7 +4631,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_lesson_plot.cpp",
+                       "file":  "native/fuzz/lesson/fuzz_plot.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/lesson",
@@ -4652,7 +4652,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_rtcp.cpp",
+                       "file":  "native/fuzz/protocol/fuzz_rtcp.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
@@ -4670,7 +4670,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_rtmp.cpp",
+                       "file":  "native/fuzz/program/fuzz_rtmp.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/program",
@@ -4690,7 +4690,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_runner_json.cpp",
+                       "file":  "native/fuzz/runner/fuzz_json.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
@@ -4708,7 +4708,7 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_ticket.cpp",
+                       "file":  "native/fuzz/protocol/fuzz_ticket.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
@@ -4726,10 +4726,309 @@
                                     ]
                    },
                    {
-                       "file":  "native/fuzz/fuzz_ws_message.cpp",
+                       "file":  "native/fuzz/protocol/fuzz_ws_message.cpp",
                        "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/program/fuzz_flv.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/program",
+                                        "native/presenter",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/program/fuzz_settings.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/program",
+                                        "native/presenter",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/presenter/fuzz_settings.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/presenter",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/presenter/fuzz_overlay.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/presenter",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/relay/fuzz_reactions.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/relay",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/relay/fuzz_access.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/relay",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/relay/fuzz_sdp.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/relay",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "BOOST_ERROR_CODE_HEADER_ONLY",
+                                       "RTC_ENABLE_MEDIA=1",
+                                       "RTC_ENABLE_WEBSOCKET=1",
+                                       "RTC_STATIC"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-datachannel-d9391849",
+                                        "odeum-lorica-5e8281b",
+                                        "odeum-boost-1-87-0"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/relay/fuzz_ice_servers.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/relay",
+                                        "native/protocol/include"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "BOOST_ERROR_CODE_HEADER_ONLY",
+                                       "RTC_ENABLE_MEDIA=1",
+                                       "RTC_ENABLE_WEBSOCKET=1",
+                                       "RTC_STATIC"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-datachannel-d9391849",
+                                        "odeum-lorica-5e8281b",
+                                        "odeum-boost-1-87-0"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/runner/fuzz_config.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/runner"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/runner/fuzz_body.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/runner"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/runner/fuzz_rtp.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/runner"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/runner/fuzz_video_stream.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/runner"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/runner/fuzz_http_text.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/runner"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "BOOST_ERROR_CODE_HEADER_ONLY"
+                                   ],
+                       "packages":  [
+                                        "odeum-json-3-11-3",
+                                        "odeum-lorica-5e8281b",
+                                        "odeum-boost-1-87-0"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/remote_play/fuzz_offer.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/tests",
+                                        "native/remote_play/include",
+                                        "native/remote_play/src"
+                                    ],
+                       "defines":  [
+                                       "WIN32_LEAN_AND_MEAN",
+                                       "NOMINMAX",
+                                       "_WIN32_WINNT=0x0A00",
+                                       "UNICODE",
+                                       "_UNICODE",
+                                       "ODEUM_REMOTE_PLAY_HAS_WEBRTC"
+                                    ],
+                       "packages":  [
+                                        "odeum-lorica-5e8281b"
+                                    ]
+                   },
+                   {
+                       "file":  "native/fuzz/lesson/fuzz_tool.cpp",
+                       "standard":  "c++23",
+                       "includes":  [
+                                        "native/lesson",
+                                        "native/lesson/core",
+                                        "native/protocol/include",
+                                        "native/relay"
                                     ],
                        "defines":  [
                                        "WIN32_LEAN_AND_MEAN",

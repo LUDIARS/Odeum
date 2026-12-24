@@ -131,7 +131,7 @@ int main(int argc, char** argv) {
             check(std::get<HttpError>(slow).kind == HttpFailure::timeout, "deadline");
             auto redirect = fetch("/r", 1024, std::chrono::seconds(5));
             check(std::get<HttpResponse>(redirect).status == 302, "redirects are not followed");
-            check(!parse_url("ftp://x") && !parse_url("http://a@b/") && !parse_url("http://h:0/") && parse_url("https://[::1]:8443/p?q")->host == "::1", "URL parsing");
+            check(!parse_url("ftp://x") && !parse_url("http://a@b/") && !parse_url("http://h:0/") && !parse_url("http://::1:80/") && !parse_url("http://a]:80/") && !parse_url("http://[h]/") && parse_url("https://[::1]:8443/p?q")->host == "::1", "URL parsing");
         }},
     });
 }

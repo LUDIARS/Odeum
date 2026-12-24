@@ -72,6 +72,12 @@ void settings() {
     threw = false;
     try { settings_from_json({{"video", {{"bitrate_kbps", "fast"}}}}); } catch (const std::invalid_argument&) { threw = true; }
     check(threw, "Wrong type refused");
+    // 4294975296 would wrap to a valid 8000.
+    for (const char* rate : {"4294975296", "-1e40", "8000.5"}) {
+        threw = false;
+        try { settings_from_text(std::string(R"({"video":{"bitrate_kbps":)") + rate + "}}"); } catch (const std::invalid_argument&) { threw = true; }
+        check(threw, "Unfit bitrate refused");
+    }
 
     const auto youtube = parse_rtmps_url("rtmps://a.rtmps.youtube.com:443/live2");
     check(youtube == RtmpEndpoint{"a.rtmps.youtube.com", 443, "live2", "rtmps://a.rtmps.youtube.com:443/live2"}, "YouTube ingest");

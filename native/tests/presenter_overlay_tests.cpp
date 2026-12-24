@@ -76,6 +76,11 @@ int main() { return run([] {
     auto public_post = private_post;
     public_post.body["show_on_screen"] = true;
     check(state.apply(public_post, 50000) && state.comments().size() == 1, "Sender-selected public submission is drawable");
+    // Counts at the top of their range stay there instead of overflowing.
+    OverlayState flooded;
+    const auto flood = parse_message(R"({"type":"reaction.burst","good":9223372036854775807,"stamps":{"clap":9223372036854775807}})");
+    for (int i = 0; i < 2; ++i) flooded.apply(flood, 1000);
+    check(flooded.good_total() == INT64_MAX && flooded.stamp_totals().at("clap") == INT64_MAX && flooded.heat(1000) == 1.0, "Totals saturate");
     auto telop = parse_message(R"({"type":"telop","text":"wait what!","from":{"sub":"v","name":"N"},"at":1})");
     for (int i = 0; i < 8; ++i) state.apply(telop, 50000);
     check(state.telops().size() == 3, "Telops are bounded without an unbounded queue");
