@@ -7,15 +7,17 @@
 #include <adapters/process.hpp>
 #include <app/apps_runner.hpp>
 #include <filesystem>
+#include <tuple>
 
 using namespace odeum::runner;
 using namespace runner_test;
 
 namespace {
-AppConfig app_with(const std::string& script, std::optional<long long> timeout = std::nullopt) {
+AppConfig app_with(const std::string& script, std::optional<long long> timeout = std::nullopt, const std::string& test = "exit 0",
+    const std::string& build = "exit 3") {
     auto config = parse_apps_config(Json{{"apps", Json::array({Json{{"id", "demo"}, {"name", "Demo"},
-        {"run", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", script}}}}, {"build", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", "exit 3"}}}},
-        {"test", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", "exit 0"}}}}}})}}).apps.at(0);
+        {"run", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", script}}}}, {"build", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", build}}}},
+        {"test", {{"cwd", "."}, {"cmd", "sh"}, {"args", {"-c", test}}}}}})}}).apps.at(0);
     config.run.timeout_sec = timeout;
     return config;
 }
@@ -26,14 +28,14 @@ struct Harness {
     int ids = 0;
     AppsRegistry registry;
     AppsRunner runner;
-    std::vector<std::string> lines;
+    std::vector<std::string> lines, line_ops, exit_ops;
     std::vector<std::pair<std::string, ExitStatus>> exits;
     explicit Harness(const AppConfig& app)
         : registry({app}, [this] { return now; }),
           runner(io, registry, [this](const ProcessSpec& spec, ChildProcess::Handlers h) { return ChildProcess::spawn(io, spec, std::move(h)); },
               [this] { return "op-" + std::to_string(++ids); }) {
-        runner.on_log([this](const std::string&, RunnerKind kind, const char* stream, const std::string& text) { lines.push_back(std::string(to_string(kind)) + ":" + stream + ":" + text); });
-        runner.on_exit([this](const std::string&, RunnerKind kind, const ExitStatus& s) { exits.emplace_back(to_string(kind), s); });
+        runner.on_log([this](const std::string&, RunnerKind kind, const std::string& op_id, const char* stream, const std::string& text) { line_ops.push_back(op_id); lines.push_back(std::string(to_string(kind)) + ":" + stream + ":" + text); });
+        runner.on_exit([this](const std::string&, RunnerKind kind, const std::string& op_id, const ExitStatus& s) { exit_ops.push_back(op_id); exits.emplace_back(to_string(kind), s); });
     }
     void wait_exits(std::size_t n) { run_until(io, [&] { return exits.size() >= n; }, std::chrono::milliseconds(8000)); }
 };
@@ -154,6 +156,49 @@ int main(int argc, char** argv) {
             h.wait_exits(3);
             check(h.registry.status("demo")->lifecycle == Lifecycle::idle, "test -> idle");
             check(!h.runner.kill("demo"), "nothing to kill");
+        }},
+        {"AppsRunner > a passed and a failed test are told apart, with the id the start answered", [] {
+            for (const auto& [script, state, code] : {std::tuple{"echo ok", "succeeded", 0}, std::tuple{"echo ng; exit 4", "failed", 4}}) {
+                Harness h(app_with("x", std::nullopt, script));
+                h.now = 100;
+                const auto id = h.runner.start_test(h.registry.configs()[0]);
+                auto op = to_json(*h.registry.status("demo"))["ops"]["test"];
+                check(op["id"] == id && op["state"] == "running" && op["startedAt"] == 100 && op["finishedAt"].is_null(), "running " + op.dump());
+                h.now = 250;
+                h.wait_exits(1);
+                const auto status = to_json(*h.registry.status("demo"));
+                op = status["ops"]["test"];
+                check(status["lifecycle"] == "idle" && status["ops"]["build"].is_null() && status["ops"]["run"].is_null(), "idle, nothing else ran");
+                check(op["id"] == id && op["state"] == state && op["exitCode"] == code && op["finishedAt"] == 250, "ended " + op.dump());
+                check(h.exit_ops == std::vector{id} && h.line_ops == std::vector{id}, "exit and log carry the id");
+            }
+        }},
+        {"AppsRunner > the running app stays running while a build and a test end", [] {
+            Harness h(app_with("sleep 5", std::nullopt, "exit 1", "exit 0"));
+            const auto& app = h.registry.configs()[0];
+            h.runner.start_build(app);
+            check(h.registry.status("demo")->lifecycle == Lifecycle::building, "building");
+            h.runner.start_run(app);
+            const auto pid = h.runner.run_pid("demo");
+            h.runner.start_test(app);
+            check(h.registry.status("demo")->lifecycle == Lifecycle::running && h.registry.status("demo")->pid == pid, "run is shown first");
+            h.wait_exits(2);
+            const auto status = *h.registry.status("demo");
+            check(status.lifecycle == Lifecycle::running && status.pid == pid, "still running with its pid");
+            check(status.ops.at(RunnerKind::build).state == OpState::succeeded && status.ops.at(RunnerKind::test).state == OpState::failed, "each result is kept");
+            h.runner.kill("demo");
+            h.wait_exits(3);
+            check(h.registry.status("demo")->lifecycle == Lifecycle::killed && !h.registry.status("demo")->pid, "killed");
+            check(h.registry.status("demo")->ops.at(RunnerKind::run).state == OpState::cancelled, "run cancelled");
+        }},
+        {"AppsRunner > a build stopped by its time limit is not built", [] {
+            auto app = app_with("x", std::nullopt, "exit 0", "sleep 10");
+            app.build->timeout_sec = 1;
+            Harness h(app);
+            h.runner.start_build(h.registry.configs()[0]);
+            h.wait_exits(1);
+            check(h.registry.status("demo")->lifecycle == Lifecycle::idle, "not built");
+            check(h.registry.status("demo")->ops.at(RunnerKind::build).state == OpState::timed_out, "timed out");
         }},
         {"AppsRunner > non-zero exit is crashed; timeout kills; spawn failure is reported, not stuck", [] {
             Harness crash(app_with("exit 7"));

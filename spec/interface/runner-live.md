@@ -29,8 +29,8 @@ runner から届く知らせ:
 | `welcome` | `clientId` | 開いた直後 |
 | `hello` | `appId, status` | 購読した直後 |
 | `status` | `appId, status` | 状態が変わった |
-| `log` | `appId, kind, stream, text, ts` | ビルド、実行、テストの出力が 1 行出た |
-| `exit` | `appId, kind, exitCode, signal, ts` | プロセスが終わった |
+| `log` | `appId, kind, opId, stream, text, ts` | ビルド、実行、テストの出力が 1 行出た |
+| `exit` | `appId, kind, opId, exitCode, signal, ts` | プロセスが終わった |
 | `screenshot` | `appId, ts, png_b64, mime, bytes` | 画面を送る設定のとき |
 | `control` | `appId, role` (`player`、`spectator`、`free`) | 操作権が変わった |
 | `comment` | `appId, text, ts` | 感想が届いた |
@@ -45,7 +45,9 @@ runner から届く知らせ:
 
 画面だけは、送信待ちが 8 MiB を超えると捨てる。つなぎ直したら、購読からやり直す。切れている間の `log` は届かない。
 
-現物との差: `exit` と `log` に、どの頼みのものか (`buildId`、`runId`、`testId`) が無い。`error` の `message` は決まった語ではない。
+`opId` は、始めたときに返した `buildId`、`runId`、`testId` のどれか (`kind` で決まる)。`exit` は、始めた要求の応答より先に届くことがある。
+
+現物との差: `error` の `message` は決まった語ではない。
 
 | 入力・状況 | 期待結果 |
 |---|---|
