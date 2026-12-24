@@ -1,26 +1,26 @@
 {
     "version":  1,
     "native":  [
-{"file":"native/runner/adapters/environment.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
-{"file":"native/runner/adapters/http_client.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0","odeum-openssl-3"]},
-{"file":"native/runner/adapters/process_windows.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/runner/app/apps_runner.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_unity_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_webrtc_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY","RTC_ENABLE_MEDIA=1","RTC_ENABLE_WEBSOCKET=1","RTC_STATIC"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-datachannel-d9391849","odeum-boost-1-87-0"]},
-{"file":"native/lesson/connection_http.cpp","standard":"c++20","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
-{"file":"native/lesson/connection_websocket.cpp","standard":"c++20","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
-{"file":"native/runner/adapters/private_file_windows.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
-{"file":"native/runner/app/http_server.cpp","standard":"c++20","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_boundary_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_http_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_playlog_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/runner_process_tests.cpp","standard":"c++20","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
-{"file":"native/tests/presenter_contract_tests.cpp","standard":"c++20","includes":["native/presenter","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":["odeum-json-3-11-3"]},
-{"file":"native/tests/program_contract_tests.cpp","standard":"c++20","includes":["native/program","native/presenter","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":["odeum-json-3-11-3"]},
-{"file":"native/tests/relay_contract_tests.cpp","standard":"c++20","includes":["native/relay","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY","RTC_ENABLE_MEDIA=1","RTC_ENABLE_WEBSOCKET=1","RTC_STATIC"],"packages":["odeum-json-3-11-3","odeum-datachannel-d9391849","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/runner/adapters/environment.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/runner/adapters/http_client.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/runner/adapters/process_windows.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/runner/app/apps_runner.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_unity_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_webrtc_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY","RTC_ENABLE_MEDIA=1","RTC_ENABLE_WEBSOCKET=1","RTC_STATIC"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-datachannel-d9391849","odeum-boost-1-87-0"]},
+{"file":"native/lesson/connection_http.cpp","standard":"c++23","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/lesson/connection_websocket.cpp","standard":"c++23","includes":["native/protocol/include","native/relay","native/lesson","native/lesson/core"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-boost-1-87-0","odeum-openssl-3"]},
+{"file":"native/runner/adapters/private_file_windows.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":[]},
+{"file":"native/runner/app/http_server.cpp","standard":"c++23","includes":["native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_boundary_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_http_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_playlog_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/runner_process_tests.cpp","standard":"c++23","includes":["native/tests","native/runner"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY"],"packages":["odeum-json-3-11-3","odeum-lorica-5e8281b","odeum-boost-1-87-0"]},
+{"file":"native/tests/presenter_contract_tests.cpp","standard":"c++23","includes":["native/presenter","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":["odeum-json-3-11-3"]},
+{"file":"native/tests/program_contract_tests.cpp","standard":"c++23","includes":["native/program","native/presenter","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE"],"packages":["odeum-json-3-11-3"]},
+{"file":"native/tests/relay_contract_tests.cpp","standard":"c++23","includes":["native/relay","native/protocol/include","contracts/include"],"defines":["WIN32_LEAN_AND_MEAN","NOMINMAX","_WIN32_WINNT=0x0A00","UNICODE","_UNICODE","BOOST_ERROR_CODE_HEADER_ONLY","RTC_ENABLE_MEDIA=1","RTC_ENABLE_WEBSOCKET=1","RTC_STATIC"],"packages":["odeum-json-3-11-3","odeum-datachannel-d9391849","odeum-boost-1-87-0","odeum-openssl-3"]},
                    {
                        "file":  "custos/native/custos-h264/src/annexb.cpp",
-                       "standard":  "c++17",
+                       "standard":  "c++23",
                        "includes":  [
                                         "custos/native/custos-h264/include",
                                         "custos/native/custos-h264/src"
@@ -37,7 +37,7 @@
                    },
                    {
                        "file":  "custos/native/custos-h264/src/custos_h264.cpp",
-                       "standard":  "c++17",
+                       "standard":  "c++23",
                        "includes":  [
                                         "custos/native/custos-h264/include",
                                         "custos/native/custos-h264/src"
@@ -54,7 +54,7 @@
                    },
                    {
                        "file":  "custos/native/custos-h264/src/d3d_nv12_uploader.cpp",
-                       "standard":  "c++17",
+                       "standard":  "c++23",
                        "includes":  [
                                         "custos/native/custos-h264/include",
                                         "custos/native/custos-h264/src"
@@ -71,7 +71,7 @@
                    },
                    {
                        "file":  "custos/native/custos-h264/src/mf_h264_encoder.cpp",
-                       "standard":  "c++17",
+                       "standard":  "c++23",
                        "includes":  [
                                         "custos/native/custos-h264/include",
                                         "custos/native/custos-h264/src"
@@ -88,7 +88,7 @@
                    },
                    {
                        "file":  "custos/native/custos-h264/tests/encode_test.cpp",
-                       "standard":  "c++17",
+                       "standard":  "c++23",
                        "includes":  [
                                         "custos/native/custos-h264/include",
                                         "custos/native/custos-h264/src"
@@ -105,7 +105,7 @@
                    },
                    {
                        "file":  "native/presenter/app/good_fountain.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -135,7 +135,7 @@
                    },
                    {
                        "file":  "native/presenter/app/inbox_view.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -165,7 +165,7 @@
                    },
                    {
                        "file":  "native/presenter/app/labels.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -195,7 +195,7 @@
                    },
                    {
                        "file":  "native/presenter/app/overlay_view.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -225,7 +225,7 @@
                    },
                    {
                        "file":  "native/presenter/app/panel_view.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -255,7 +255,7 @@
                    },
                    {
                        "file":  "native/presenter/app/placement_mapping.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -285,7 +285,7 @@
                    },
                    {
                        "file":  "native/presenter/app/presenter_app.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -315,7 +315,7 @@
                    },
                    {
                        "file":  "native/presenter/app/presenter_controller.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -345,7 +345,7 @@
                    },
                    {
                        "file":  "native/presenter/app/settings_file.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -375,7 +375,7 @@
                    },
                    {
                        "file":  "native/presenter/core/base64url.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -405,7 +405,7 @@
                    },
                    {
                        "file":  "native/presenter/core/connection_monitor.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -435,7 +435,7 @@
                    },
                    {
                        "file":  "native/presenter/core/event_queue.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -465,7 +465,7 @@
                    },
                    {
                        "file":  "native/presenter/core/h264_bitstream.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -495,7 +495,7 @@
                    },
                    {
                        "file":  "native/presenter/core/keyframe_request.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -525,7 +525,7 @@
                    },
                    {
                        "file":  "native/presenter/core/launch_url.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -555,7 +555,7 @@
                    },
                    {
                        "file":  "native/presenter/core/nv12_scaler.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -585,7 +585,7 @@
                    },
                    {
                        "file":  "native/presenter/core/overlay_state.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -615,7 +615,7 @@
                    },
                    {
                        "file":  "native/presenter/core/pcm_framer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -645,7 +645,7 @@
                    },
                    {
                        "file":  "native/presenter/core/poll_draft.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -675,7 +675,7 @@
                    },
                    {
                        "file":  "native/presenter/core/presenter_options.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -705,7 +705,7 @@
                    },
                    {
                        "file":  "native/presenter/core/presenter_settings.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -735,7 +735,7 @@
                    },
                    {
                        "file":  "native/presenter/core/reconnect_backoff.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -765,7 +765,7 @@
                    },
                    {
                        "file":  "native/presenter/core/stream_settings.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -795,7 +795,7 @@
                    },
                    {
                        "file":  "native/presenter/core/video_pipeline.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -825,7 +825,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/graphics_capture_source.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -855,7 +855,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/media_foundation_encoder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -885,7 +885,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/single_instance.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -915,7 +915,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/url_scheme_registration.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -945,7 +945,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/wasapi_loopback_source.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -975,7 +975,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/windows_main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1005,7 +1005,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/windows_platform.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1035,7 +1035,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/windows_shell.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1065,7 +1065,7 @@
                    },
                    {
                        "file":  "native/presenter/platform/windows/windows_text.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1095,7 +1095,7 @@
                    },
                    {
                        "file":  "native/presenter/transport/ice_servers.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1125,7 +1125,7 @@
                    },
                    {
                        "file":  "native/presenter/transport/media_sender.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1155,7 +1155,7 @@
                    },
                    {
                        "file":  "native/presenter/transport/opus_audio_encoder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1185,7 +1185,7 @@
                    },
                    {
                        "file":  "native/presenter/transport/relay_link.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1215,7 +1215,7 @@
                    },
                    {
                        "file":  "native/program/app/input_pipeline.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1245,7 +1245,7 @@
                    },
                    {
                        "file":  "native/program/app/program_app.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1275,7 +1275,7 @@
                    },
                    {
                        "file":  "native/program/app/program_controller.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1305,7 +1305,7 @@
                    },
                    {
                        "file":  "native/program/app/program_engine.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1335,7 +1335,7 @@
                    },
                    {
                        "file":  "native/program/app/program_labels.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1365,7 +1365,7 @@
                    },
                    {
                        "file":  "native/program/app/program_panel.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1395,7 +1395,7 @@
                    },
                    {
                        "file":  "native/program/app/program_settings_file.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1425,7 +1425,7 @@
                    },
                    {
                        "file":  "native/program/core/amf0.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1456,7 +1456,7 @@
                    },
                    {
                        "file":  "native/program/core/archive_reader.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1486,7 +1486,7 @@
                    },
                    {
                        "file":  "native/program/core/archive_recorder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1516,7 +1516,7 @@
                    },
                    {
                        "file":  "native/program/core/audio_mixer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1546,7 +1546,7 @@
                    },
                    {
                        "file":  "native/program/core/flv.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1576,7 +1576,7 @@
                    },
                    {
                        "file":  "native/program/core/flv_feed.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1606,7 +1606,7 @@
                    },
                    {
                        "file":  "native/program/core/layout.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1636,7 +1636,7 @@
                    },
                    {
                        "file":  "native/program/core/producer_routing.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1666,7 +1666,7 @@
                    },
                    {
                        "file":  "native/program/core/program_settings.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1696,7 +1696,7 @@
                    },
                    {
                        "file":  "native/program/core/program_state.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1726,7 +1726,7 @@
                    },
                    {
                        "file":  "native/program/core/publish_supervisor.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1756,7 +1756,7 @@
                    },
                    {
                        "file":  "native/program/core/rtmp_chunk.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1787,7 +1787,7 @@
                    },
                    {
                        "file":  "native/program/core/rtmp_handshake.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1817,7 +1817,7 @@
                    },
                    {
                        "file":  "native/program/core/rtmp_publisher.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1847,7 +1847,7 @@
                    },
                    {
                        "file":  "native/program/platform/windows/dpapi_secret_store.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1877,7 +1877,7 @@
                    },
                    {
                        "file":  "native/program/platform/windows/media_foundation_aac_encoder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1907,7 +1907,7 @@
                    },
                    {
                        "file":  "native/program/platform/windows/media_foundation_decoder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1937,7 +1937,7 @@
                    },
                    {
                        "file":  "native/program/platform/windows/windows_main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1967,7 +1967,7 @@
                    },
                    {
                        "file":  "native/program/platform/windows/windows_program_platform.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -1997,7 +1997,7 @@
                    },
                    {
                        "file":  "native/program/render/layer_renderer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2027,7 +2027,7 @@
                    },
                    {
                        "file":  "native/program/render/nv12_canvas.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2057,7 +2057,7 @@
                    },
                    {
                        "file":  "native/program/render/pictor_offscreen_renderer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2087,7 +2087,7 @@
                    },
                    {
                        "file":  "native/program/render/program_renderer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2117,7 +2117,7 @@
                    },
                    {
                        "file":  "native/program/transport/input_receiver.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2147,7 +2147,7 @@
                    },
                    {
                        "file":  "native/program/transport/opus_audio_decoder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2177,7 +2177,7 @@
                    },
                    {
                        "file":  "native/program/transport/tls_connection.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2207,7 +2207,7 @@
                    },
                    {
                        "file":  "native/program/transport/youtube_publisher.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2237,7 +2237,7 @@
                    },
                    {
                        "file":  "native/protocol/message.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2267,7 +2267,7 @@
                    },
                    {
                        "file":  "native/protocol/slot.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2297,7 +2297,7 @@
                    },
                    {
                        "file":  "native/protocol/ticket.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2327,7 +2327,7 @@
                    },
                    {
                        "file":  "native/relay/admission.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2357,7 +2357,7 @@
                    },
                    {
                        "file":  "native/relay/authentication.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2387,7 +2387,7 @@
                    },
                    {
                        "file":  "native/relay/config.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2417,7 +2417,7 @@
                    },
                    {
                        "file":  "native/relay/connection.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2447,7 +2447,7 @@
                    },
                    {
                        "file":  "native/relay/http_query.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2478,7 +2478,7 @@
                    },
                    {
                        "file":  "native/relay/hub.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2508,7 +2508,7 @@
                    },
                    {
                        "file":  "native/relay/invitations.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2538,7 +2538,7 @@
                    },
                    {
                        "file":  "native/relay/main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2568,7 +2568,7 @@
                    },
                    {
                        "file":  "native/relay/media.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2598,7 +2598,7 @@
                    },
                    {
                        "file":  "native/relay/media_sdp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2628,7 +2628,7 @@
                    },
                    {
                        "file":  "native/relay/poll.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2658,7 +2658,7 @@
                    },
                    {
                        "file":  "native/relay/reactions.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2688,7 +2688,7 @@
                    },
                    {
                        "file":  "native/relay/server.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2718,7 +2718,7 @@
                    },
                    {
                        "file":  "native/relay/slots.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2748,7 +2748,7 @@
                    },
                    {
                        "file":  "native/relay/cloudflare_turn.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2778,7 +2778,7 @@
                    },
                    {
                        "file":  "native/relay/ice_directory.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2808,7 +2808,7 @@
                    },
                    {
                        "file":  "native/relay/turn_refresher.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2838,7 +2838,7 @@
                    },
                    {
                        "file":  "native/relay/web_access.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2868,7 +2868,7 @@
                    },
                    {
                        "file":  "native/tests/guest_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2898,7 +2898,7 @@
                    },
                    {
                        "file":  "native/tests/hub_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2928,7 +2928,7 @@
                    },
                    {
                        "file":  "native/tests/media_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2958,7 +2958,7 @@
                    },
                    {
                        "file":  "native/tests/overlay_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -2988,7 +2988,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_backoff_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3018,7 +3018,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_keyframe_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3048,7 +3048,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_media_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3078,7 +3078,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_overlay_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3108,7 +3108,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_poll_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3138,7 +3138,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_url_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3168,7 +3168,7 @@
                    },
                    {
                        "file":  "native/tests/producer_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3198,7 +3198,7 @@
                    },
                    {
                        "file":  "native/tests/program_archive_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3228,7 +3228,7 @@
                    },
                    {
                        "file":  "native/tests/program_flv_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3258,7 +3258,7 @@
                    },
                    {
                        "file":  "native/tests/program_layout_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3288,7 +3288,7 @@
                    },
                    {
                        "file":  "native/tests/program_rtmp_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3318,7 +3318,7 @@
                    },
                    {
                        "file":  "native/tests/program_settings_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3348,7 +3348,7 @@
                    },
                    {
                        "file":  "native/tests/protocol_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3378,7 +3378,7 @@
                    },
                    {
                        "file":  "native/tests/slot_media_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3408,7 +3408,7 @@
                    },
                    {
                        "file":  "native/tests/turn_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3438,7 +3438,7 @@
                    },
                    {
                        "file":  "native/tests/slot_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3468,7 +3468,7 @@
                    },
                    {
                        "file":  "native/tests/state_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3498,7 +3498,7 @@
                    },
                    {
                        "file":  "native/tests/ticket_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3528,7 +3528,7 @@
                    },
                    {
                        "file":  "native/lesson/core/text.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3546,7 +3546,7 @@
                    },
                    {
                        "file":  "native/lesson/core/plot.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3564,7 +3564,7 @@
                    },
                    {
                        "file":  "native/lesson/core/provisional_model.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3582,7 +3582,7 @@
                    },
                    {
                        "file":  "native/lesson/core/timeline.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3600,7 +3600,7 @@
                    },
                    {
                        "file":  "native/lesson/core/timeline_player.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3618,7 +3618,7 @@
                    },
                    {
                        "file":  "native/lesson/core/activity.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3636,7 +3636,7 @@
                    },
                    {
                        "file":  "native/lesson/core/assignment.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3654,7 +3654,7 @@
                    },
                    {
                        "file":  "native/lesson/core/conduct.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3672,7 +3672,7 @@
                    },
                    {
                        "file":  "native/lesson/core/questions.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3690,7 +3690,7 @@
                    },
                    {
                        "file":  "native/lesson/core/reports.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3708,7 +3708,7 @@
                    },
                    {
                        "file":  "native/lesson/core/struggle.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3726,7 +3726,7 @@
                    },
                    {
                        "file":  "native/lesson/core/voice.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3744,7 +3744,7 @@
                    },
                    {
                        "file":  "native/lesson/core/classroom.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3762,7 +3762,7 @@
                    },
                    {
                        "file":  "native/lesson/core/classroom_cues.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3780,7 +3780,7 @@
                    },
                    {
                        "file":  "native/lesson/core/classroom_views.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3798,7 +3798,7 @@
                    },
                    {
                        "file":  "native/lesson/core/zip.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3816,7 +3816,7 @@
                    },
                    {
                        "file":  "native/lesson/core/prep_sheet.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3834,7 +3834,7 @@
                    },
                    {
                        "file":  "native/lesson/core/pptx.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/lesson/core"
@@ -3852,7 +3852,7 @@
                    },
                    {
                        "file":  "native/lesson/catalog.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3873,7 +3873,7 @@
                    },
                    {
                        "file":  "native/lesson/input_limits.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3894,7 +3894,7 @@
                    },
                    {
                        "file":  "native/lesson/school.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3915,7 +3915,7 @@
                    },
                    {
                        "file":  "native/lesson/tool_desk.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3936,7 +3936,7 @@
                    },
                    {
                        "file":  "native/lesson/console_guard.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3957,7 +3957,7 @@
                    },
                    {
                        "file":  "native/lesson/config.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -3980,7 +3980,7 @@
                    },
                    {
                        "file":  "native/lesson/server.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4003,7 +4003,7 @@
                    },
                    {
                        "file":  "native/lesson/server_tools.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4026,7 +4026,7 @@
                    },
                    {
                        "file":  "native/lesson/connection.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4049,7 +4049,7 @@
                    },
                    {
                        "file":  "native/lesson/main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4072,7 +4072,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_text_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4094,7 +4094,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_plot_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4116,7 +4116,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_timeline_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4138,7 +4138,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_activity_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4160,7 +4160,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_assignment_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4182,7 +4182,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_conduct_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4204,7 +4204,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_questions_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4226,7 +4226,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_voice_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4248,7 +4248,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_prep_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4270,7 +4270,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_classroom_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4292,7 +4292,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_speech_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4314,7 +4314,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_question_status_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4336,7 +4336,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_faq_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4358,7 +4358,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_reports_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4380,7 +4380,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_tool_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4402,7 +4402,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_service_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4424,7 +4424,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_limits_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4446,7 +4446,7 @@
                    },
                    {
                        "file":  "native/tests/lesson_struggle_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include",
                                         "native/relay",
@@ -4468,7 +4468,7 @@
                    },
                    {
                        "file":  "native/tests/lorica_applied_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
 
                                     ],
@@ -4487,7 +4487,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_amf0.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/program",
                                         "native/presenter",
@@ -4507,7 +4507,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_archive.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/program",
                                         "native/presenter",
@@ -4527,7 +4527,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_cloudflare_turn.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/relay",
                                         "native/protocol/include"
@@ -4546,7 +4546,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_http_target.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/relay",
                                         "native/protocol/include"
@@ -4565,7 +4565,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_json_limits.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4583,7 +4583,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_launch_url.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/presenter",
                                         "native/protocol/include"
@@ -4602,7 +4602,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_lesson_message.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/lesson",
                                         "native/lesson/core",
@@ -4623,7 +4623,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_lesson_plot.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/lesson",
                                         "native/lesson/core",
@@ -4644,7 +4644,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_rtcp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4662,7 +4662,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_rtmp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/program",
                                         "native/presenter",
@@ -4682,7 +4682,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_runner_json.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4700,7 +4700,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_ticket.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4718,7 +4718,7 @@
                    },
                    {
                        "file":  "native/fuzz/fuzz_ws_message.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4736,7 +4736,7 @@
                    },
                    {
                        "file":  "native/fuzz/regress_main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4754,7 +4754,7 @@
                    },
                    {
                        "file":  "native/protocol/bounded_file.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4772,7 +4772,7 @@
                    },
                    {
                        "file":  "native/protocol/json_limits.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4790,7 +4790,7 @@
                    },
                    {
                        "file":  "native/protocol/rtcp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -4808,7 +4808,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/adb.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4828,7 +4828,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/bridge_client.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4848,7 +4848,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/cernere_client.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4868,7 +4868,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/clock.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4889,7 +4889,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/desktop_input.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4909,7 +4909,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/farm_store.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4929,7 +4929,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/ice_provider.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4949,7 +4949,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/log.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4969,7 +4969,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/media_tools.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -4989,7 +4989,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/playlog_files.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5009,7 +5009,7 @@
                    },
                    {
                        "file":  "native/runner/adapters/process_posix.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5029,7 +5029,7 @@
                    },
                    {
                        "file":  "native/runner/app/api_router.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5049,7 +5049,7 @@
                    },
                    {
                        "file":  "native/runner/app/gaze_assets.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5069,7 +5069,7 @@
                    },
                    {
                        "file":  "native/runner/app/http_types.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5089,7 +5089,7 @@
                    },
                    {
                        "file":  "native/runner/app/input_forwarder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5109,7 +5109,7 @@
                    },
                    {
                        "file":  "native/runner/app/main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5134,7 +5134,7 @@
                    },
                    {
                        "file":  "native/runner/app/playlog_recorder.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5154,7 +5154,7 @@
                    },
                    {
                        "file":  "native/runner/app/screenshot_streamer.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5174,7 +5174,7 @@
                    },
                    {
                        "file":  "native/runner/app/settings.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner",
                                         "native/protocol/include"
@@ -5195,7 +5195,7 @@
                    },
                    {
                        "file":  "native/runner/app/unity_proxy.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5215,7 +5215,7 @@
                    },
                    {
                        "file":  "native/runner/app/ws_broker.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5236,7 +5236,7 @@
                    },
                    {
                        "file":  "native/runner/core/app_config.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5254,7 +5254,7 @@
                    },
                    {
                        "file":  "native/runner/core/app_view.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5272,7 +5272,7 @@
                    },
                    {
                        "file":  "native/runner/core/audience.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5290,7 +5290,7 @@
                    },
                    {
                        "file":  "native/runner/core/auth_policy.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5308,7 +5308,7 @@
                    },
                    {
                        "file":  "native/runner/core/bridge_contract.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5326,7 +5326,7 @@
                    },
                    {
                        "file":  "native/runner/core/client_message.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5344,7 +5344,7 @@
                    },
                    {
                        "file":  "native/runner/core/control_lease.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5362,7 +5362,7 @@
                    },
                    {
                        "file":  "native/runner/core/farm_host_auth.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5381,7 +5381,7 @@
                    },
                    {
                        "file":  "native/runner/core/farm.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5399,7 +5399,7 @@
                    },
                    {
                        "file":  "native/runner/core/ffmpeg_args.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5417,7 +5417,7 @@
                    },
                    {
                        "file":  "native/runner/core/h264.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5435,7 +5435,7 @@
                    },
                    {
                        "file":  "native/runner/core/ice.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5453,7 +5453,7 @@
                    },
                    {
                        "file":  "native/runner/core/json.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5471,7 +5471,7 @@
                    },
                    {
                        "file":  "native/runner/core/keys.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5489,7 +5489,7 @@
                    },
                    {
                        "file":  "native/runner/core/playlog_row.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5508,7 +5508,7 @@
                    },
                    {
                        "file":  "native/runner/core/registry.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5526,7 +5526,7 @@
                    },
                    {
                        "file":  "native/runner/core/rtcp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5544,7 +5544,7 @@
                    },
                    {
                        "file":  "native/runner/core/stream_prefs.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5562,7 +5562,7 @@
                    },
                    {
                        "file":  "native/runner/core/text.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5580,7 +5580,7 @@
                    },
                    {
                        "file":  "native/runner/core/unityctl.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5598,7 +5598,7 @@
                    },
                    {
                        "file":  "native/runner/core/video_feedback_policy.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5616,7 +5616,7 @@
                    },
                    {
                        "file":  "native/runner/core/web_access.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5634,7 +5634,7 @@
                    },
                    {
                        "file":  "native/runner/unityctl/main.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner",
                                         "native/protocol/include"
@@ -5655,7 +5655,7 @@
                    },
                    {
                        "file":  "native/runner/webrtc/audio_pipeline.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5679,7 +5679,7 @@
                    },
                    {
                        "file":  "native/runner/webrtc/rtp_source_pool.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5703,7 +5703,7 @@
                    },
                    {
                        "file":  "native/runner/webrtc/video_pipeline.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5727,7 +5727,7 @@
                    },
                    {
                        "file":  "native/runner/webrtc/webrtc_broker.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/runner"
                                     ],
@@ -5751,7 +5751,7 @@
                    },
                    {
                        "file":  "native/tests/presenter_limits_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/presenter",
                                         "native/protocol/include"
@@ -5770,7 +5770,7 @@
                    },
                    {
                        "file":  "native/tests/program_limits_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/program",
                                         "native/presenter",
@@ -5790,7 +5790,7 @@
                    },
                    {
                        "file":  "native/tests/protocol_limits_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/protocol/include"
                                     ],
@@ -5809,7 +5809,7 @@
                    },
                    {
                        "file":  "native/tests/relay_limits_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/relay",
                                         "native/protocol/include"
@@ -5834,7 +5834,7 @@
                    },
                    {
                        "file":  "native/tests/runner_config_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/tests",
                                         "native/runner"
@@ -5853,7 +5853,7 @@
                    },
                    {
                        "file":  "native/tests/runner_farm_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/tests",
                                         "native/runner"
@@ -5874,7 +5874,7 @@
                    },
                    {
                        "file":  "native/tests/runner_messages_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/tests",
                                         "native/runner"
@@ -5893,7 +5893,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/capture.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -5911,7 +5911,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/sdp.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -5929,7 +5929,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/keys.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -5947,7 +5947,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/quote.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -5965,7 +5965,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/rtp_receiver.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -5983,7 +5983,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/input_windows.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6001,7 +6001,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/capture_process_windows.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6019,7 +6019,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/window_feed_windows.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6037,7 +6037,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/window_bitmap_windows.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6055,7 +6055,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/stream_hub_unavailable.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6073,7 +6073,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/unsupported.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6091,7 +6091,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/ice.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6110,7 +6110,7 @@
                    },
                    {
                        "file":  "native/remote_play/src/stream_hub_rtc.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/remote_play/include",
                                         "native/remote_play/src"
@@ -6133,7 +6133,7 @@
                    },
                    {
                        "file":  "native/tests/remote_play_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/tests",
                                         "native/remote_play/include",
@@ -6153,7 +6153,7 @@
                    },
                    {
                        "file":  "native/tests/window_capture_tests.cpp",
-                       "standard":  "c++20",
+                       "standard":  "c++23",
                        "includes":  [
                                         "native/tests",
                                         "native/remote_play/include",

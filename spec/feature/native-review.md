@@ -10,8 +10,8 @@ Praesidium performs compiler analysis; it does not execute these programs.
 Windows is the configured analysis platform. Objective-C++ macOS sources are
 outside Praesidium's currently supported source extensions, not verified here.
 
-The language standards follow `native/CMakeLists.txt` (C++20) and
-`custos/native/custos-h264/CMakeLists.txt` (C++17). Repository-relative include
+The language standards follow `native/CMakeLists.txt` (C++23) and
+`custos/native/custos-h264/CMakeLists.txt` (C++23). Repository-relative include
 roots cover protocol, relay, presenter, program, odeum-lesson and the Custos encoder.
 The Windows, static datachannel and header-only Boost definitions follow the
 native CMake build. No warning suppression, replacement headers or analyzer

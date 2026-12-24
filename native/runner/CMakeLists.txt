@@ -10,7 +10,6 @@ add_library(odeum_runner_core STATIC
   core/bridge_contract.cpp core/keys.cpp core/ffmpeg_args.cpp core/playlog_row.cpp core/unityctl.cpp
   core/farm.cpp core/farm_host_auth.cpp core/ice.cpp core/h264.cpp core/video_feedback_policy.cpp core/rtcp.cpp)
 target_include_directories(odeum_runner_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_compile_features(odeum_runner_core PUBLIC cxx_std_20)
 target_link_libraries(odeum_runner_core PUBLIC nlohmann_json::nlohmann_json Lorica::boundary OpenSSL::Crypto)
 
 add_library(odeum_runner_adapters STATIC

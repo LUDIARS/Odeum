@@ -139,7 +139,7 @@ welcome の `ice_servers` は `ODEUM_RELAY_ICE_SERVERS` の後ろに最新の取
 
 ## 導入と検証
 
-MSVC / Apple Clang / GCC の C++20 と CMake >=3.24、Git、OpenSSL >=3 の開発環境が必要。
+MSVC / Apple Clang / GCC の C++23 と CMake >=3.24、Git、OpenSSL >=3 の開発環境が必要。
 `cmake -S native -B native/build`、`cmake --build native/build --config Release`。
 許可された環境で `ctest --test-dir native/build -C Release --output-on-failure`。
 出力は `native/build/bin/odeum-relay[.exe]`。Node はセットアップと移行スクリプトのみ使用。

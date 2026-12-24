@@ -39,7 +39,6 @@ if(WIN32)
   target_compile_definitions(odeum_sender PRIVATE UNICODE _UNICODE)
   target_link_libraries(odeum_sender PUBLIC d3d11 dxgi dwmapi mfplat mfuuid wmcodecdspuuid strmiids ksuser ole32 runtimeobject shell32 user32)
 else()
-  set_target_properties(odeum_sender PROPERTIES OBJCXX_STANDARD 20 OBJCXX_STANDARD_REQUIRED YES)
   target_compile_options(odeum_sender PRIVATE $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>)
   target_link_libraries(odeum_sender PUBLIC "-framework Foundation" "-framework AppKit" "-framework ScreenCaptureKit"
     "-framework CoreMedia" "-framework CoreVideo" "-framework VideoToolbox" "-framework CoreGraphics")
@@ -90,7 +89,7 @@ if(WIN32)
 else()
   add_executable(odeum-presenter MACOSX_BUNDLE platform/macos/macos_main.mm platform/macos/macos_platform.mm
     platform/macos/url_events.mm)
-  set_target_properties(odeum-presenter PROPERTIES OBJCXX_STANDARD 20 OBJCXX_STANDARD_REQUIRED YES
+  set_target_properties(odeum-presenter PROPERTIES
     MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/platform/macos/Info.plist.in
     MACOSX_BUNDLE_GUI_IDENTIFIER com.ludiars.odeum.presenter
     MACOSX_BUNDLE_BUNDLE_NAME "Odeum Presenter"

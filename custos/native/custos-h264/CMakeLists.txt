@@ -3,7 +3,7 @@ project(custos_h264 CXX)
 
 # Unity に置く DLL は VC ランタイムの有無に左右されないよう静的リンクにする。
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_library(custos_h264_core STATIC
