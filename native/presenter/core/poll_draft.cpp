@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "poll_draft.hpp"
 #include <algorithm>
 #include <cctype>

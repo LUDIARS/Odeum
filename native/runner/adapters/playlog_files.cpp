@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #include "playlog_files.hpp"
 #include "../core/app_config.hpp"
 #include "../core/playlog_row.hpp"

@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #pragma once
 #include "../core/capture_source.hpp"
 #include "../core/connection_monitor.hpp"

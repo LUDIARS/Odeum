@@ -1,4 +1,5 @@
 // Domain: live-protocol
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #include <odeum/slot.hpp>
 
 namespace odeum {

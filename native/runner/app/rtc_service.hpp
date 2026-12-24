@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // The WebRTC side as the routes see it (implemented in native/runner/webrtc with libdatachannel).
 #include "../core/app_config.hpp"

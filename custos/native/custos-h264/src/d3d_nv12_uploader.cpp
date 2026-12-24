@@ -1,4 +1,5 @@
 // Domain: unity-bridge
+// @implements SPEC-CUSTOS-H264-ENCODER
 #include "d3d_nv12_uploader.h"
 
 #include <d3d10.h>

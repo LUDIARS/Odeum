@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-odeum-remote-play-lib
 #include "capture_process.hpp"
 
 namespace odeum::remote_play {

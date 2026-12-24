@@ -1,4 +1,5 @@
 // Domain: ai-lesson
+// @implements SPEC-ODEUM-LESSON-API
 #pragma once
 #include <string_view>
 #include <vector>

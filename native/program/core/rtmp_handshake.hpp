@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #pragma once
 #include <array>
 #include <cstddef>

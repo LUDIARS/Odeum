@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // Play-log storage (custos/src/playlog/playlog-writer.ts, playlog-store.ts, player-hash.ts salt):
 // one JSONL file per run under <dir>/<appId>/<run>.jsonl, never reopened; listing and reading only

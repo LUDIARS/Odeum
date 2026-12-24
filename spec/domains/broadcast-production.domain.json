@@ -5,6 +5,7 @@
   "presetRules": [],
   "templateRules": [],
   "membership": [
+    {"pathPattern": "(^|/)spec/feature/vanmac-broadcast\\.md$"},
     { "pathPattern": "(^|/)scripts/broadcast/[^/]+$" },
     { "pathPattern": "(^|/)excubitor\\.bootstrap\\.odeum-broadcast\\.json$" },
     { "pathPattern": "(^|/)broadcast/(?:.*/)?[^/]+$" },

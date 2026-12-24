@@ -1,4 +1,5 @@
 // Domain: unity-bridge
+// @implements SPEC-CUSTOS-H264-ENCODER
 // annexb.h — H.264 Annex-B バイト列の NAL 解析 (純ロジック、OS 非依存)
 #pragma once
 

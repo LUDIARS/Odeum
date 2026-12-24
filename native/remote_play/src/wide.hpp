@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-odeum-remote-play-lib
 #pragma once
 // Windows only: UTF-8 -> UTF-16 for the W APIs.
 #include <windows.h>

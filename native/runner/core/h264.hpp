@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // H.264 without ffmpeg (custos/src/capture/h264-rtp-packetizer.ts, bridge-h264-frames.ts):
 // the Unity bridge's framed Annex-B stream and RFC 6184 packetization (mode 1, PT 96, MTU 1200).

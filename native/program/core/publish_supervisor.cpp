@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #include "publish_supervisor.hpp"
 
 namespace odeum::program {

@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // UTF-8 strings <-> std::filesystem paths on every platform (Windows paths are UTF-16).
 #include <filesystem>
