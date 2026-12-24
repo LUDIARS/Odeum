@@ -1,0 +1,90 @@
+# Odeum native (C++, native/): build and tests with the two compilers the C++ rules name, Clang and
+# MSVC (AIFormat RULE_CODE_CPP §C4.11), plus clang-cl, which the head-office PC builds with.
+# The presenter / program apps need Tela and Pictor and are not built here; their cores are, and on
+# Windows so is odeum_sender (capture and encoding). macOS is not covered.
+name: native
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Boost's archive holds non-ASCII path names; CMake cannot extract it under a non-UTF-8 locale.
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  OPTIONS: -DCMAKE_BUILD_TYPE=Release -DODEUM_BUILD_PRESENTER_CORE=ON -DODEUM_BUILD_PROGRAM_CORE=ON
+
+jobs:
+  linux-clang:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang-18 libssl-dev ninja-build
+      - name: Configure
+        run: cmake -S native -B native/build -G Ninja -DCMAKE_C_COMPILER=clang-18 -DCMAKE_CXX_COMPILER=clang++-18 $OPTIONS
+      - name: Build
+        run: cmake --build native/build --parallel 4
+      - name: Test
+        run: ctest --test-dir native/build --output-on-failure --no-tests=error --parallel 4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser UI tests
+        run: node --test native/runner/tests/web/*.test.mjs
+
+  windows:
+    name: windows-${{ matrix.compiler }}
+    # VS 2022 17.14 (MSVC 19.44) is the oldest that takes Lorica's EXTENDED profile.
+    runs-on: windows-2022
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [cl, clang-cl]
+    defaults:
+      run:
+        shell: cmd
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: OpenSSL (developer build)
+        shell: pwsh
+        run: |
+          choco install openssl --no-progress -y
+          # The package has installed to both of these over its versions.
+          $root = @("C:\Program Files\OpenSSL", "C:\Program Files\OpenSSL-Win64") |
+            Where-Object { Test-Path (Join-Path $_ "include\openssl\crypto.h") } | Select-Object -First 1
+          if (-not $root) { throw "OpenSSL headers not found after choco install" }
+          "OPENSSL_ROOT_DIR=$root" | Out-File -FilePath $env:GITHUB_ENV -Append
+      # Ninja (not the Visual Studio generator) writes compile_commands.json, which
+      # odeum.lorica_applied.compile_commands reads. Both compilers use the MSVC headers and linker.
+      - name: Configure
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          if errorlevel 1 exit /b 1
+          cmake -S native -B native/build -G Ninja -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} %OPTIONS% -DODEUM_BUILD_SENDER=ON || exit /b 1
+      - name: Build
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cmake --build native/build --parallel 4 -- -k 0 || exit /b 1
+      - name: Test
+        run: ctest --test-dir native/build --output-on-failure --no-tests=error
+      # The Unity bridge's encoder DLL (custos-h264) is a project of its own.
+      - name: custos-h264
+        run: |
+          for /f "usebackq delims=" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath`) do call "%%i\VC\Auxiliary\Build\vcvars64.bat"
+          cmake -S custos/native/custos-h264 -B custos/native/custos-h264/build -G Ninja -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCMAKE_BUILD_TYPE=Release || exit /b 1
+          cmake --build custos/native/custos-h264/build || exit /b 1

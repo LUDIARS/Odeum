@@ -44,12 +44,12 @@ void expect(bool condition, const char* what) {
 // Compiler settings Lorica's LoricaHardening.cmake gives every hardened target (baseline) and the
 // extended profile, as far as the unit can see them. Each #if only sets a flag; expect() reports.
 void check_toolchain_settings() {
-#if defined(_MSC_VER) && !defined(__clang__)
-    // /GS, /sdl and /guard:cf define no macro, so a unit cannot see them; the binary check
-    // (odeum.lorica_applied.binary.*, CFG marker) covers /guard:cf. Odeum does not apply
-    // lorica_deprecate_unsafe_apis on MSVC (OdeumLorica.cmake: /we4996 needs the HQ build).
-    // Not built in the cloud: this branch has not been compiled yet.
-    note("MSVC: /GS /sdl /guard:cf are not visible from inside a unit");
+#if defined(_MSC_VER)
+    // MSVC and clang-cl take the same baseline flags. /GS, /sdl and /guard:cf define no macro, so a
+    // unit cannot see them; the binary check (odeum.lorica_applied.binary.*, CFG marker) covers
+    // /guard:cf. Odeum does not apply lorica_deprecate_unsafe_apis on MSVC (OdeumLorica.cmake:
+    // /we4996 also rejects the CRT deprecations). Lorica refuses EXTENDED for clang-cl.
+    note("MSVC / clang-cl: /GS /sdl /guard:cf are not visible from inside a unit");
 #if ODEUM_LORICA_TEST_EXTENDED
 #if defined(_MSVC_STL_HARDENING) && _MSVC_STL_HARDENING == 1 && \
     defined(_MSVC_STL_DESTRUCTOR_TOMBSTONES) && _MSVC_STL_DESTRUCTOR_TOMBSTONES == 1
