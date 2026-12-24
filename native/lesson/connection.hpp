@@ -7,6 +7,8 @@
 
 namespace odeum::lesson {
 // One HTTP request or one WebSocket session, for a student or for the operator console.
+// Thread-safety: io_context-thread-only (one thread runs the io_context; every handler returns to
+// it). Only the connection counter is shared. send() queues, so a message handler may call it.
 class Connection : public std::enable_shared_from_this<Connection> {
 public:
     Connection(boost::asio::ip::tcp::socket socket, Server& server, bool console, std::shared_ptr<std::atomic<std::size_t>> connections);

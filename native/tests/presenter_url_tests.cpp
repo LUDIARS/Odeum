@@ -2,6 +2,7 @@
 #include "check.hpp"
 #include "core/launch_url.hpp"
 #include "core/presenter_options.hpp"
+#include <concepts>
 using namespace odeum;
 using namespace odeum::presenter;
 
@@ -20,7 +21,7 @@ std::string b64(const std::string& s) {
 std::string ticket(std::int64_t exp = 1700000300) {
     return b64(R"({"alg":"EdDSA","kid":"k"})") + "." + b64("{\"exp\":" + std::to_string(exp) + ",\"role\":\"presenter\"}") + "." + b64("signature-bytes");
 }
-template<class F> void refuses(F action, const char* code) {
+template<std::invocable F> void refuses(F action, const char* code) {
     try { action(); } catch (const LaunchUrlError& error) { check(error.code == code, code); return; }
     throw std::runtime_error(std::string("Expected rejection: ") + code);
 }

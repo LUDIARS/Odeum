@@ -5,6 +5,7 @@
 #include <windows.h>
 #include <atomic>
 #include <chrono>
+#include <concepts>
 #include <cstring>
 #include <iostream>
 #include <stdexcept>
@@ -45,7 +46,7 @@ private:
     HWND handle_{};
 };
 
-template<class Predicate> void await(Predicate done, const char* error) {
+template<std::predicate Predicate> void await(Predicate done, const char* error) {
     auto deadline = std::chrono::steady_clock::now() + 5s;
     while (!done()) {
         MSG message;

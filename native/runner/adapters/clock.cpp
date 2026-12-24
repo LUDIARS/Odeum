@@ -49,6 +49,7 @@ std::uint32_t random_below(std::uint32_t bound) {
     const std::uint32_t limit = UINT32_MAX - UINT32_MAX % bound;  // rejection sampling: no modulo bias
     for (;;) {
         std::uint32_t v = 0;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): fills the value's own bytes with random data (§C2.5)
         fill(reinterpret_cast<unsigned char*>(&v), sizeof v);
         if (v < limit) return v % bound;
     }

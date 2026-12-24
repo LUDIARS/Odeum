@@ -13,6 +13,7 @@
 #include <wrl/event.h>
 #include <wrl/wrappers/corewrappers.h>
 #include <algorithm>
+#include <charconv>
 #include <iomanip>
 #include <mutex>
 #include <sstream>
@@ -70,7 +71,11 @@ std::string hex_id(std::string_view prefix, std::uintptr_t value) {
 }
 
 std::uintptr_t parse_id(const std::string& id, std::string_view prefix) {
-    return static_cast<std::uintptr_t>(std::stoull(id.substr(prefix.size()), nullptr, 16));
+    const auto digits = std::string_view(id).substr(prefix.size());
+    std::uintptr_t value = 0;
+    const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value, 16);
+    if (error != std::errc{} || end != digits.data() + digits.size()) throw std::invalid_argument("Unknown capture target");
+    return value;
 }
 
 struct Display { HMONITOR monitor; bool primary; int width, height; };
@@ -79,6 +84,7 @@ BOOL CALLBACK collect_display(HMONITOR monitor, HDC, LPRECT, LPARAM data) {
     MONITORINFOEXW info{};
     info.cbSize = sizeof(info);
     if (GetMonitorInfoW(monitor, &info))
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the EnumDisplayMonitors / EnumWindows LPARAM carries our own pointer back (§C2.5)
         reinterpret_cast<std::vector<Display>*>(data)->push_back({monitor, (info.dwFlags & MONITORINFOF_PRIMARY) != 0,
             info.rcMonitor.right - info.rcMonitor.left, info.rcMonitor.bottom - info.rcMonitor.top});
     return TRUE;
@@ -103,6 +109,7 @@ BOOL CALLBACK collect_window(HWND window, LPARAM data) {
     title.resize(static_cast<std::size_t>(GetWindowTextW(window, title.data(), static_cast<int>(title.size()))));
     RECT bounds{};
     GetWindowRect(window, &bounds);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the EnumDisplayMonitors / EnumWindows LPARAM carries our own pointer back (§C2.5)
     reinterpret_cast<std::vector<CaptureTarget>*>(data)->push_back({hex_id(window_prefix, reinterpret_cast<std::uintptr_t>(window)),
         CaptureKind::window, narrow(title), bounds.right - bounds.left, bounds.bottom - bounds.top});
     return TRUE;
@@ -112,8 +119,10 @@ ComPtr<capture::IGraphicsCaptureItem> item_for(const CaptureTarget& target) {
     auto interop = factory<IGraphicsCaptureItemInterop>(RuntimeClass_Windows_Graphics_Capture_GraphicsCaptureItem);
     ComPtr<capture::IGraphicsCaptureItem> item;
     if (target.id.starts_with(display_prefix))
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): a Win32 handle is stored in the capture target's id (§C2.5)
         check(interop->CreateForMonitor(reinterpret_cast<HMONITOR>(parse_id(target.id, display_prefix)), IID_PPV_ARGS(&item)), "CreateForMonitor");
     else if (target.id.starts_with(window_prefix))
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): a Win32 handle is stored in the capture target's id (§C2.5)
         check(interop->CreateForWindow(reinterpret_cast<HWND>(parse_id(target.id, window_prefix)), IID_PPV_ARGS(&item)), "CreateForWindow");
     else throw std::invalid_argument("Unknown capture target");
     return item;
@@ -199,12 +208,15 @@ GraphicsCaptureSource::~GraphicsCaptureSource() { stop(); }
 
 std::vector<CaptureTarget> GraphicsCaptureSource::targets() {
     std::vector<Display> displays;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): LPARAM is how Win32 callbacks take a pointer (§C2.5)
     EnumDisplayMonitors(nullptr, nullptr, collect_display, reinterpret_cast<LPARAM>(&displays));
     std::stable_partition(displays.begin(), displays.end(), [](const Display& d) { return d.primary; });
     std::vector<CaptureTarget> result;
     for (std::size_t i = 0; i < displays.size(); ++i)
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): a Win32 handle is stored in the capture target's id (§C2.5)
         result.push_back({hex_id(display_prefix, reinterpret_cast<std::uintptr_t>(displays[i].monitor)), CaptureKind::display,
                           std::to_string(i + 1) + (displays[i].primary ? " (メイン)" : ""), displays[i].width, displays[i].height});
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): LPARAM is how Win32 callbacks take a pointer (§C2.5)
     EnumWindows(collect_window, reinterpret_cast<LPARAM>(&result));
     return result;
 }

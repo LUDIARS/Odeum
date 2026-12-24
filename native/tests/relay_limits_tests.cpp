@@ -7,6 +7,7 @@
 #include "ice_directory.hpp"
 #include "http_query.hpp"
 #include <odeum/json_limits.hpp>
+#include <concepts>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -50,7 +51,7 @@ std::string query(std::size_t parameters) {
 }
 // A JSON object of exactly `size` bytes: {"k":"aaa..."}.
 std::string object_of(std::size_t size) { return R"({"k":")" + std::string(size - 8, 'a') + "\"}"; }
-template<class F> bool fails(F action) {
+template<std::invocable F> bool fails(F action) {
     try { action(); } catch (const std::exception&) { return true; }
     return false;
 }

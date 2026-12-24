@@ -7,6 +7,7 @@
 #include <stdexcept>
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     const std::string_view raw(reinterpret_cast<const char*>(data), size);
     const auto reply = odeum::relay::parse_http_reply(raw);
     for (const std::string_view body : {reply ? std::string_view(reply->body) : std::string_view(), raw}) {

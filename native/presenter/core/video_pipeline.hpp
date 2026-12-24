@@ -9,6 +9,8 @@ namespace odeum::presenter {
 // Capture -> encoder -> sender. Holds the frame-rate gate and turns keyframe requests that
 // arrive over RTCP into a forced IDR on the next frame. The encoder is injected so tests can
 // observe what it was asked to do without any OS codec.
+// Thread-safety: thread-safe. The encoder and its FrameOut run with the lock held, so FrameOut must
+// not call start(), stop() or on_frame(); request_keyframe() is allowed from anywhere.
 class VideoPipeline {
 public:
     using FrameOut = std::function<void(const EncodedFrame&)>;

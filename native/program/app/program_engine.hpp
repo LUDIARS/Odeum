@@ -25,6 +25,8 @@ struct EngineStats {
 // (ProgramRenderer), encodes the programme (H.264 High/Main, CBR, B-frames) and, while the
 // return feed is on, scales it to 640x360 and encodes that as Constrained Baseline; every 20 ms
 // it mixes the inputs' audio into AAC-LC for YouTube and Opus for the return feed.
+// Thread-safety: ui-thread-only for construction and update(); the keyframe requests and stats() may
+// come from any thread. Outputs run on the programme clock thread.
 class ProgramEngine {
 public:
     struct Outputs {

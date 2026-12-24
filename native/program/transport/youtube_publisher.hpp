@@ -25,6 +25,8 @@ struct PublishStats {
 // the metadata and sequence headers and waits for a keyframe (keyframe_needed asks the encoder
 // for one). When the queue falls more than 2 s behind, video is dropped up to the next keyframe.
 // A failure ends the attempt; PublishSupervisor on the UI thread decides when to start again.
+// Thread-safety: start(), start_archive() and stop() are ui-thread-only; video(), audio() and stats()
+// are thread-safe. keyframe_needed can run with the lock held, so it must not call back in.
 class YouTubePublisher {
 public:
     struct Callbacks {

@@ -12,6 +12,7 @@ class Connection;
 Millis monotonic_ms();
 // Owns the two listeners (students / operator console) and routes classroom output to sockets.
 // Everything runs on one io_context thread, like the relay.
+// Thread-safety: io_context-thread-only. Handlers may call back into deliver() and leave().
 class Server {
 public:
     static constexpr std::size_t max_connections = 2048, max_consoles = 8;

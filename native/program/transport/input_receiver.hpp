@@ -18,6 +18,8 @@ namespace odeum::program {
 // The receiving PeerConnection of the producer: the relay offers one H.264 and (optionally) one
 // Opus section per connected input (mids `<slot>-<n>`), the program answers recvonly. Frames
 // arrive depacketized on libdatachannel's threads; signalling and state changes on the UI thread.
+// Thread-safety: ui-thread-only, except request_keyframe(), which any thread may call. The video and
+// audio callbacks run on network threads without a lock.
 class InputReceiver {
 public:
     struct Callbacks {

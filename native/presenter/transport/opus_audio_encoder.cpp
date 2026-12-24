@@ -31,6 +31,7 @@ std::vector<std::byte> OpusAudioEncoder::encode(std::span<const float> frame) {
     if (frame.size() != static_cast<std::size_t>(pcm_frame_samples * pcm_channels)) throw std::invalid_argument("Opus needs one 20 ms stereo frame");
     std::vector<std::byte> packet(4000);
     const auto size = opus_encode_float(encoder_, frame.data(), pcm_frame_samples,
+                                        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): libopus takes packets as unsigned char (§C2.5)
                                         reinterpret_cast<unsigned char*>(packet.data()), static_cast<opus_int32>(packet.size()));
     if (size < 0) throw std::runtime_error(std::string("Opus encode: ") + opus_strerror(size));
     packet.resize(static_cast<std::size_t>(size));

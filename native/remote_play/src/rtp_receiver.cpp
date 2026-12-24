@@ -2,9 +2,6 @@
 #include "rtp_receiver.hpp"
 
 #ifdef _WIN32
-#  ifndef NOMINMAX
-#    define NOMINMAX
-#  endif
 #  include <winsock2.h>
 #  include <ws2tcpip.h>
 using socklen_type = int;
@@ -58,6 +55,7 @@ bool RtpReceiver::start(PacketFn on_packet, std::string& err) {
     addr.sin_family      = AF_INET;
     addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
     addr.sin_port        = 0;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the socket API takes every address as sockaddr* (§C2.5)
     if (::bind(static_cast<decltype(s)>(socket_), reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) != 0) {
         err = "UDP bind failed";
         close_socket(socket_);
@@ -65,6 +63,7 @@ bool RtpReceiver::start(PacketFn on_packet, std::string& err) {
         return false;
     }
     socklen_type len = sizeof(addr);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the socket API takes every address as sockaddr* (§C2.5)
     getsockname(static_cast<decltype(s)>(socket_), reinterpret_cast<sockaddr*>(&addr), &len);
     port_      = ntohs(addr.sin_port);
     on_packet_ = std::move(on_packet);

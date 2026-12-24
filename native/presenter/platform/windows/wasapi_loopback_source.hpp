@@ -7,6 +7,8 @@
 namespace odeum::presenter::windows {
 // The default playback device's mix through WASAPI loopback (shared mode), polled every 10 ms
 // on its own thread. Float and 16-bit PCM mix formats are converted to float.
+// Thread-safety: thread-compatible: one owner calls start() and stop(). The sinks run on the capture
+// thread and must not call stop(), which joins that thread.
 class WasapiLoopbackSource final : public AudioSource {
 public:
     ~WasapiLoopbackSource() override;

@@ -58,6 +58,7 @@ struct MediaFoundationDecoder::State {
             UINT32 pitch = 0;
             stride = SUCCEEDED(type->GetUINT32(MF_MT_DEFAULT_STRIDE, &pitch)) ? static_cast<LONG>(pitch) : static_cast<LONG>(width);
             MFVideoArea area{};
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Media Foundation writes blobs as bytes (§C2.5)
             if (SUCCEEDED(type->GetBlob(MF_MT_MINIMUM_DISPLAY_APERTURE, reinterpret_cast<UINT8*>(&area), sizeof area, nullptr))) {
                 visible_x = static_cast<UINT32>(area.OffsetX.value);
                 visible_y = static_cast<UINT32>(area.OffsetY.value);

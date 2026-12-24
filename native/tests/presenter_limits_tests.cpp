@@ -4,6 +4,7 @@
 #include "check.hpp"
 #include "core/launch_url.hpp"
 #include "core/presenter_settings.hpp"
+#include <concepts>
 using namespace odeum;
 using namespace odeum::presenter;
 
@@ -27,11 +28,11 @@ std::string link(std::size_t extra) {
     for (std::size_t i = 0; i < extra; ++i) url += "&x" + std::to_string(i) + "=1";
     return url;
 }
-template<class F> void refuses(F action, const char* code) {
+template<std::invocable F> void refuses(F action, const char* code) {
     try { action(); } catch (const LaunchUrlError& error) { check(error.code == code, code); return; }
     throw std::runtime_error(std::string("Expected rejection: ") + code);
 }
-template<class F> bool invalid(F action) {
+template<std::invocable F> bool invalid(F action) {
     try { action(); } catch (const std::invalid_argument&) { return true; }
     return false;
 }

@@ -11,6 +11,8 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
+#include <charconv>
+#include <concepts>
 #ifdef _WIN32
 #include <openssl/x509.h>
 #include <windows.h>
@@ -57,9 +59,9 @@ std::optional<Url> parse_url(std::string_view text) {
     if (url.host.empty()) return std::nullopt;
     for (char c : url.host) if (static_cast<unsigned char>(c) <= 0x20 || c == '/' || c == '\\') return std::nullopt;
     if (!port.empty()) {
-        if (port.size() > 5 || !std::all_of(port.begin(), port.end(), [](unsigned char c) { return std::isdigit(c); })) return std::nullopt;
-        const auto value = std::stoul(std::string(port));
-        if (value == 0 || value > 65535) return std::nullopt;
+        unsigned value = 0;
+        const auto [end, error] = std::from_chars(port.data(), port.data() + port.size(), value);
+        if (port.size() > 5 || error != std::errc{} || end != port.data() + port.size() || value == 0 || value > 65535) return std::nullopt;
         url.port = std::string(port);
     } else {
         url.port = url.tls ? "443" : "80";
@@ -126,6 +128,7 @@ template<class Stream>
 class Exchange : public std::enable_shared_from_this<Exchange<Stream>> {
 public:
     template<class... StreamArgs>
+        requires std::constructible_from<Stream, StreamArgs...>
     Exchange(asio::io_context& io, Url url, HttpRequest request, std::function<void(HttpResult)> done, StreamArgs&&... args)
         : io_(io), resolver_(io), deadline_(io), stream_(std::forward<StreamArgs>(args)...), url_(std::move(url)), request_(std::move(request)),
           done_(std::move(done)), budget_({request_.body_limit, request_.body_limit, request_.body_limit, 1}) {}

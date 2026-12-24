@@ -1,11 +1,12 @@
 // Domain: live-presenter
 #include "check.hpp"
 #include "core/poll_draft.hpp"
+#include <concepts>
 using namespace odeum;
 using namespace odeum::presenter;
 
 namespace {
-template<class F> void refuses(F action, const char* code) {
+template<std::invocable F> void refuses(F action, const char* code) {
     try { action(); } catch (const PollDraftError& error) { check(error.code == code, code); return; }
     throw std::runtime_error(std::string("Expected rejection: ") + code);
 }

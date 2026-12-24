@@ -9,6 +9,7 @@
 #include <array>
 #include <atomic>
 #include <deque>
+#include <utility>
 
 namespace odeum::runner {
 namespace {
@@ -17,6 +18,7 @@ constexpr std::size_t stdin_queue_limit = 256u * 1024 * 1024;
 
 std::wstring widen(const std::string& text) {
     if (text.empty()) return {};
+    if (!std::in_range<int>(text.size())) throw SpawnError("spawn E2BIG (argument is too long)");
     const int n = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, text.data(), static_cast<int>(text.size()), nullptr, 0);
     if (n <= 0) throw SpawnError("spawn EINVAL (argument is not UTF-8)");
     std::wstring out(static_cast<std::size_t>(n), L'\0');
@@ -225,6 +227,7 @@ public:
         SIZE_T list_size = 0;
         InitializeProcThreadAttributeList(nullptr, 1, 0, &list_size);
         std::vector<unsigned char> list_storage(list_size);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the size and layout of the attribute list are known only to Win32 (§C2.5)
         auto* attributes = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(list_storage.data());
         if (!InitializeProcThreadAttributeList(attributes, 1, 0, &list_size)) throw SpawnError("spawn EUNKNOWN");
         UpdateProcThreadAttribute(attributes, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited.data(), inherited.size() * sizeof(HANDLE), nullptr, nullptr);

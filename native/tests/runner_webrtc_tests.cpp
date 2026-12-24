@@ -122,7 +122,7 @@ public:
                 std::string foundation, component, transport, priority, address, port;
                 fields >> foundation >> component >> transport >> priority >> address >> port;
                 if (runner_.port() != 0 || address.find(':') != std::string::npos) continue;
-                runner_ = {asio::ip::make_address(address), static_cast<unsigned short>(std::stoi(port))};
+                runner_ = {asio::ip::make_address(address), leading_number<unsigned short>(port)};
                 line = foundation + " " + component + " " + transport + " " + priority + " 127.0.0.1 " + std::to_string(browser_side_.local_endpoint().port()) + " typ host\r";
             }
             out += line + "\n";
@@ -166,6 +166,7 @@ struct Browser {
         media_line.addH264Codec(102, std::string("level-asymmetry-allowed=1;packetization-mode=1;profile-level-id=42e01f"));
         track = pc->addTrack(media_line);
         track->onMessage([this](rtc::message_variant data) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
             if (auto* b = std::get_if<rtc::binary>(&data); b && !is_rtcp(std::string_view(reinterpret_cast<const char*>(b->data()), b->size()))) ++rtp;
         });
         std::promise<void> gathered;
@@ -443,6 +444,7 @@ int main(int argc, char** argv) {
                 auto* b = std::get_if<rtc::binary>(&data);
                 if (!b || b->size() < 4) return;
                 const auto byte = [&](std::size_t i) { return std::to_integer<unsigned>((*b)[i]); };
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
                 if (is_rtcp(std::string_view(reinterpret_cast<const char*>(b->data()), b->size()))) { if (byte(1) == 200) ++sender_reports; return; }
                 std::lock_guard lock(seen_mutex);
                 seen.push_back(static_cast<std::uint16_t>((byte(2) << 8) | byte(3)));
@@ -471,9 +473,10 @@ int main(int argc, char** argv) {
             const int before = bridge.keyframe_requests;
             std::uint32_t ssrc = 0;
             const auto at = answer.sdp.find("a=ssrc:");
-            if (at != std::string::npos) ssrc = static_cast<std::uint32_t>(std::stoul(answer.sdp.substr(at + 7)));
+            if (at != std::string::npos) ssrc = leading_number<std::uint32_t>(std::string_view(answer.sdp).substr(at + 7));
             std::this_thread::sleep_for(std::chrono::milliseconds(600));  // past the 500 ms coalescing window
             const auto request = pli(ssrc);
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
             track->send(reinterpret_cast<const std::byte*>(request.data()), request.size());
             const auto pli_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
             while (bridge.keyframe_requests <= before && std::chrono::steady_clock::now() < pli_deadline) std::this_thread::sleep_for(std::chrono::milliseconds(50));
@@ -488,6 +491,7 @@ int main(int argc, char** argv) {
             std::this_thread::sleep_for(std::chrono::milliseconds(200));
             check(!arrived(), "the packet is missing before the NACK");
             const auto request_again = nack(ssrc, lost);
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
             track->send(reinterpret_cast<const std::byte*>(request_again.data()), request_again.size());
             const auto nack_deadline = std::chrono::steady_clock::now() + std::chrono::seconds(5);
             while (!arrived() && std::chrono::steady_clock::now() < nack_deadline) std::this_thread::sleep_for(std::chrono::milliseconds(20));

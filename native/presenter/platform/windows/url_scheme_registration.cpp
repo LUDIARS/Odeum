@@ -13,6 +13,7 @@ void set_value(const std::wstring& key, const wchar_t* name, const std::wstring&
     if (RegCreateKeyExW(HKEY_CURRENT_USER, key.c_str(), 0, nullptr, 0, KEY_SET_VALUE, nullptr, &handle, nullptr) != ERROR_SUCCESS)
         throw std::runtime_error("Cannot create the odeum:// registry key");
     const auto bytes = static_cast<DWORD>((value.size() + 1) * sizeof(wchar_t));
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): RegSetValueExW takes the string as bytes (§C2.5)
     const auto result = RegSetValueExW(handle, name, 0, REG_SZ, reinterpret_cast<const BYTE*>(value.c_str()), bytes);
     RegCloseKey(handle);
     if (result != ERROR_SUCCESS) throw std::runtime_error("Cannot write the odeum:// registry value");

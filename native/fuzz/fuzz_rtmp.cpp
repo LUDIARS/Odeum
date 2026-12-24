@@ -8,6 +8,7 @@
 #include <cstdint>
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     const std::span<const std::byte> bytes(reinterpret_cast<const std::byte*>(data), size);
     try {
         odeum::program::ChunkReader reader;

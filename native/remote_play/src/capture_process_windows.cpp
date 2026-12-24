@@ -157,6 +157,7 @@ std::unique_ptr<CaptureProcess> CaptureProcess::start(const std::string& program
     SIZE_T bytes = 0;
     InitializeProcThreadAttributeList(nullptr, 1, 0, &bytes);
     std::vector<unsigned char> storage(bytes);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the size and layout of the attribute list are known only to Win32 (§C2.5)
     si.lpAttributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(storage.data());
     HANDLE inherited[] = {in_r, out_w};
     const bool initialized = InitializeProcThreadAttributeList(si.lpAttributeList, 1, 0, &bytes) != FALSE;

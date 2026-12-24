@@ -16,6 +16,7 @@ const odeum::TicketVerifier& verifier() {
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
     try {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): OpenSSL takes text as unsigned char (§C2.5)
         (void)verifier().verify({reinterpret_cast<const char*>(data), size}, 1000);
     } catch (const odeum::ProtocolError&) {
     }

@@ -16,6 +16,7 @@ struct RecordingStatus {
 };
 // A bounded, lossless recording queue. Disk failure/overload ends this recording explicitly;
 // the live encoder never waits for disk I/O and no incomplete file is advertised as an archive.
+// Thread-safety: start() and stop() are ui-thread-only; video(), audio() and status() are thread-safe.
 class ArchiveRecorder {
 public:
     explicit ArchiveRecorder(StreamMetadata metadata);

@@ -15,6 +15,8 @@ namespace odeum::program {
 // One input slot: H.264 access units from the network are decoded on the input's own thread
 // (so a slow decoder never stalls libdatachannel), the newest picture is kept for the programme
 // clock, and Opus packets are decoded straight into the mixer in 20 ms frames.
+// Thread-safety: thread-safe, except that audio() decodes without a lock and so belongs to one network
+// thread. KeyframeRequest runs without a lock, on the network or the decoder thread.
 class InputPipeline {
 public:
     using KeyframeRequest = std::function<void()>;

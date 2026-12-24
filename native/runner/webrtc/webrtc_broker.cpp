@@ -310,6 +310,7 @@ private:
         session->video->onMessage([post, this](rtc::message_variant data) {
             const auto* bytes = std::get_if<rtc::binary>(&data);
             if (!bytes || bytes->size() > 1500) return;
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
             const auto feedback = parse_rtcp_feedback(std::string_view(reinterpret_cast<const char*>(bytes->data()), bytes->size()));
             if (!feedback.keyframe_request && !feedback.remb_bps) return;
             post([this, feedback](const std::shared_ptr<Session>& s) {
@@ -331,6 +332,7 @@ private:
         std::string copy(packet);
         if (!rewrite_rtp_header(copy, payload_type, ssrc)) return;
         try {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
             track->send(reinterpret_cast<const std::byte*>(copy.data()), copy.size());
         } catch (const std::exception&) {
             // A concurrent transport close drops this packet; no payload is logged.

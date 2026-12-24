@@ -7,6 +7,7 @@
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
     try {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
         (void)odeum::parse_json_within({reinterpret_cast<const char*>(data), size}, odeum::config_limits);
     } catch (const odeum::ProtocolError&) {
     } catch (const odeum::Json::exception&) {

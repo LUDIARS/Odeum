@@ -37,6 +37,7 @@ TicketVerifier::TicketVerifier(const Json& public_keys) {
     for (const auto& [kid, pem] : public_keys.items()) {
         if (kid.empty() || !pem.is_string()) throw std::runtime_error("Invalid public key entry");
         const auto text = pem.get<std::string>();
+        if (text.size() > max_config_file_bytes) throw std::runtime_error("Public key entry too large");
         std::unique_ptr<BIO, decltype(&BIO_free)> bio(BIO_new_mem_buf(text.data(), static_cast<int>(text.size())), BIO_free);
         auto key = std::make_shared<Key>(bio ? PEM_read_bio_PUBKEY(bio.get(), nullptr, nullptr, nullptr) : nullptr);
         if (!key->value || EVP_PKEY_id(key->value) != EVP_PKEY_ED25519) throw std::runtime_error("Public key must be Ed25519 PEM");
@@ -59,7 +60,9 @@ Ticket TicketVerifier::verify(std::string_view compact, std::int64_t now) const 
         auto signature = decode(compact.substr(b + 1)); if (signature.size() != 64) invalid();
         std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> ctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
         if (!ctx || EVP_DigestVerifyInit(ctx.get(), nullptr, nullptr, nullptr, key->second->value) != 1 ||
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): OpenSSL takes text as unsigned char (§C2.5)
             EVP_DigestVerify(ctx.get(), reinterpret_cast<const unsigned char*>(signature.data()), signature.size(),
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): OpenSSL takes text as unsigned char (§C2.5)
                 reinterpret_cast<const unsigned char*>(compact.data()), b) != 1) invalid();
         const auto j = parse_json_within(decode(compact.substr(a + 1, b - a - 1)), ticket_part_limits);
         if (j.at("iss") != "glab" || j.at("aud") != "odeum-relay") invalid();

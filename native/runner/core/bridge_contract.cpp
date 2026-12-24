@@ -1,6 +1,7 @@
 // Domain: remote-runner
 #include "bridge_contract.hpp"
 #include <cctype>
+#include <charconv>
 #include <cmath>
 
 namespace odeum::runner {
@@ -67,13 +68,11 @@ std::optional<BridgeTarget> resolve_bridge_target(const std::vector<AppConfig>& 
 
 std::optional<int> parse_bridge_port_file(std::string_view contents) {
     const auto text = trim(std::string(contents));
-    if (text.empty()) return std::nullopt;
     // Number(text): decimal digits only for a port; anything else is not an integer port.
-    for (char c : text) if (!std::isdigit(static_cast<unsigned char>(c))) return std::nullopt;
-    if (text.size() > 5) return std::nullopt;
-    const int port = std::stoi(text);
-    if (port <= 0 || port > 65535) return std::nullopt;
-    return port;
+    unsigned port = 0;
+    const auto [end, error] = std::from_chars(text.data(), text.data() + text.size(), port);
+    if (text.size() > 5 || error != std::errc{} || end != text.data() + text.size() || port == 0 || port > 65535) return std::nullopt;
+    return static_cast<int>(port);
 }
 
 CompileWaitPhase next_compile_wait_phase(const CompileWaitState& state, bool reachable, bool is_compiling) {

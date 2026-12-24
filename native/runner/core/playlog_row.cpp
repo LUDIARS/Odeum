@@ -4,6 +4,7 @@
 #include <openssl/hmac.h>
 #include <cstdio>
 #include <stdexcept>
+#include <utility>
 
 namespace odeum::runner {
 Json build_row(const PlayLogRowBase& base, const std::string& kind, const Json& fields, const std::optional<Json>& state) {
@@ -86,6 +87,8 @@ std::string iso_time(long long epoch_ms) {
 std::string hash_player(std::string_view salt, std::string_view user_id) {
     unsigned char digest[EVP_MAX_MD_SIZE];
     unsigned int length = 0;
+    if (!std::in_range<int>(salt.size())) throw std::length_error("HMAC salt too long");
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): OpenSSL takes text as unsigned char (§C2.5)
     if (!HMAC(EVP_sha256(), salt.data(), static_cast<int>(salt.size()), reinterpret_cast<const unsigned char*>(user_id.data()), user_id.size(), digest, &length)) {
         throw std::runtime_error("HMAC failed");
     }

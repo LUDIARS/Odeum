@@ -2,10 +2,11 @@
 #include "check.hpp"
 #include "cloudflare_turn.hpp"
 #include "ice_directory.hpp"
+#include <concepts>
 using namespace odeum::relay;
 using odeum::Json;
 
-template<class Function> void throws(Function action, const char* description) {
+template<std::invocable Function> void throws(Function action, const char* description) {
     try { action(); } catch (const std::exception&) { return; }
     throw std::runtime_error(description);
 }

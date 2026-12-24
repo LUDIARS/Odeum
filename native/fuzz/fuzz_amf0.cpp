@@ -7,6 +7,7 @@
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
     try {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
         (void)odeum::program::amf0_decode({reinterpret_cast<const std::byte*>(data), size});
     } catch (const odeum::program::Amf0Error&) {
     }

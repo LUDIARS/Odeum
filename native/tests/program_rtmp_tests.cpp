@@ -3,6 +3,7 @@
 #include "core/bytes.hpp"
 #include "core/rtmp_publisher.hpp"
 #include <algorithm>
+#include <concepts>
 #include <initializer_list>
 using namespace odeum::program;
 
@@ -13,7 +14,7 @@ std::vector<std::byte> bytes(std::initializer_list<int> values) {
     return out;
 }
 
-template<class Function> std::string rtmp_error(Function action) {
+template<std::invocable Function> std::string rtmp_error(Function action) {
     try { action(); } catch (const RtmpError& error) { return error.code; }
     throw std::runtime_error("Expected an RtmpError");
 }

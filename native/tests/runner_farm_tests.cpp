@@ -5,6 +5,7 @@
 #include "test_process_id.hpp"
 #include <adapters/farm_store.hpp>
 #include <core/farm_host_auth.hpp>
+#include <concepts>
 #include <filesystem>
 #include <fstream>
 
@@ -47,7 +48,7 @@ FarmConfig config() {
 }
 std::vector<HostObservation> ready(long long generation = 1) { return {{"pixel", true, generation}, {"iphone", true, 1}}; }
 
-template<class F> std::string farm_code(F action) {
+template<std::invocable F> std::string farm_code(F action) {
     try { action(); } catch (const FarmError& e) { return e.code(); } catch (const std::exception& e) { return std::string("other:") + e.what(); }
     return "none";
 }

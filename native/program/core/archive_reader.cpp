@@ -52,7 +52,7 @@ std::optional<FlvTag> ArchiveReader::next() {
         throw std::invalid_argument("archive_invalid_tag");
     const auto size = be(std::span(header).subspan(1,3));
     if (size > 8 * 1024 * 1024) throw std::invalid_argument("archive_tag_too_large");
-    FlvTag tag{static_cast<FlvTagType>(header[0]), be(std::span(header).subspan(4,3)) | (std::uint32_t(header[7]) << 24), {}};
+    FlvTag tag{static_cast<FlvTagType>(header[0]), be(std::span(header).subspan(4,3)) | (static_cast<std::uint32_t>(header[7]) << 24), {}};
     tag.body.resize(size); read(file_, tag.body.data(), size);
     std::array<unsigned char, 4> previous{}; read(file_, previous.data(), previous.size());
     if (be(previous) != size + 11) throw std::invalid_argument("archive_invalid_size");
