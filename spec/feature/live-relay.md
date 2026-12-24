@@ -22,7 +22,8 @@ OpenSSL 3 は libdatachannel と共通のシステム開発依存 (`find_package
 
 ## API
 
-- `GET /health`: `{ok:true,version:"0.1.0"}`。
+- `GET /api/health`: `{ok:true,service:"odeum-relay",version}`。`version` は Excubitor が起動時に渡す `EXCUBITOR_SERVICE_VERSION`、
+  なければ `unknown` (AIFormat RULE_SRE §2)。`GET /health` は同じ答えを返す古い口で、起動定義が使う間は残す。
 - `GET /v1/sessions`: `Authorization: Bearer <service-ticket>` 必須。認証失敗401、役割違い403。
   `[{sid,presenter_connected,viewer_count,started_at,program_connected,slots}]`、時刻は Unix epoch ミリ秒。
   `slots` と `program_connected` は presence と同じ (後述「入力スロットと producer」)。

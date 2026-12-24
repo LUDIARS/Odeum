@@ -1,5 +1,6 @@
 // Domain: live-protocol
 #include "check.hpp"
+#include <odeum/service_health.hpp>
 #include <vector>
 using namespace odeum;
 int main() { return run([] {
@@ -55,4 +56,7 @@ int main() { return run([] {
     poll["choices"] = {"a","b","c","d","e","f"}; parse_message(poll.dump());
     poll["choices"].push_back("g"); rejects([&] { parse_message(poll.dump()); });
     poll["choices"] = {std::string(61,'a'),"b"}; rejects([&] { parse_message(poll.dump()); });
+    // /api/health: exactly the three fields RULE_SRE §2 asks for, with the version Excubitor injected.
+    const auto injected = environment_value("EXCUBITOR_SERVICE_VERSION");
+    check(service_health("odeum-relay") == Json{{"ok",true},{"service","odeum-relay"},{"version",injected && !injected->empty() ? *injected : "unknown"}}, "Liveness answer");
 }); }

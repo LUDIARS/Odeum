@@ -6,6 +6,7 @@
 #include "http_query.hpp"
 #include "input_limits.hpp"
 #include "prep_sheet.hpp"
+#include <odeum/service_health.hpp>
 
 namespace odeum::lesson {
 namespace beast = boost::beast;
@@ -69,7 +70,7 @@ void Connection::respond_bytes(std::string body, std::string_view content_type, 
 }
 // Routes both listeners share: health and the prep sheet download.
 bool Connection::serve_shared(const Request&, const std::string& path, const std::map<std::string, std::string>& query) {
-    if (path == "/health" && query.empty()) { respond(200, {{"ok", true}, {"version", "0.1.0"}}); return true; }
+    if ((path == "/api/health" || path == "/health") && query.empty()) { respond(200, service_health("odeum-lesson")); return true; }
     if (path == "/v1/prep.pptx") {
         const auto plot = server_.school().plot(optional_query(query, "plot"));
         if (!plot || query.size() != 1) throw ProtocolError("unknown_plot", "Unknown course");

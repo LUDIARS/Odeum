@@ -35,6 +35,7 @@ struct RouterDeps {
     std::string playlog_dir;
     std::string gaze_assets_dir;
     bool encoder_env_set;  // CUSTOS_VIDEO_ENCODER present (the former `forced` flag)
+    std::string service_version;  // RunnerSettings::service_version
 };
 
 class ApiRouter final : public RequestHandler {
