@@ -203,8 +203,8 @@ therefore ledger records (`runner: command`), one per CTest name, for example
   `test-support` and the domain of the executable (`live-relay`, `ai-lesson`, `remote-runner` for the runner and unityctl).
 - `odeum.runner.*` (11): `remote-runner`, the domain whose membership holds `native/runner/**` and `native/tests/runner_*`.
 - `odeum.fuzz.<entry>` (9, the regress executables that replay `native/fuzz/seeds/<entry>`): the domain of the library the
-- `odeum.files`: `local-files`.
   entry exercises (`live-protocol`, `live-relay`, `remote-runner`, `ai-lesson`), whose membership also holds that entry and its seeds.
+- `odeum.files`: `local-files`.
 - `odeum.relay.limits` (`live-relay`), `odeum.protocol.limits` (`live-protocol`), `odeum.lesson.limits` (`ai-lesson`).
   Each test file belongs to the domain of what it tests, so a change to the test itself runs it too.
 - `odeum.relay_contract` (`live-relay`): the predicates in `contracts/` for the relay and the protocol,
