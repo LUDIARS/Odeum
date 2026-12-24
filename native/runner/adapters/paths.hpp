@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // UTF-8 strings <-> std::filesystem paths on every platform (Windows paths are UTF-16).
 #include <filesystem>

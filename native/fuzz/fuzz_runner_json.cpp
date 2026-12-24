@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // libFuzzer entry: one browser WebSocket message to odeum-runner (runner/core json.cpp and
 // client_message.cpp), charged against the runner's Lorica budget.
 #include "core/client_message.hpp"

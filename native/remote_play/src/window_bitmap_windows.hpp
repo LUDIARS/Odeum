@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 #include "../../presenter/core/capture_source.hpp"
 #include <d3d11.h>

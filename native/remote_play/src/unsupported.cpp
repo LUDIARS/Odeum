@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // Systems other than Windows: window capture and window input
 // (SendInput) have no backend, so both refuse instead of switching path.
 #include "capture_process.hpp"

@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "input_pipeline.hpp"
 #include <chrono>
 #include <utility>

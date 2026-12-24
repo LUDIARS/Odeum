@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../core/overlay_state.hpp"
 #include <tela/document.hpp>

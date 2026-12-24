@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 #include <cstddef>
 #include <span>

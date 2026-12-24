@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "school.hpp"
 #include "invitations.hpp"
 #include <openssl/rand.h>

@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include "../core/program_settings.hpp"
 #include <filesystem>

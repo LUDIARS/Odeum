@@ -1,3 +1,4 @@
+// Domain: program-production
 // libFuzzer entry: bytes from the RTMP ingest server after the handshake (program/core
 // rtmp_chunk.cpp and amf0.cpp, as RtmpPublisher reads them).
 #include "core/amf0.hpp"

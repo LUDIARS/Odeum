@@ -1,3 +1,4 @@
+// Domain: live-protocol
 // libFuzzer entry: RTCP keyframe requests from a peer (protocol/rtcp.cpp).
 #include <odeum/rtcp.hpp>
 #include <cstddef>

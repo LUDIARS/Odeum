@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include "program_state.hpp"
 #include "core/video_encoder.hpp"

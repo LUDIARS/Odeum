@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "wasapi_loopback_source.hpp"
 #include <windows.h>
 #include <audioclient.h>

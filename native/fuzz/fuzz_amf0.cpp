@@ -1,3 +1,4 @@
+// Domain: program-production
 // libFuzzer entry: an AMF0 command or data payload from the RTMP ingest server
 // (program/core/amf0.cpp).
 #include "core/amf0.hpp"

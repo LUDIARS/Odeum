@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/auth.test.ts + the bind guard of main.ts + Cernere verification against a fake server
 // + the added web access checks and the outbound HTTP client limits.
 #include "runner_check.hpp"

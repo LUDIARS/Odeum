@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 // libFuzzer entry: one odeum-lesson WebSocket message (lesson/input_limits.cpp), then the classroom
 // that receives it, both as a student and as the operator console (lesson/core/classroom.cpp).
 // Each input gets a fresh classroom of the built-in course with one joined student and a started

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Host keyboard / mouse injection for desktop apps without an in-app bridge. Replaces the optional
 // @nut-tree-fork/nut-js dependency with the OS API: Win32 SendInput. Other platforms have no

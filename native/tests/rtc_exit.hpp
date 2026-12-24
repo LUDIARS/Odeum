@@ -1,3 +1,4 @@
+// Domain: test-support
 #pragma once
 // For tests that create libdatachannel peer connections: wait for the library's worker threads
 // before main returns. Without it, exit() runs OpenSSL's atexit cleanup while a worker may still

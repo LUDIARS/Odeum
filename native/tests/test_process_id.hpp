@@ -1,3 +1,4 @@
+// Domain: test-support
 #pragma once
 // Process-scoped temporary file names without relying on transitive POSIX headers.
 #ifdef _WIN32

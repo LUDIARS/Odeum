@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #pragma once
 // Limits on everything odeum-lesson reads from outside (job cpp-lorica-20261111). Each parser below
 // charges one Lorica budget (odeum::parse_json_within) for the bytes, every value and key, and the

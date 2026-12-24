@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "windows_program_platform.hpp"
 #include "dpapi_secret_store.hpp"
 #include "media_foundation_aac_encoder.hpp"

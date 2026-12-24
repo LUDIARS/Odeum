@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "catalog.hpp"
 #include "assets.hpp"
 #include "input_limits.hpp"

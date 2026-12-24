@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // In-memory app registry: the loaded configuration and each app's lifecycle status, the single
 // source of truth for API and WebSocket answers. Port of custos/src/apps/registry.ts.

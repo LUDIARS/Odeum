@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 // custos_h264.cpp — C API (P/Invoke の入口)。中身は MfH264Encoder。
 #include "custos_h264.h"
 

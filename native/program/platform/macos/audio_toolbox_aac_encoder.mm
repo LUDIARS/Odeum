@@ -1,3 +1,4 @@
+// Domain: program-production
 #import <AudioToolbox/AudioToolbox.h>
 #include "audio_toolbox_aac_encoder.hpp"
 #include "../../core/program_settings.hpp"

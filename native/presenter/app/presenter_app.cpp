@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "presenter_app.hpp"
 #include "overlay_view.hpp"
 #include "panel_view.hpp"

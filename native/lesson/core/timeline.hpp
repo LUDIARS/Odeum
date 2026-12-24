@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #pragma once
 #include "model.hpp"
 

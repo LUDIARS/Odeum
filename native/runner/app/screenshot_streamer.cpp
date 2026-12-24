@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "screenshot_streamer.hpp"
 #include "../adapters/bridge_client.hpp"
 #include "../adapters/log.hpp"

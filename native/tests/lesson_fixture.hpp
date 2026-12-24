@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #pragma once
 #include "check.hpp"
 #include "catalog.hpp"

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // JSON for odeum-runner. Objects keep insertion order so wire output matches the former
 // Node runner (JSON.stringify order). Every external JSON passes through parse_json, which

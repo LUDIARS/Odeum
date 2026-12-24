@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // odeum-unityctl: the Unity bridge CLI (custos/src/cli/unityctl.ts). Talks to the bridge directly,
 // so compiles work while odeum-runner is down. Exit codes: 0 ok, 1 compile errors, 2 unreachable.
 #include "../adapters/bridge_client.hpp"

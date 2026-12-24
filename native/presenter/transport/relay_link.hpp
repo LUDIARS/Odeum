@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../core/event_queue.hpp"
 #include <odeum/message.hpp>

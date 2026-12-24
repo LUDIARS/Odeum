@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 #include "annexb.h"
 
 namespace ch264 {

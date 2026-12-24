@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Periodic screenshots pushed to subscribed WebSocket clients (custos/src/capture/screenshot-stream.ts).
 // One timer per app, reference-counted by session, one capture in flight per app.

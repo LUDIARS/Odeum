@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "amf0.hpp"
 #include "bytes.hpp"
 #include <lorica/input_budget.hpp>

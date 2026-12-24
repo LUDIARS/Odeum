@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "url_scheme_registration.hpp"
 #include <windows.h>
 #include <stdexcept>

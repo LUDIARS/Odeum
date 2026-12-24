@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "window_bitmap_windows.hpp"
 #include <dwmapi.h>
 #include <cstring>

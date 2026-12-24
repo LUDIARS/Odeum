@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/runner-resolve.test.ts + AppsRunner lifecycle (runner.ts) + the process adapter
 // (argument arrays, no shell, tree kill, output budget, deadline). POSIX processes (/bin/sh) are
 // used as targets; the Windows adapter is compiled only on Windows.

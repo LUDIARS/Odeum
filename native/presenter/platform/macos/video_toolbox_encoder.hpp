@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../../core/video_encoder.hpp"
 #include <memory>

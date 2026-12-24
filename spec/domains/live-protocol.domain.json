@@ -4,5 +4,11 @@
   "presetRules": [],
   "specRefs": ["spec/feature/sender-reactions.md"],
   "templateRules": [],
-  "membership": [{"pathPattern": "(^|/)native/protocol/(?:.*/)?[^/]+$"}]
+  "membership": [
+    {"pathPattern": "(^|/)native/protocol/(?:.*/)?[^/]+$"},
+    {"pathPattern": "(^|/)native/tests/(?:protocol|protocol_limits|ticket)_tests\\.cpp$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_(?:ws_message|ticket|rtcp|json_limits)\\.cpp|seeds/(?:ws_message|ticket|rtcp|json_limits)/[^/]+)$"},
+    {"pathPattern": "(^|/)contracts/(?:protocol|ticket)\\.contract\\.hpp$"},
+    {"pathPattern": "(^|/)spec/domains/live-protocol\\.domain\\.json$"}
+  ]
 }

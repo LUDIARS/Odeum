@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Boundary checks of browser WebSocket messages (custos/src/ws/*-message.ts, audience/room.ts,
 // handler.ts labelToId). The client is untrusted: shapes and ranges are verified, not assumed.

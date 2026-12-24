@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 // Reads a whole operator file (settings, keys, manifests) without letting its size decide how much
 // memory is taken: anything over the caller's maximum is refused before it is kept.

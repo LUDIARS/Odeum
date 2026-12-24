@@ -1,3 +1,4 @@
+// Domain: test-support
 #pragma once
 #include "check.hpp"
 #include <openssl/evp.h>

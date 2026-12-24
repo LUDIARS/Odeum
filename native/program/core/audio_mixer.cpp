@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "audio_mixer.hpp"
 #include <algorithm>
 #include <cmath>

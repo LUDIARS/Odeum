@@ -1,3 +1,4 @@
+// Domain: live-relay
 #pragma once
 #include "augur/contract_runtime.hpp"
 #include "../native/protocol/include/odeum/slot.hpp"

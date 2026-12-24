@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Browser-facing request checks added by the port (the Node runner had none):
 //  - Host allowlist while bound to loopback, so a DNS-rebinding page cannot reach the anonymous

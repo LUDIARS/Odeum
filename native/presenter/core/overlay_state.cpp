@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "overlay_state.hpp"
 #include <algorithm>
 

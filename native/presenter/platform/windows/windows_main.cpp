@@ -1,3 +1,4 @@
+// Domain: live-presenter
 // odeum-presenter for Windows: the desktop overlay (tela::WindowsDesktopOverlay, kept out of
 // capture) and the control panel (tela::WindowsView), both drawn by Pictor.
 #include "single_instance.hpp"

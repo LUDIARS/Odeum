@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "capture_process.hpp"
 
 namespace odeum::remote_play {

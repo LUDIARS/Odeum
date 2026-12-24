@@ -1,3 +1,4 @@
+// Domain: live-relay
 // Boundary tests for the relay's own inputs: HTTP query parameters and the operator
 // configuration (public key file, ICE servers from the environment).
 #include "check.hpp"

@@ -1,3 +1,4 @@
+// Domain: live-presenter
 // libFuzzer entry: an odeum:// launch link handed over by the OS (presenter/core/launch_url.cpp).
 #include "core/launch_url.hpp"
 #include <cstddef>

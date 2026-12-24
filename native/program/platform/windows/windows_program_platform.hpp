@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include "../../app/platform.hpp"
 

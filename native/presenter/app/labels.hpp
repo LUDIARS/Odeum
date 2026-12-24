@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../core/capture_source.hpp"
 #include "../core/connection_monitor.hpp"

@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // The assembled server over real sockets: custos/tests/farm-routes.test.ts, the playlog / settings /
 // apps routes, the WebSocket broker (audience-broker.test.ts, control), static serving, and the
 // boundary / security checks added by the port (body and header limits, Host / Origin).

@@ -12,6 +12,12 @@
     },
     {
       "pathPattern": "(^|/)eng/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "(^|/)tests/Spectator\\.Windows\\.Tests/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "(^|/)spec/domains/windows-app\\.domain\\.json$"
     }
   ]
 }

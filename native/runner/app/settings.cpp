@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "settings.hpp"
 #include "../adapters/environment.hpp"
 #include <charconv>

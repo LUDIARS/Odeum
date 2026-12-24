@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "../core/presenter_settings.hpp"
 #include <filesystem>

@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include <cstddef>
 #include <span>

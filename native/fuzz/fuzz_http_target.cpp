@@ -1,3 +1,4 @@
+// Domain: live-relay
 // libFuzzer entry: the relay's HTTP request target (relay/http_query.cpp).
 #include "http_query.hpp"
 #include <cstddef>

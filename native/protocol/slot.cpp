@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #include <odeum/slot.hpp>
 
 namespace odeum {

@@ -1,3 +1,4 @@
+// Domain: program-production
 #import <AppKit/AppKit.h>
 #include "macos_program_platform.hpp"
 #include "audio_toolbox_aac_encoder.hpp"

@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #import <AppKit/AppKit.h>
 #include "macos_platform.hpp"
 #include "screen_capture_audio_source.hpp"

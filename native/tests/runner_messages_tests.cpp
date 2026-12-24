@@ -1,3 +1,4 @@
+// Domain: remote-runner
 // custos/tests/comment-message.test.ts, control-lease.test.ts, audience-room.test.ts, stream-prefs.test.ts
 // + golden (message_cases, control_lease_cases, audience_room, stream_prefs_cases).
 #include "runner_check.hpp"

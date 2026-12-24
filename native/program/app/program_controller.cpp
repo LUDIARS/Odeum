@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "program_controller.hpp"
 #include "program_labels.hpp"
 #include "program_settings_file.hpp"

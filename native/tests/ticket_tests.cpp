@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #include "signing.hpp"
 #include "authentication.hpp"
 #include "invitations.hpp"

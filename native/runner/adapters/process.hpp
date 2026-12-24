@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Child processes without a shell: program + argument array, explicit working directory and
 // environment overrides, asynchronous pipes on the caller's io_context, and termination of the

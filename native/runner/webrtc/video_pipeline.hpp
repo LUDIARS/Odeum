@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Video sources of a WebRTC session (ffmpeg-pipeline.ts, h264-bridge-pipeline.ts, video-pipeline-selector.ts):
 //  - desktop capture: ffmpeg gdigrab / x11grab / avfoundation -> H.264 -> RTP (UDP loopback)

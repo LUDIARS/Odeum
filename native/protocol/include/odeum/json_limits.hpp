@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 // Bounded JSON parsing for everything Odeum reads from outside (WebSocket messages, tickets,
 // configuration and settings files, archive manifests). Each call owns one Lorica budget that is

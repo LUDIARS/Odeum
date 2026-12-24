@@ -1,3 +1,4 @@
+// Domain: live-presenter
 // Boundary tests for the presenter's inputs: the odeum:// launch link, the ticket's expiry and
 // the settings file's text.
 #include "check.hpp"

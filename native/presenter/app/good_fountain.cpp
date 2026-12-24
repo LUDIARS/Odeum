@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "good_fountain.hpp"
 #include <algorithm>
 #include <cmath>

@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 #include "message.hpp"
 #include "slot.hpp"

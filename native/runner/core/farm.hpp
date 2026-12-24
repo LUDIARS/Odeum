@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Self-hosted device farm control plane (custos/src/farm/*): configuration and wire contracts,
 // device availability / fencing, and the pool that owns leases. Storage is behind FarmStore.

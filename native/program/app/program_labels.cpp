@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "program_labels.hpp"
 #include "app/labels.hpp"
 #include <algorithm>

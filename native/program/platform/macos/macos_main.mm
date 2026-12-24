@@ -1,3 +1,4 @@
+// Domain: program-production
 // odeum-program for macOS: the operator panel as a tela::MacOSDesktopOverlay drawn by Pictor
 // (Tela has no AppKit window host). The programme has no window; it is composed in memory.
 #import <AppKit/AppKit.h>

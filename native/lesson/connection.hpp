@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #pragma once
 #include "server.hpp"
 #include <boost/beast.hpp>

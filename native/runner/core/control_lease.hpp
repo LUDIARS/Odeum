@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // One remote player per app; other connections spectate (custos/src/input/control-lease.ts).
 #include <functional>

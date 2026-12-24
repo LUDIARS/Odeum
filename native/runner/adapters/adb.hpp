@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Android input through `adb shell input keyevent|tap` (custos/src/input/android.ts). adb runs with
 // an argument array; added: a 10 s deadline and an output budget.

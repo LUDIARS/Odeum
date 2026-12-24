@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "bridge_contract.hpp"
 #include <cctype>
 #include <cmath>

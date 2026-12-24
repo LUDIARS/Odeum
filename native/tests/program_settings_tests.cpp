@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "check.hpp"
 #include "core/producer_routing.hpp"
 #include "core/program_settings.hpp"

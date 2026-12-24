@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Environment variables, command-line arguments and console output as UTF-8 on every platform.
 // Windows' narrow APIs use the ANSI code page (CP932 on a Japanese PC), so non-ASCII paths and

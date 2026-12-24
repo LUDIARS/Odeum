@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Authentication policy of the former custos/src/auth (Cernere) and main.ts bind guard. Pure: the
 // caller supplies environment values and performs the Cernere request when the decision says so.

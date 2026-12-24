@@ -1,3 +1,4 @@
+// Domain: unity-bridge
 // mf_h264_encoder.h — Media Foundation の H.264 エンコーダ MFT を包む
 //
 // - ハードウェア MFT (非同期) を優先し、無ければソフトウェア MFT (同期) を使う。

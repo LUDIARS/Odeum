@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #include "desktop_input.hpp"
 #include <cmath>
 #ifdef _WIN32

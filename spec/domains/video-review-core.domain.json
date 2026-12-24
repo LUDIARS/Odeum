@@ -6,6 +6,12 @@
   "membership": [
     {
       "pathPattern": "(^|/)src/Spectator\\.Core/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "(^|/)tests/Spectator\\.Core\\.Tests/(?:.*/)?[^/]+$"
+    },
+    {
+      "pathPattern": "(^|/)spec/domains/video-review-core\\.domain\\.json$"
     }
   ]
 }

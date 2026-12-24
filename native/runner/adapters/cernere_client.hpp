@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Token verification against Cernere POST /api/auth/verify with a 5-minute cache
 // (custos/src/auth/cernere-auth.ts). Added bounds: a 10 s deadline, a 64 KiB response budget, at

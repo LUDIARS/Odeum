@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 #include <nlohmann/json.hpp>
 #include <stdexcept>

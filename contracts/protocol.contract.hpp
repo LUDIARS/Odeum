@@ -1,3 +1,4 @@
+// Domain: live-protocol
 #pragma once
 #include "augur/contract_runtime.hpp"
 #include "../native/protocol/include/odeum/message.hpp"

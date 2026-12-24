@@ -1,3 +1,4 @@
+// Domain: ai-lesson
 #include "server.hpp"
 
 namespace odeum::lesson {

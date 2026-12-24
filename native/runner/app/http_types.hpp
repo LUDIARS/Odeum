@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Transport-neutral request / response values shared by the server, router and handlers.
 #include "../core/auth_policy.hpp"

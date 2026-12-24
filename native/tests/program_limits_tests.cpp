@@ -1,3 +1,4 @@
+// Domain: program-production
 // Boundary tests for odeum-program's inputs: AMF0 payloads and the RTMP chunk stream from the
 // ingest server, program.json's text and a recording's archive.json.
 #include "check.hpp"

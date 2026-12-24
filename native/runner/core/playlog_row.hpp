@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Play-log rows (custos/src/playlog/playlog-row.ts, player-hash.ts). Columns are top-level keys that
 // Commentarii's `guide import plays` mapping reads by name; game state is flattened to state.<key>.

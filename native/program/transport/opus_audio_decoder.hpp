@@ -1,3 +1,4 @@
+// Domain: program-production
 #pragma once
 #include <cstddef>
 #include <span>

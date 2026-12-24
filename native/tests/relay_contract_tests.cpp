@@ -1,3 +1,4 @@
+// Domain: live-relay
 #include "contract_check.hpp"
 #include "rtc_exit.hpp"
 #include "signing.hpp"

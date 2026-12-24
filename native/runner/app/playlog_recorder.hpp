@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // Play-log runs (custos/src/playlog/playlog-recorder.ts, state-poller.ts): one run per (WebSocket
 // session, app), opened by the first input and closed by unsubscribe / disconnect / idle / app exit /

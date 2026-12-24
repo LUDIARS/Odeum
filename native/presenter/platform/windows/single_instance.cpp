@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "single_instance.hpp"
 #include <windows.h>
 #include <stdexcept>

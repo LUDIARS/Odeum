@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "windows_shell.hpp"
 #include "windows_text.hpp"
 #include <windows.h>

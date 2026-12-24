@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #pragma once
 #include "video_encoder.hpp"
 #include <atomic>

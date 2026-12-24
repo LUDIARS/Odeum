@@ -1,3 +1,4 @@
+// Domain: remote-runner
 #pragma once
 // /api/unity/:appId/* — proxy to the Unity bridge of a registered app (custos/src/routes/unity-routes.ts).
 // An unreachable bridge (domain reload) is 200 { bridge: "down" }, a 504 is "busy". State-changing

@@ -1,3 +1,4 @@
+// Domain: program-production
 #include "dpapi_secret_store.hpp"
 #include <windows.h>
 #include <dpapi.h>

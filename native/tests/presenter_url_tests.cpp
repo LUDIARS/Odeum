@@ -1,3 +1,4 @@
+// Domain: live-presenter
 #include "check.hpp"
 #include "core/launch_url.hpp"
 #include "core/presenter_options.hpp"
