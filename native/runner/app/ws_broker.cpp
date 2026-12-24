@@ -3,10 +3,14 @@
 #include "../adapters/log.hpp"
 #include "../core/client_message.hpp"
 #include <openssl/evp.h>
+#include <stdexcept>
+#include <utility>
 
 namespace odeum::runner {
 std::string base64(std::string_view bytes) {
+    if (!std::in_range<int>(bytes.size())) throw std::length_error("Too long for base64");
     std::string out(4 * ((bytes.size() + 2) / 3), '\0');
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): OpenSSL takes text as unsigned char (§C2.5)
     const int n = EVP_EncodeBlock(reinterpret_cast<unsigned char*>(out.data()), reinterpret_cast<const unsigned char*>(bytes.data()), static_cast<int>(bytes.size()));
     out.resize(static_cast<std::size_t>(n < 0 ? 0 : n));
     return out;

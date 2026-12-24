@@ -57,6 +57,7 @@ private:
     }
     std::string text(std::size_t n) {
         need(n);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
         std::string result(reinterpret_cast<const char*>(data_.data() + at_), n);
         at_ += n;
         return result;
@@ -107,14 +108,14 @@ void amf0_encode(std::vector<std::byte>& out, const Amf0Value& value) {
     case Amf0Value::Type::number: put_u8(out, number); put_f64(out, value.number); break;
     case Amf0Value::Type::boolean: put_u8(out, boolean); put_u8(out, value.boolean ? 1 : 0); break;
     case Amf0Value::Type::string:
-        if (value.string.size() > 0xffff) { put_u8(out, long_string); put_u32(out, static_cast<std::uint32_t>(value.string.size())); }
+        if (value.string.size() > 0xffff) { put_u8(out, long_string); put_size32(out, value.string.size()); }
         else { put_u8(out, string); put_u16(out, static_cast<std::uint32_t>(value.string.size())); }
         put_text(out, value.string);
         break;
     case Amf0Value::Type::object: put_u8(out, object); encode_properties(out, value.properties); break;
     case Amf0Value::Type::ecma_array:
         put_u8(out, ecma_array);
-        put_u32(out, static_cast<std::uint32_t>(value.properties.size()));
+        put_size32(out, value.properties.size());
         encode_properties(out, value.properties);
         break;
     case Amf0Value::Type::null: put_u8(out, null); break;

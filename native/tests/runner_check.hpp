@@ -3,12 +3,15 @@
 // Named test cases for the odeum-runner suites. Case names follow the former vitest names in
 // custos/tests (removed; see CUSTOS-SOURCE.md) so the correspondence table can be checked by name.
 #include <core/json.hpp>
+#include <charconv>
+#include <concepts>
 #include <fstream>
 #include <functional>
 #include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 namespace runner_test {
@@ -21,9 +24,16 @@ inline void check(bool condition, const std::string& what) {
     if (!condition) throw std::runtime_error(what);
 }
 
-template<class F> void throws(F action, const std::string& what) {
+template<std::invocable F> void throws(F action, const std::string& what) {
     try { action(); } catch (const std::exception&) { return; }
     throw std::runtime_error("expected an exception: " + what);
+}
+
+// The number `text` starts with. Anything else fails the test instead of reading as a wrong value.
+template<std::unsigned_integral T> T leading_number(std::string_view text, int base = 10) {
+    T value = 0;
+    if (std::from_chars(text.data(), text.data() + text.size(), value, base).ec != std::errc{}) throw std::runtime_error("not a number: " + std::string(text.substr(0, 40)));
+    return value;
 }
 
 // Fixture directory: the first command-line argument.

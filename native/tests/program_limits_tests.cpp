@@ -9,13 +9,14 @@
 #include "core/rtmp_chunk.hpp"
 #include "core/rtmp_handshake.hpp"
 #include <chrono>
+#include <concepts>
 #include <filesystem>
 #include <fstream>
 using namespace odeum;
 using namespace odeum::program;
 
 namespace {
-template<class E, class F> bool throws(F action) {
+template<class E, std::invocable F> bool throws(F action) {
     try { action(); } catch (const E&) { return true; }
     return false;
 }
@@ -111,6 +112,7 @@ void archive_limits() {
     const auto directory = root / "project" / "20261111-000000";
     std::filesystem::create_directories(directory);
     const unsigned char flv[13] = {'F', 'L', 'V', 1, 5, 0, 0, 0, 9, 0, 0, 0, 0};
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     std::ofstream(directory / "program.flv", std::ios::binary).write(reinterpret_cast<const char*>(flv), sizeof(flv));
     const auto manifest = [&](const std::string& text) { std::ofstream(directory / "archive.json", std::ios::binary | std::ios::trunc) << text; };
     const std::string base = R"({"version":1,"status":"ready","file":"program.flv","bytes":13,"pad":")";

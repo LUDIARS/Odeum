@@ -3,10 +3,11 @@
 #include "core/audio_mixer.hpp"
 #include "core/layout.hpp"
 #include <cmath>
+#include <concepts>
 using namespace odeum::program;
 
 namespace {
-template<class Function> void throws(Function action, const char* description) {
+template<std::invocable Function> void throws(Function action, const char* description) {
     try { action(); } catch (const std::exception&) { return; }
     throw std::runtime_error(description);
 }

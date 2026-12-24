@@ -253,6 +253,7 @@ private:
             std::string copy(packet);
             if (!rewrite_rtp_header(copy, v->payload_type, v->ssrc)) continue;
             try {
+                // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
                 v->track->send(reinterpret_cast<const std::byte*>(copy.data()), copy.size());
             } catch (const std::exception&) {
                 // A transport closing under us drops the packet.

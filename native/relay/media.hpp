@@ -14,6 +14,8 @@ using Send = std::function<void(const Json&)>;
 // Per-room SFU. Each slot (input1..N, program) has at most one source. Viewers receive one source
 // (program, else the lowest live input); the producer receives every live input and sends program.
 // Downstream sections use relay-assigned mids "<slot>-<n>" so a receiver can tell slots apart.
+// Thread-safety: io_context-thread-only. libdatachannel's callbacks come on its own threads and are
+// posted to the io_context; they touch only the packet counter.
 class MediaRoom : public std::enable_shared_from_this<MediaRoom> {
 public:
     MediaRoom(boost::asio::io_context& io, const Config& config);

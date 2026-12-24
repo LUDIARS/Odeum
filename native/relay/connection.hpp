@@ -6,6 +6,8 @@
 #include <deque>
 
 namespace odeum::relay {
+// Thread-safety: io_context-thread-only (one thread runs the io_context). Only the connection counter
+// is shared. Sending queues, so a message handler may send.
 class Connection : public std::enable_shared_from_this<Connection> {
 public:
     Connection(boost::asio::ip::tcp::socket socket, Authentication& auth, Hub& hub,

@@ -3,6 +3,7 @@
 #include <odeum/environment.hpp>
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <cstdlib>
 #include <sstream>
 #include <stdexcept>
@@ -32,7 +33,9 @@ std::string host(std::string authority) {
     } else { port = authority.find(':'); }
     if (port != std::string::npos) {
         auto value = authority.substr(port + 1);
-        if (value.empty() || value.size() > 5 || !std::all_of(value.begin(), value.end(), [](unsigned char c) { return std::isdigit(c); }) || std::stoul(value) == 0 || std::stoul(value) > 65535)
+        unsigned number = 0;
+        const auto [end, error] = std::from_chars(value.data(), value.data() + value.size(), number);
+        if (value.size() > 5 || error != std::errc{} || end != value.data() + value.size() || number == 0 || number > 65535)
             throw std::runtime_error("Invalid authority port");
         authority.resize(port);
     }

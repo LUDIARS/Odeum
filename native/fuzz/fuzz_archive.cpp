@@ -23,6 +23,7 @@ const std::filesystem::path& directory() {
 }
 
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     const std::string input(reinterpret_cast<const char*>(data), size);
     const auto split = input.find('\0');
     std::string manifest = input.substr(0, split);

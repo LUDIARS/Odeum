@@ -129,7 +129,7 @@ FlvTag avc_frame(std::span<const std::byte> annexb, bool keyframe, std::uint32_t
     for (auto unit : nal_units(annexb)) {
         const auto type = nal_type(unit);
         if (type == nal_aud || type == nal_sps || type == nal_pps) continue;
-        put_u32(out, static_cast<std::uint32_t>(unit.size()));
+        put_size32(out, unit.size());
         put_bytes(out, unit);
     }
     return tag;

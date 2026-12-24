@@ -25,6 +25,7 @@ enum class SampleKind { float32, int16, unsupported };
 SampleKind kind_of(const WAVEFORMATEX* format) {
     auto tag = format->wFormatTag;
     if (tag == WAVE_FORMAT_EXTENSIBLE) {
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): WASAPI documents this extension of WAVEFORMATEX behind its tag (§C2.5)
         const auto* extensible = reinterpret_cast<const WAVEFORMATEXTENSIBLE*>(format);
         if (extensible->SubFormat == KSDATAFORMAT_SUBTYPE_IEEE_FLOAT) tag = WAVE_FORMAT_IEEE_FLOAT;
         else if (extensible->SubFormat == KSDATAFORMAT_SUBTYPE_PCM) tag = WAVE_FORMAT_PCM;
@@ -56,6 +57,7 @@ void WasapiLoopbackSource::run(Sink sink, ErrorSink errors) {
         ComPtr<IMMDevice> device;
         check(enumerator->GetDefaultAudioEndpoint(eRender, eConsole, &device), "GetDefaultAudioEndpoint");
         ComPtr<IAudioClient> client;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): COM returns interfaces through void** (§C2.5)
         check(device->Activate(__uuidof(IAudioClient), CLSCTX_ALL, nullptr, reinterpret_cast<void**>(client.GetAddressOf())), "IAudioClient");
         WAVEFORMATEX* format = nullptr;
         check(client->GetMixFormat(&format), "GetMixFormat");
@@ -83,6 +85,7 @@ void WasapiLoopbackSource::run(Sink sink, ErrorSink errors) {
             if (!(flags & AUDCLNT_BUFFERFLAGS_SILENT)) {
                 if (kind == SampleKind::float32) std::memcpy(samples.data(), data, samples.size() * sizeof(float));
                 else {
+                    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the WASAPI buffer holds 16-bit PCM (kind_of checked the format) (§C2.5)
                     const auto* pcm = reinterpret_cast<const std::int16_t*>(data);
                     for (std::size_t i = 0; i < samples.size(); ++i) samples[i] = static_cast<float>(pcm[i]) / 32768.0f;
                 }

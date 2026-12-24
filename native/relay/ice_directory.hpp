@@ -20,6 +20,7 @@ IceSet parse_ice_servers(const Json& list);
 // The relay's current ICE servers: a fixed list from configuration plus a list that is replaced
 // whenever short-lived TURN credentials are refreshed. Peer connections and welcomes created after
 // a refresh use the new list; established connections keep their allocation.
+// Thread-safety: thread-safe. It calls nothing back.
 class IceDirectory {
 public:
     void set_static(IceSet set);

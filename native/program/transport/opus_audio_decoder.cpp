@@ -21,6 +21,7 @@ OpusAudioDecoder::~OpusAudioDecoder() { opus_decoder_destroy(decoder_); }
 
 std::vector<float> OpusAudioDecoder::decode(std::span<const std::byte> packet) {
     std::vector<float> pcm(static_cast<std::size_t>(max_samples * mix_channels));
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): libopus takes packets as unsigned char (§C2.5)
     const auto samples = opus_decode_float(decoder_, reinterpret_cast<const unsigned char*>(packet.data()),
                                            static_cast<opus_int32>(packet.size()), pcm.data(), max_samples, 0);
     if (samples <= 0) return {};

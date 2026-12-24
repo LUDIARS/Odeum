@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <map>
 #include <sstream>
 #include <vector>
@@ -21,10 +22,10 @@ bool payload_line(const std::string& line, const std::string& prefix, int& pt, s
     const auto space = line.find(' ', prefix.size());
     if (space == std::string::npos) return false;
     const std::string number = line.substr(prefix.size(), space - prefix.size());
-    if (number.empty() || number.size() > 3 ||
-        !std::all_of(number.begin(), number.end(), [](unsigned char c) { return std::isdigit(c) != 0; }))
-        return false;
-    pt   = std::stoi(number);
+    unsigned value = 0;
+    const auto [end, error] = std::from_chars(number.data(), number.data() + number.size(), value);
+    if (number.size() > 3 || error != std::errc{} || end != number.data() + number.size()) return false;
+    pt   = static_cast<int>(value);
     rest = line.substr(space + 1);
     return pt <= 127;
 }

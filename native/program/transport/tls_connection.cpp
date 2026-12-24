@@ -24,7 +24,9 @@ void blocking(Socket s, bool on) { u_long mode = on ? 0 : 1; ioctlsocket(s, FION
 bool in_progress() { return WSAGetLastError() == WSAEWOULDBLOCK; }
 void receive_timeout(Socket s, std::chrono::milliseconds t) {
     const DWORD ms = static_cast<DWORD>(t.count());
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Winsock takes socket options as char* (§C2.5)
     setsockopt(s, SOL_SOCKET, SO_RCVTIMEO, reinterpret_cast<const char*>(&ms), sizeof ms);
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Winsock takes socket options as char* (§C2.5)
     setsockopt(s, SOL_SOCKET, SO_SNDTIMEO, reinterpret_cast<const char*>(&ms), sizeof ms);
 }
 struct Winsock {
@@ -73,6 +75,7 @@ Socket connect_tcp(const std::string& host, int port, std::chrono::milliseconds 
         const bool connected = ::connect(s, a->ai_addr, static_cast<int>(a->ai_addrlen)) == 0 || (in_progress() && wait_for(s, true, timeout));
         int error = 0;
         socklen_t length = sizeof error;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Winsock takes socket options as char* (§C2.5)
         if (connected && getsockopt(s, SOL_SOCKET, SO_ERROR, reinterpret_cast<char*>(&error), &length) == 0 && error == 0) {
             blocking(s, true);
             result = s;

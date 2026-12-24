@@ -5,6 +5,7 @@
 #include <mutex>
 
 namespace odeum::relay {
+// Thread-safety: thread-safe. It calls nothing back.
 class Authentication {
 public:
     explicit Authentication(const Json& keys) : verifier_(keys) {}

@@ -1,6 +1,9 @@
 // Domain: remote-runner
 #include "unityctl.hpp"
+#include <charconv>
 #include <cmath>
+#include <string_view>
+#include <utility>
 
 namespace odeum::runner {
 namespace {
@@ -49,19 +52,26 @@ std::string number_text(const Json& object, const char* key) {
     if (it->is_number()) return js_number(it->get<double>()).dump();
     return text(object, key);
 }
+
+// Decimal digits and nothing else; nullopt also when the value does not fit an int.
+std::optional<int> decimal(std::string_view digits) {
+    unsigned value = 0;
+    const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), value);
+    if (error != std::errc{} || end != digits.data() + digits.size() || !std::in_range<int>(value)) return std::nullopt;
+    return static_cast<int>(value);
+}
 }
 
 std::pair<std::string, std::optional<int>> split_host_port(const std::string& value) {
     if (!value.empty() && value.find_first_not_of("0123456789") == std::string::npos) {
-        return {"127.0.0.1", value.size() > 9 ? -1 : std::stoi(value)};
+        return {"127.0.0.1", value.size() > 9 ? -1 : decimal(value).value_or(-1)};
     }
     const auto index = value.rfind(':');
     if (index == std::string::npos) return {value, std::nullopt};
     const auto host = value.substr(0, index);
     const auto port_text = value.substr(index + 1);
-    const bool digits = !port_text.empty() && port_text.size() <= 5 && port_text.find_first_not_of("0123456789") == std::string::npos;
-    const int port = digits ? std::stoi(port_text) : 0;
-    if (!digits || port <= 0 || port > 65535) throw UnityctlArgError("invalid port in --bridge " + value);
+    const int port = port_text.size() <= 5 ? decimal(port_text).value_or(0) : 0;
+    if (port <= 0 || port > 65535) throw UnityctlArgError("invalid port in --bridge " + value);
     return {host.empty() ? "127.0.0.1" : host, port};
 }
 

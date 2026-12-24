@@ -2,6 +2,7 @@
 #include "web_access.hpp"
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 
 namespace odeum::runner {
 namespace {
@@ -28,9 +29,9 @@ std::optional<std::string> authority_host(std::string_view authority) {
     }
     if (port != std::string::npos) {
         const auto digits = value.substr(port + 1);
-        if (digits.empty() || digits.size() > 5 || !std::all_of(digits.begin(), digits.end(), [](unsigned char c) { return std::isdigit(c); })) return std::nullopt;
-        const auto number = std::stoul(digits);
-        if (number == 0 || number > 65535) return std::nullopt;
+        unsigned number = 0;
+        const auto [parsed_end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), number);
+        if (digits.size() > 5 || error != std::errc{} || parsed_end != digits.data() + digits.size() || number == 0 || number > 65535) return std::nullopt;
         value.resize(port);
     }
     if (value.empty()) return std::nullopt;

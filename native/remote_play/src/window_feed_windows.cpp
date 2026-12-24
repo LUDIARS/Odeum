@@ -44,6 +44,7 @@ void feed_window(std::stop_token stop, const CaptureTarget& target, const Bitmap
         const auto period = std::chrono::microseconds(1000000 / target.fps);
         // Destroy the source before the frame sink's captured state. stop() drains WGC callbacks.
         presenter::windows::GraphicsCaptureSource source;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): a Win32 handle is stored in the capture target's id (§C2.5)
         source.start_window(reinterpret_cast<std::uintptr_t>(window), [&](const presenter::VideoFrame& frame) {
             auto pixels = reader.read(window, frame);
             if (pixels.empty()) return;

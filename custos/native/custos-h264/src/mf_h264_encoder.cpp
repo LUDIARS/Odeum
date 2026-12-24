@@ -97,6 +97,7 @@ bool MfH264Encoder::Initialize(int width, int height, int fps, int bitrateBps, s
             if (SUCCEEDED(MFCreateDXGIDeviceManager(&token, &deviceManager_)) &&
                 SUCCEEDED(deviceManager_->ResetDevice(uploader_->Device(), token)) &&
                 SUCCEEDED(mft_->ProcessMessage(MFT_MESSAGE_SET_D3D_MANAGER,
+                                               // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): MFT_MESSAGE_SET_D3D_MANAGER takes the interface as ULONG_PTR (§C2.5)
                                                reinterpret_cast<ULONG_PTR>(deviceManager_.Get())))) {
                 useD3D_ = true;
             }
@@ -144,6 +145,7 @@ bool MfH264Encoder::CreateTransform(bool hardware, std::string* error) {
             CoTaskMemFree(friendly);
         }
         UINT32 luidSize = 0;
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Media Foundation writes blobs as bytes (§C2.5)
         hasAdapterLuid_ = SUCCEEDED(activates[i]->GetBlob(MFT_ENUM_ADAPTER_LUID, reinterpret_cast<UINT8*>(&adapterLuid_),
                                                           sizeof(adapterLuid_), &luidSize)) && luidSize == sizeof(adapterLuid_);
         ComPtr<IMFAttributes> attrs;

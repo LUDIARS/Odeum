@@ -5,7 +5,9 @@
 #include <cstdint>
 #include <cstring>
 #include <span>
+#include <stdexcept>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace odeum::program {
@@ -14,6 +16,11 @@ inline void put_u8(std::vector<std::byte>& out, std::uint32_t v) { out.push_back
 inline void put_u16(std::vector<std::byte>& out, std::uint32_t v) { put_u8(out, v >> 8); put_u8(out, v); }
 inline void put_u24(std::vector<std::byte>& out, std::uint32_t v) { put_u8(out, v >> 16); put_u16(out, v); }
 inline void put_u32(std::vector<std::byte>& out, std::uint32_t v) { put_u16(out, v >> 16); put_u16(out, v); }
+// A 32-bit length field; a length that does not fit is refused, not cut.
+inline void put_size32(std::vector<std::byte>& out, std::size_t size) {
+    if (!std::in_range<std::uint32_t>(size)) throw std::length_error("Length does not fit a 32-bit field");
+    put_u32(out, static_cast<std::uint32_t>(size));
+}
 // RTMP's message stream id is the one little-endian field.
 inline void put_u32_le(std::vector<std::byte>& out, std::uint32_t v) {
     for (int i = 0; i < 4; ++i) put_u8(out, v >> (8 * i));
@@ -25,6 +32,7 @@ inline void put_f64(std::vector<std::byte>& out, double v) {
 }
 inline void put_bytes(std::vector<std::byte>& out, std::span<const std::byte> data) { out.insert(out.end(), data.begin(), data.end()); }
 inline void put_text(std::vector<std::byte>& out, std::string_view text) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     const auto* p = reinterpret_cast<const std::byte*>(text.data());
     out.insert(out.end(), p, p + text.size());
 }

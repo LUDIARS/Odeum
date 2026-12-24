@@ -42,6 +42,7 @@ void DpapiSecretStore::save(const std::string& key) {
     temporary += ".tmp";
     {
         std::ofstream output(temporary, std::ios::binary | std::ios::trunc);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
         output.write(reinterpret_cast<const char*>(sealed.data()), static_cast<std::streamsize>(sealed.size()));
         if (!output) throw std::runtime_error("Cannot write the stream key file");
     }

@@ -28,6 +28,7 @@ struct EncodedFrame {
     bool keyframe = false;
 };
 
+// Thread-safety: thread-safe after Initialize(), except LastError(), which reads without the lock.
 class MfH264Encoder {
 public:
     ~MfH264Encoder();

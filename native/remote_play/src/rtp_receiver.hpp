@@ -12,6 +12,8 @@
 
 namespace odeum::remote_play {
 
+// Thread-safety: thread-compatible: one owner calls start() and stop(). The packet callback runs on the
+// receiver's thread and must not call stop(), which joins that thread.
 class RtpReceiver {
 public:
     using PacketFn = std::function<void(std::string_view packet)>;

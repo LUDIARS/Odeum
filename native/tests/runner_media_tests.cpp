@@ -18,7 +18,7 @@ using namespace runner_test;
 namespace {
 std::string from_hex(const std::string& hex) {
     std::string out;
-    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) out.push_back(static_cast<char>(std::stoi(hex.substr(i, 2), nullptr, 16)));
+    for (std::size_t i = 0; i + 1 < hex.size(); i += 2) out.push_back(static_cast<char>(leading_number<unsigned char>(std::string_view(hex).substr(i, 2), 16)));
     return out;
 }
 std::string to_hex(std::string_view bytes) {

@@ -1,6 +1,7 @@
 // Domain: program-production
 #include "program_settings.hpp"
 #include <odeum/json_limits.hpp>
+#include <charconv>
 #include <stdexcept>
 
 namespace odeum::program {
@@ -116,10 +117,11 @@ RtmpEndpoint parse_rtmps_url(std::string_view url) {
     endpoint.host = std::string(authority.substr(0, colon));
     if (colon != std::string_view::npos) {
         const auto digits = authority.substr(colon + 1);
-        if (digits.empty() || digits.size() > 5 || digits.find_first_not_of("0123456789") != std::string_view::npos)
+        unsigned port = 0;
+        const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), port);
+        if (digits.size() > 5 || error != std::errc{} || end != digits.data() + digits.size() || port < 1 || port > 65535)
             throw std::invalid_argument("youtube.url has an invalid port");
-        endpoint.port = std::stoi(std::string(digits));
-        if (endpoint.port < 1 || endpoint.port > 65535) throw std::invalid_argument("youtube.url has an invalid port");
+        endpoint.port = static_cast<int>(port);
     }
     if (endpoint.host.empty()) throw std::invalid_argument("youtube.url has no host");
     endpoint.app = std::string(app);

@@ -6,6 +6,7 @@
 #include <boost/asio/steady_timer.hpp>
 
 namespace odeum::relay {
+// Thread-safety: io_context-thread-only (one thread runs the io_context).
 class Server {
 public:
     Server(boost::asio::io_context& io, const Config& config);

@@ -43,6 +43,7 @@ std::string zip_store(const std::vector<std::pair<std::string, std::string>>& fi
         u16(directory, 0); u16(directory, 0); u16(directory, 0); u32(directory, 0); u32(directory, offset);
         directory += name;
     }
+    if (out.size() > 0xffffffffu || directory.size() > 0xffffffffu) throw std::length_error("Archive too large");
     const auto start = static_cast<std::uint32_t>(out.size());
     out += directory;
     u32(out, 0x06054b50); u16(out, 0); u16(out, 0); u16(out, static_cast<std::uint32_t>(files.size())); u16(out, static_cast<std::uint32_t>(files.size()));

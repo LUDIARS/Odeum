@@ -109,6 +109,7 @@ std::vector<AacPacket> MediaFoundationAacEncoder::encode(std::span<const float> 
     check(MFCreateMemoryBuffer(bytes, &buffer), "MFCreateMemoryBuffer");
     BYTE* data = nullptr;
     check(buffer->Lock(&data, nullptr, nullptr), "Lock");
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): the Media Foundation buffer is allocated for 16-bit PCM (§C2.5)
     auto* pcm = reinterpret_cast<std::int16_t*>(data);
     for (std::size_t i = 0; i < frame.size(); ++i)
         pcm[i] = static_cast<std::int16_t>(std::lround(std::clamp(frame[i], -1.f, 1.f) * 32767.f));

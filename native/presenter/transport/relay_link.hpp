@@ -13,6 +13,7 @@ namespace odeum::presenter {
 // The presenter's WebSocket to the relay. Every callback runs on the UI thread (through the
 // event queue), and callbacks of a socket that was replaced or closed are dropped, so the
 // owner never sees a late event from an old connection.
+// Thread-safety: ui-thread-only. Callbacks run without a lock and may call connect() or close().
 class RelayLink {
 public:
     struct Callbacks {

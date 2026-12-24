@@ -43,6 +43,7 @@ Json js_number(double value) {
 std::string sanitize_utf8(std::string_view bytes) {
     std::string out;
     out.reserve(bytes.size());
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     const auto* p = reinterpret_cast<const unsigned char*>(bytes.data());
     const std::size_t n = bytes.size();
     static constexpr char replacement[] = "\xEF\xBF\xBD";

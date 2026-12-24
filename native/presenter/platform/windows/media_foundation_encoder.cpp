@@ -77,6 +77,7 @@ struct MediaFoundationEncoder::State {
         UINT32 size = 0;
         if (FAILED(type->GetBlobSize(MF_MT_MPEG_SEQUENCE_HEADER, &size)) || size == 0) return;
         parameter_sets.resize(size);
+        // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Media Foundation writes blobs as bytes (§C2.5)
         if (FAILED(type->GetBlob(MF_MT_MPEG_SEQUENCE_HEADER, reinterpret_cast<UINT8*>(parameter_sets.data()), size, nullptr))) parameter_sets.clear();
     }
 

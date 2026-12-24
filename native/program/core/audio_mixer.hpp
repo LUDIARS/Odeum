@@ -19,6 +19,7 @@ std::array<bool, input_count> audible_inputs(const Scene& scene, const std::arra
 // the programme clock pulls one frame every 20 ms. Each input keeps at most `max_queued` frames
 // (older ones are dropped so a stalled clock never grows latency), and an input with nothing
 // queued contributes silence.
+// Thread-safety: thread-safe. It calls nothing back.
 class AudioMixer {
 public:
     explicit AudioMixer(std::size_t max_queued = 10);

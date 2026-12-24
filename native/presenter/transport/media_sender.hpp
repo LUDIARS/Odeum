@@ -19,6 +19,8 @@ enum class MediaState { idle, negotiating, connected, failed };
 // The presenter's PeerConnection to the relay: one sendonly H.264 track (Constrained Baseline,
 // packetization-mode=1) and, when enabled, one sendonly Opus track, each with a single SSRC as
 // the relay requires. The presenter offers; the relay answers.
+// Thread-safety: ui-thread-only, except send_video() and send_audio(), which any thread may call.
+// Callbacks run on the UI thread without a lock and may call back in; rtcp runs on the network thread.
 class MediaSender {
 public:
     struct Callbacks {

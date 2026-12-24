@@ -14,6 +14,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data, std::size_t size
     static const auto plot = builtin_plots().front();
     static const std::shared_ptr<const LessonModel> model(make_provisional_model());
     odeum::Json message;
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     try { message = parse_client_message({reinterpret_cast<const char*>(data), size}); }
     catch (const odeum::ProtocolError&) { return 0; }
     int tokens = 0;

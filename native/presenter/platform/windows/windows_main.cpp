@@ -51,12 +51,14 @@ int run(const PresenterOptions& options, windows::WindowsPlatform& platform, con
     surface.moved = [&app](const tela::DesktopPlacement& placement) { app.overlay_moved(placement); };
     // The audience must not see their own reactions echoed back in the stream.
     tela::WindowsDesktopOverlay overlay(app.overlay_runtime(), overlay_renderer, std::move(surface));
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Tela hands the native window over as void* (§C2.5)
     if (!SetWindowDisplayAffinity(reinterpret_cast<HWND>(overlay.native_window()), WDA_EXCLUDEFROMCAPTURE))
         throw std::runtime_error("Cannot keep the reaction overlay out of screen capture");
     app.on_place_overlay([&overlay](const tela::DesktopPlacement& placement) { overlay.place(placement); });
     tela::WindowsView panel(app.panel_runtime(), panel_renderer, "Odeum 発表者", static_cast<int>(panel_width),
                             static_cast<int>(panel_height), false);
     // The panel stays off the stream too; Windows Graphics Capture honours the affinity.
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): Tela hands the native window over as void* (§C2.5)
     if (!SetWindowDisplayAffinity(reinterpret_cast<HWND>(panel.native_window()), WDA_EXCLUDEFROMCAPTURE))
         throw std::runtime_error("Cannot keep the control panel out of screen capture (Windows 10 2004 or later is required)");
     while (app.running()) {

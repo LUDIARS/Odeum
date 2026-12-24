@@ -9,6 +9,7 @@ namespace odeum::program {
 namespace {
 constexpr std::size_t max_queue = 32 * 1024 * 1024;
 void write(std::ofstream& file, std::span<const std::byte> bytes) {
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast): only views the same bytes as another byte type (§C2.5)
     file.write(reinterpret_cast<const char*>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
     if (!file) throw std::runtime_error("archive_write_failed");
 }
