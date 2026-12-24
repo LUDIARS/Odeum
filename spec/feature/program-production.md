@@ -123,7 +123,7 @@ cmake -S native -B native/build -DODEUM_BUILD_PROGRAM=ON \
 cmake --build native/build --config Release --target odeum-program
 ```
 
-- `ODEUM_BUILD_PROGRAM_CORE=ON` は Tela 無しで Core とそのテスト (`odeum.program.{layout,flv,rtmp,settings}`) だけを作る。
+- `ODEUM_BUILD_PROGRAM_CORE=ON` は Tela 無しで Core と YouTube 送出 (`odeum_program_publish`)、そのテスト (`odeum.program.*`) だけを作る。
 - `scripts/site/setup.mjs` は relay と一緒に program もビルドする (Tela / Pictor は兄弟 checkout、環境変数で上書き可)。
 - Excubitor catalog: `odeum-program` (runtime node、`native/build/bin/odeum-program`、autostart false、health process)。
 - 出力は `native/build/bin/odeum-program[.exe]`。macOS の VideoToolbox / AudioToolbox / Keychain 実装は Mac 拠点でのビルドが必要。
