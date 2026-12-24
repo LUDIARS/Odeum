@@ -9,13 +9,13 @@
 #include <boost/asio/read.hpp>
 #include <boost/asio/ssl.hpp>
 #include <boost/asio/write.hpp>
+#include <odeum/environment.hpp>
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/x509v3.h>
 #include <array>
 #include <atomic>
 #include <chrono>
-#include <cstdlib>
 #include <thread>
 
 using namespace odeum::program;
@@ -128,26 +128,30 @@ template<std::predicate Condition> bool within(std::chrono::seconds limit, Condi
     return true;
 }
 
+// The ingest's key and certificate, for localhost only, written to the file the client trusts.
+struct Identity {
+    Key key{EVP_EC_gen("P-256")};
+    Certificate certificate;
+    Identity() {
+        check(key != nullptr, "Key generation");
+        certificate = ::certificate(key.get());
+        const auto trusted = odeum::environment_value("SSL_CERT_FILE");
+        check(trusted.has_value(), "SSL_CERT_FILE names the file to write the certificate to");
+        const File file(BIO_new_file(trusted->c_str(), "wb"));
+        check(file && PEM_write_bio_X509(file.get(), certificate.get()) == 1, "Certificate file");
+    }
+};
+
 // The keyframe request of a backlog may call back into the publisher, so it must not run with the
 // publisher's lock held (it would wait for itself; CTest's TIMEOUT ends such a run).
-void backlog_calls_back() {
-    // NOLINTNEXTLINE(concurrency-mt-unsafe): read before any thread starts
-    const char* trusted = std::getenv("SSL_CERT_FILE");
-    check(trusted != nullptr, "SSL_CERT_FILE names the file to write the certificate to");
-    const Key key(EVP_EC_gen("P-256"));
-    check(key != nullptr, "Key generation");
-    const auto cert = certificate(key.get());
-    {
-        const File file(BIO_new_file(trusted, "wb"));
-        check(file && PEM_write_bio_X509(file.get(), cert.get()) == 1, "Certificate file");
-    }
+void backlog_calls_back(const Identity& identity) {
     odeum::presenter::EventQueue ui;
     std::atomic<int> requests{0};
     std::atomic<std::uint64_t> dropped{0};
     std::string failure;
     bool live = false;
     YouTubePublisher* self = nullptr;
-    Ingest ingest(key.get(), cert.get());
+    Ingest ingest(identity.key.get(), identity.certificate.get());
     // 1 kbps: two seconds of it are 250 bytes, so the second queued frame finds a backlog.
     YouTubePublisher publisher(ui, {1280, 720, 30, 1, 0, 48000, 2}, {
         [&live] { live = true; }, [&failure](const std::string& code) { failure = code; },
@@ -167,6 +171,25 @@ void backlog_calls_back() {
     check(within(20s, [&] { return ingest.media() > 0; }), "Media reaches the ingest");
     publisher.stop();
 }
+
+// The same trusted certificate does not vouch for another host.
+void other_host_refused(const Identity& identity) {
+    odeum::presenter::EventQueue ui;
+    std::string failure;
+    bool live = false;
+    Ingest ingest(identity.key.get(), identity.certificate.get());
+    YouTubePublisher publisher(ui, {1280, 720, 30, 1, 0, 48000, 2}, {
+        [&live] { live = true; }, [&failure](const std::string& code) { failure = code; }, {}, {}});
+    publisher.start({"127.0.0.1", ingest.port(), "live2", "rtmps://127.0.0.1/live2"}, "key");
+    check(within(20s, [&] { ui.drain(); return live || !failure.empty(); }), "The publish ends");
+    check(!live && failure == "network", "A certificate for localhost is refused for 127.0.0.1");
+}
 }
 
-int main() { return run(backlog_calls_back); }
+int main() {
+    return run([] {
+        const Identity identity;
+        backlog_calls_back(identity);
+        other_host_refused(identity);
+    });
+}
