@@ -1,4 +1,5 @@
 // Domain: live-protocol
+// @implements SPEC-ODEUM-NATIVE-REVIEW-TESTS
 // libFuzzer entry: a JWS compact ticket (protocol/ticket.cpp). Signatures will not verify, so this
 // exercises the framing, base64url and header JSON before the signature check.
 #include <odeum/ticket.hpp>

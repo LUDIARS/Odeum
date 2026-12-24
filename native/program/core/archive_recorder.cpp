@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #include "archive_recorder.hpp"
 #include <odeum/message.hpp>
 #include <chrono>

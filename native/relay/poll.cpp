@@ -1,4 +1,5 @@
 // Domain: live-relay
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #include "poll.hpp"
 #include <set>
 

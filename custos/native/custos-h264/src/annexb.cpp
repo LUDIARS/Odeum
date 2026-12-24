@@ -1,4 +1,5 @@
 // Domain: unity-bridge
+// @implements SPEC-CUSTOS-H264-ENCODER
 #include "annexb.h"
 
 namespace ch264 {

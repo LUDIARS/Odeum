@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-NATIVE-REVIEW-TESTS
 // libFuzzer entry: a recording directory's archive.json and program.flv (program/core
 // archive_reader.cpp). The input is split at the first NUL: manifest before, FLV after. The
 // manifest's "bytes" is rewritten to the FLV's size so the tag reader is reached.

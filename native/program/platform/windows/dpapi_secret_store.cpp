@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #include "dpapi_secret_store.hpp"
 #include <windows.h>
 #include <dpapi.h>

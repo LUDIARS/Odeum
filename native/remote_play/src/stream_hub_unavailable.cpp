@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-odeum-remote-play-lib
 // A build without WebRTC (ODEUM_REMOTE_PLAY_WEBRTC=OFF): nothing streams.
 #include "odeum/remote_play/stream_hub.hpp"
 

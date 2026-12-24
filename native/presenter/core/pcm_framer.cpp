@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "pcm_framer.hpp"
 #include <stdexcept>
 

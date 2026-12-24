@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-odeum-remote-play-lib
 // StreamHub over libdatachannel (ODEUM_REMOTE_PLAY_WEBRTC=ON). One ffmpeg per
 // target sends H.264 RTP to a loopback port; every packet is rewritten to each
 // viewer's payload type / SSRC and sent on its send-only video track.

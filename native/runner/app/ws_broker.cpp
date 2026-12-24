@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #include "ws_broker.hpp"
 #include "../adapters/log.hpp"
 #include "../core/client_message.hpp"

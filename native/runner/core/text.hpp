@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // JavaScript string semantics needed to keep the former validation results: lengths in UTF-16
 // code units or code points, String#trim and the \s class. Input is valid UTF-8 (JSON-parsed).

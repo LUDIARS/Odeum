@@ -1,4 +1,5 @@
 // Domain: live-protocol
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #include <odeum/bounded_file.hpp>
 #include <lorica/checked_size.hpp>
 #include <array>

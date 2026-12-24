@@ -1,4 +1,5 @@
 // Domain: program-production
+// @implements SPEC-ODEUM-PROGRAM-STRUCTURE
 #import <AppKit/AppKit.h>
 #include "macos_program_platform.hpp"
 #include "audio_toolbox_aac_encoder.hpp"

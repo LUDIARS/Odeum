@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 // odeum-presenter for macOS: two tela::MacOSDesktopOverlay surfaces drawn by Pictor, the
 // reaction overlay and the control panel, both kept out of screen capture. The app runs as an
 // accessory (no Dock icon) and receives odeum:// links through its URL scheme.

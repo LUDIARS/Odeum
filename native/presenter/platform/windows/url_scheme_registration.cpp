@@ -1,4 +1,5 @@
 // Domain: live-presenter
+// @implements SPEC-ODEUM-PRESENTER-STRUCTURE
 #include "url_scheme_registration.hpp"
 #include <windows.h>
 #include <stdexcept>

@@ -166,7 +166,7 @@ Custos: bridge-h264-stream.ts → bridge-h264-frames.ts (切り分け) → h264-
 - グラフィックス API に依存しない (D3D11 / D3D12 / Vulkan で同じ経路)。GPU のテクスチャをエンコーダへ直接渡す
   (読み戻しも無くす) のは次の段 (D3D12 と D3D11 の共有が要る。ICE は Windows で D3D12 が先頭)。
 
-### 7.2 エンコーダ (native/custos-h264)
+### 7.2 エンコーダ (native/custos-h264) {#SPEC-CUSTOS-H264-ENCODER}
 
 - C API (`include/custos_h264.h`): create / encode / pop / set_bitrate / request_keyframe / destroy。
 - 低遅延 (`CODECAPI_AVLowLatencyMode`)・CBR・B フレーム無し・baseline (codec 契約 `profile-level-id=42e01f`) ・

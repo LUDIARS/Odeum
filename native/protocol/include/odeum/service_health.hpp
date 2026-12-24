@@ -1,4 +1,5 @@
 // Domain: live-protocol
+// @implements SPEC-ODEUM-RELAY-STRUCTURE
 #pragma once
 // The liveness answer every Odeum HTTP service gives on /api/health (AIFormat RULE_SRE §2). It has no
 // authentication, so it says nothing else.

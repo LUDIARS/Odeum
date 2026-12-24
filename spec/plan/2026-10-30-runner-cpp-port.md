@@ -33,7 +33,7 @@ Windows の `csc.exe` (ProcessLoopback.cs のビルド)。移行前と同じ。
 `scripts/site/*.mjs`・`scripts/broadcast/*.mjs`・`broadcast/scripts/*.mjs` は `node:` の組み込みモジュールしか import しない
 (npm 依存なし) ので対象外。Excubitor の起動契約 (`excubitor.bootstrap*.json`) も変えない。
 
-## 2. 機能の棚卸し
+## 2. 機能の棚卸し {#SPEC-ODEUM-RUNNER-MODULES}
 
 「既存 native」は Odeum の `native/presenter` `native/relay` `native/program` で同じ働きをするものがあるか。
 

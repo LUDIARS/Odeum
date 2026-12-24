@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // `unityctl` argument parsing, rendering and exit codes (custos/src/unity/unityctl-args.ts,
 // unityctl-render.ts). Pure; odeum-unityctl performs the I/O.

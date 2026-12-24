@@ -1,4 +1,5 @@
 // Domain: remote-runner
+// @implements SPEC-ODEUM-RUNNER-MODULES
 #pragma once
 // Key name tables. A single character is upper-cased first ("w" -> "W"), as before.
 //  - HID usage codes for the in-app bridges (ergo-custos-client.ts KEY_TABLE; keep in sync with
