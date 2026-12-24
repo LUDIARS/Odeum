@@ -49,7 +49,6 @@ else()
   enable_language(OBJCXX)
   add_executable(odeum-program platform/macos/macos_main.mm platform/macos/macos_program_platform.mm
     platform/macos/video_toolbox_decoder.mm platform/macos/audio_toolbox_aac_encoder.mm platform/macos/keychain_secret_store.mm)
-  set_target_properties(odeum-program PROPERTIES OBJCXX_STANDARD 20 OBJCXX_STANDARD_REQUIRED YES)
   target_compile_options(odeum-program PRIVATE -fobjc-arc)
   target_link_libraries(odeum-program PRIVATE odeum_program_app ${ODEUM_TELA_ADAPTER} "-framework AppKit" "-framework VideoToolbox"
     "-framework CoreMedia" "-framework CoreVideo" "-framework AudioToolbox" "-framework Security")

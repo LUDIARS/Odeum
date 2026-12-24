@@ -26,6 +26,6 @@ try {
   await access(executable('odeum-relay'));
   await access(executable('odeum-program'));
 } catch {
-  process.stderr.write('odeum-relay/odeum-program setup failed; verify public key configuration, C++20 compiler, OpenSSL 3, Tela/Pictor checkouts and setup log\n');
+  process.stderr.write('odeum-relay/odeum-program setup failed; verify public key configuration, C++23 compiler, OpenSSL 3, Tela/Pictor checkouts and setup log\n');
   process.exitCode = 1;
 }

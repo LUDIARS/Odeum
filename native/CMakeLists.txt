@@ -1,7 +1,10 @@
 cmake_minimum_required(VERSION 3.24)
 project(OdeumLive VERSION 0.1.0 LANGUAGES C CXX)
-set(CMAKE_CXX_STANDARD 20)
+# C++23 for every target (AIFormat RULE_CODE_CPP §C4.1); the Objective-C++ sources on macOS follow.
+set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_OBJCXX_STANDARD 23)
+set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 include(FetchContent)
 include(CTest)

@@ -9,7 +9,7 @@ AI が進行する授業を Odeum の上で行うためのサービス。授業�
 投影する。全文は下に表示し、携帯端末でも読める。これは静止画による講師表示であり、口の動きや
 配信映像の埋め込みではない。仕様は [教室表示](ai-lesson-classroom.md)。
 
-- 置き場所: `native/lesson/` (C++20、`odeum_protocol`・`odeum_relay_state`・Boost.Beast を利用)
+- 置き場所: `native/lesson/` (C++23、`odeum_protocol`・`odeum_relay_state`・Boost.Beast を利用)
 - 組み込み教材（計 12 コース）:
   - **Ergo 向け 3 コース（既存維持）**: `action-game`（アクションゲームの作り方・90 分）、`action-lab`（アクションゲーム実験室・90 分）、`fair-combat`（強い敵と、理不尽な敵の違い・30 分）。
   - **Unity 向け 3 軸 × 3 本（計 9 コース、`GLabAI_Unity.pdf` 準拠）**:
