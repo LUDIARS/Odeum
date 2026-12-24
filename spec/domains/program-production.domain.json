@@ -8,6 +8,7 @@
     {"pathPattern": "(^|/)native/program/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/cmake/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/program_[^/]+$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_(?:amf0|archive|rtmp)\\.cpp|seeds/(?:amf0|archive|rtmp)/[^/]+)$"},
     {"pathPattern": "(^|/)contracts/program-[^/]+$"},
     {"pathPattern": "(^|/)spec/(feature/program-production\\.md|tasks/2026-10-09-odeum-program\\.md|domains/program-production\\.domain\\.json)$"}
   ]

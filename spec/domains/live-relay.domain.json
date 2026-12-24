@@ -9,11 +9,12 @@
     {"pathPattern": "(^|/)native/CMakeLists\\.txt$"},
     {"pathPattern": "(^|/)spec/plan/2026-11-11-lorica-adoption\\.md$"},
     {"pathPattern": "(^|/)native/docs/cpp-lorica-20261111/[^/]+$"},
-    {"pathPattern": "(^|/)native/fuzz/(?:.*/)?[^/]+$"},
+    {"pathPattern": "(^|/)native/tests/(?:guest|hub|media|overlay|producer|relay_contract|relay_limits|slot|slot_media|state|turn)_tests\\.cpp$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_(?:http_target|cloudflare_turn)\\.cpp|seeds/(?:http_target|cloudflare_turn)/[^/]+)$"},
     {"pathPattern": "(^|/)scripts/site/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)excubitor\\.(catalog\\.yaml|bootstrap\\.json)$"},
     {"pathPattern": "(^|/)augur\\.(contracts|inject)\\.json$"},
-    {"pathPattern": "(^|/)contracts/(?!presenter-|program-).+$"},
-    {"pathPattern": "(^|/)spec/(feature/live-relay\\.md|tasks/2026-10-04-relay-implementation\\.md|tasks/2026-10-09-odeum-relay-slots\\.md|domains/live-(protocol|relay)\\.domain\\.json)$"}
+    {"pathPattern": "(^|/)contracts/(?!presenter-|program-|(?:protocol|ticket)\\.contract\\.hpp$).+$"},
+    {"pathPattern": "(^|/)spec/(feature/live-relay\\.md|tasks/2026-10-04-relay-implementation\\.md|tasks/2026-10-09-odeum-relay-slots\\.md|domains/live-relay\\.domain\\.json)$"}
   ]
 }

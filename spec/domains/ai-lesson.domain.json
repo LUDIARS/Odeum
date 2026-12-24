@@ -7,6 +7,7 @@
   "membership": [
     {"pathPattern": "(^|/)native/lesson/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/lesson_[^/]+$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_lesson_(?:message|plot)\\.cpp|seeds/lesson_(?:message|plot)/[^/]+)$"},
     {"pathPattern": "(^|/)spec/(feature/ai-lesson(?:-classroom|-production)?\\.md|tasks/(?:2026-11-11-ai-lesson-handoff|2026-11-15-ai-lesson-completion)\\.md|domains/ai-lesson\\.domain\\.json)$"}
   ]
 }

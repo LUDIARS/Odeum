@@ -8,8 +8,9 @@
     {"pathPattern": "(^|/)native/runner/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/runner_[^/]+$"},
     {"pathPattern": "(^|/)native/remote_play/(?:.*/)?[^/]+$"},
-    {"pathPattern": "(^|/)native/tests/remote_play_tests\\.cpp$"},
+    {"pathPattern": "(^|/)native/tests/(?:remote_play|window_capture)_tests\\.cpp$"},
     {"pathPattern": "(^|/)spec/feature/remote-play-library\\.md$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_runner_json\\.cpp|seeds/runner_json/[^/]+)$"},
     {"pathPattern": "(^|/)native/tests/fixtures/runner/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)spec/(plan/2026-10-30-runner-cpp-port\\.md|domains/remote-runner\\.domain\\.json)$"}
   ]
