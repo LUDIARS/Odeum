@@ -10,7 +10,8 @@ cmake --build native/build --config Release
 native/build/bin/odeum-runner        # リポの直下で起動する。画面は http://localhost:4649/
 ```
 
-7676 と 4649 は同じ画面と API を出す。生存確認は `GET /api/health`。Excubitor の定義は
+7676 と 4649 は同じ画面と API を出す。生存確認は `GET /api/health`
+(`ok`・`service` (`odeum-runner`)・`version` は Excubitor が渡す版。`status` と `apps` は以前からの項目)。Excubitor の定義は
 `excubitor.catalog.yaml` の `odeum-runner`。機能ごとの設計は [`custos/spec`](../../custos/spec/feature)、
 Node 版との違いと上限値は [移行の記録](../../spec/plan/2026-10-30-runner-cpp-port.md)。
 

@@ -106,6 +106,7 @@ RunnerSettings load_settings(const EnvReader& env, const std::string& cwd) {
     s.access.extra_hosts = list(env("LUDIARS_ALLOWED_HOSTS"));
     s.access.extra_origins = list(env("CUSTOS_ALLOWED_ORIGINS"));
     s.log_level = env("CUSTOS_LOG_LEVEL").value_or("info");
+    if (auto version = env("EXCUBITOR_SERVICE_VERSION"); version && !version->empty()) s.service_version = *version;
     return s;
 }
 }

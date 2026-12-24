@@ -105,7 +105,7 @@ struct Runner {
             farm->pool = std::make_unique<DevicePool>(std::move(config), *farm->store, epoch_ms, random_uuid);
         }
         router = std::make_unique<ApiRouter>(RouterDeps{*registry, *runner, prefs, *auth, *unity, *media, *screenshots, *ice, nullptr, farm.get(),
-            (dir / "plays").string(), (dir / "gaze").string(), false});
+            (dir / "plays").string(), (dir / "gaze").string(), false, "1.2.3"});
         broker = std::make_unique<WsBroker>(WsBrokerDeps{*registry, *runner, *streamer, play_log.get(), control, *audience, *input, *auth, epoch_ms, random_uuid});
         WebAccessPolicy access{o.loopback_policy, {}, {}, "127.0.0.1"};
         ServerLimits limits;
@@ -197,7 +197,7 @@ int main(int argc, char** argv) {
             Runner r({});
             for (auto port : {r.port, r.second_port}) {
                 const auto health = request(port, "GET", "/api/health");
-                check(health.status == 200 && health.body == R"({"status":"ok","service":"custos","version":"0.1.0","apps":1})", "health " + health.body);
+                check(health.status == 200 && health.body == R"({"ok":true,"status":"ok","service":"odeum-runner","version":"1.2.3","apps":1})", "health " + health.body);
                 check(health.header("cache-control") == "no-store, no-cache, must-revalidate" && health.header("pragma") == "no-cache", "cache headers");
             }
             const auto missing = request(r.port, "GET", "/nope");
@@ -367,6 +367,7 @@ int main(int argc, char** argv) {
             const auto s = load({});
             check(s.backend_port == 7676 && s.frontend_port == 4649 && s.host == "127.0.0.1" && s.apps_file == "/work/config/apps.json" && s.playlog_dir == "/work/logs/plays", "defaults");
             check(s.gaze_assets_dir == "/work/native/runner/web/gaze-assets" && s.process_loopback_source == "/work/native/runner/process_loopback/ProcessLoopback.cs", "asset locations in this repository");
+            check(s.service_version == "unknown" && load({{"EXCUBITOR_SERVICE_VERSION", "4.5.6"}}).service_version == "4.5.6" && load({{"EXCUBITOR_SERVICE_VERSION", ""}}).service_version == "unknown", "the version Excubitor started this process as");
             throws([&] { load({{"CUSTOS_TURN_KEY_ID", "id"}}); }, "TURN key id without a token");
             throws([&] { load({{"CUSTOS_TURN_KEY_API_TOKEN", "token"}}); }, "TURN token without a key id");
             check(load({{"CUSTOS_TURN_KEY_ID", " id "}, {"CUSTOS_TURN_KEY_API_TOKEN", "token"}}).turn_key_id == "id", "both");

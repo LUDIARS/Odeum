@@ -3,6 +3,7 @@
 #include "admission.hpp"
 #include "http_query.hpp"
 #include "web_assets.hpp"
+#include <odeum/service_health.hpp>
 #include <boost/asio/post.hpp>
 
 namespace odeum::relay {
@@ -59,7 +60,7 @@ void Connection::route() {
             : access_.allows_host(authority) && access_.allows_origin(origin);
         if (!allowed) { response(403, {{"error", "web_access_denied"}}); return; }
         if (request.method() != http::verb::get) { response(405, {{"error", "method_not_allowed"}}); return; }
-        if (target == "/health") { response(200, {{"ok", true}, {"version", "0.1.0"}}); return; }
+        if (target == "/api/health" || target == "/health") { response(200, service_health("odeum-relay")); return; }
         if (target == "/v1/sessions") {
             authorize_sessions(auth_, std::string(request[http::field::authorization]), epoch_ms() / 1000);
             response(200, hub_.sessions()); return;

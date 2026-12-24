@@ -39,7 +39,7 @@ void ApiRouter::handle(const ServerRequest& request, Reply reply) {
     const bool get = request.method == "GET" || request.method == "HEAD";
 
     if (get && request.path == "/api/health") {
-        return reply(ServerResponse::json(200, Json{{"status", "ok"}, {"service", "custos"}, {"version", "0.1.0"}, {"apps", deps_.registry.configs().size()}}));
+        return reply(ServerResponse::json(200, Json{{"ok", true}, {"status", "ok"}, {"service", "odeum-runner"}, {"version", deps_.service_version}, {"apps", deps_.registry.configs().size()}}));
     }
     if (get && request.path == "/api/video/encoder") {
         const bool forced = deps_.encoder_env_set;

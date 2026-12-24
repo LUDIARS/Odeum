@@ -41,6 +41,7 @@ struct RunnerSettings {
     std::string process_loopback_source;               // ODEUM_RUNNER_PROCESS_LOOPBACK_SOURCE (default native/runner/process_loopback/ProcessLoopback.cs)
     WebAccessPolicy access;                            // LUDIARS_ALLOWED_HOSTS / CUSTOS_ALLOWED_ORIGINS
     std::string log_level = "info";                    // CUSTOS_LOG_LEVEL
+    std::string service_version = "unknown";           // EXCUBITOR_SERVICE_VERSION (/api/health, AIFormat RULE_SRE §2.3)
 };
 
 // Throws SettingsError for malformed values (ports, numbers, URLs, a half-configured TURN key).

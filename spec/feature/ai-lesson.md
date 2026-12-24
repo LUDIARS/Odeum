@@ -252,7 +252,7 @@ Ergo のサンプル `examples/lesson_action_feel` (仕様は Ergo `spec/feature
 
 生徒側 (`ODEUM_LESSON_BIND`:`ODEUM_LESSON_PORT`):
 
-- `GET /health` → `{ok:true,version}`
+- `GET /api/health` → `{ok:true,service:"odeum-lesson",version}` (`version` は Excubitor が渡す版。`GET /health` は同じ答えを返す古い口)
 - `GET /lesson`, `GET /web/*` — 埋め込みページ
 - `GET /v1/prep.pptx?plot=<id>` — 予習シート
 - `POST /v1/tool/pair`, `GET /v1/tool/state`, `POST /v1/tool/progress` — 道具 (上の「道具との連携」)
@@ -261,7 +261,7 @@ Ergo のサンプル `examples/lesson_action_feel` (仕様は Ergo `spec/feature
 
 操作卓 (`127.0.0.1`:`ODEUM_LESSON_CONSOLE_PORT` 固定):
 
-- `GET /console`, `GET /web/*`, `GET /v1/prep.pptx`, `GET /health`
+- `GET /console`, `GET /web/*`, `GET /v1/prep.pptx`, `GET /api/health`, `GET /health`
 - `GET /v1/console?token=` — WebSocket
 
 メッセージは JSON、受信は 16 KiB まで (値 1024 個・入れ子 8 段まで。relay と同じ。超えたら `invalid_message`)、毎秒 120 件を超えたら切断。種類と項目は
