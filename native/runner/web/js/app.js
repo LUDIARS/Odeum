@@ -23,6 +23,7 @@ import { createStatusMenu } from "/js/status-menu.js";
 import { installTouchGuard } from "/js/touch-guard.js";
 import { createAudiencePanel } from "/js/audience-panel.js";
 import { createPlayEyeTracking } from "/js/play-eye-tracking.js";
+import { stopAction } from "/js/run-control-logic.js";
 
 const $ = (id) => document.getElementById(id);
 const appSelect = $("appSelect");
@@ -132,7 +133,7 @@ const pad = createVirtualPad({
     root: $("padRoot"),
     sendKey,
     onAction: (action) => {
-        if (action === "kill") apiAction("kill");
+        if (action === "kill") apiAction(stopAction(state.ops));
         if (action === "screenshot") {
             stream.snapshot().catch((err) => log(`[snapshot] error: ${err.message ?? err}`, true));
         }
@@ -179,7 +180,7 @@ async function boot() {
     btnBuild.addEventListener("click", () => bootApp());
     btnRun.addEventListener("click", () => apiAction("run"));
     btnTest.addEventListener("click", () => apiAction("test"));
-    btnKill.addEventListener("click", () => apiAction("kill"));
+    btnKill.addEventListener("click", () => apiAction(stopAction(state.ops)));
     $("btnSnapshot").addEventListener("click", () => {
         stream.snapshot().catch((err) => log(`[snapshot] error: ${err.message ?? err}`, true));
     });
@@ -247,6 +248,7 @@ async function onAppChange() {
 function applyStatus(status) {
     if (!status) {
         state.lifecycle = null;
+        state.ops = undefined;
         updateEyeTracking();
         statusPill.dataset.state = "idle";
         statusPill.textContent = "idle";
@@ -257,6 +259,7 @@ function applyStatus(status) {
     // app が起動し直したら、切れていた映像を待たずにつなぎ直す。
     if (status.lifecycle === "running" && state.lifecycle !== "running") stream.retryNow();
     state.lifecycle = status.lifecycle;
+    state.ops = status.ops;
     updateActionButtons();
     updateGameRunning();
 }
@@ -300,7 +303,7 @@ async function apiAction(kind) {
             log(`[${kind}] failed: ${json.detail ?? json.error ?? res.status}`, true);
             return false;
         }
-        const detail = kind === "kill" ? `killed=${json.ok}` : Object.keys(json).filter((k) => k !== "ok").join(", ");
+        const detail = "ok" in json && Object.keys(json).length === 1 ? `stopped=${json.ok}` : Object.keys(json).filter((k) => k !== "ok").join(", ");
         log(`[${kind}] accepted (${detail})`);
         return true;
     } catch (err) {

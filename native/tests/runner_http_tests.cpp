@@ -255,6 +255,10 @@ int main(int argc, char** argv) {
             check(again.status == 409 && json(again)["error"] == "app_busy" && json(again)["detail"] == "build already running for demo", "409");
             check(request(r.port, "POST", "/api/apps/demo/test").status == 409 && json(request(r.port, "POST", "/api/apps/demo/test"))["error"] == "not_configured", "no test");
             check(json(request(r.port, "POST", "/api/apps/demo/kill"))["ok"] == false, "no run to kill");
+            check(request(r.port, "POST", "/api/apps/nope/build/cancel").status == 404 && request(r.port, "POST", "/api/apps/demo/build/cancel", R"({"opId":1})").status == 400, "cancel validation");
+            check(json(request(r.port, "POST", "/api/apps/demo/test/cancel"))["ok"] == false, "no test to cancel");
+            check(json(request(r.port, "POST", "/api/apps/demo/build/cancel", R"({"opId":"earlier"})"))["ok"] == false, "another build");
+            check(json(request(r.port, "POST", "/api/apps/demo/build/cancel", Json{{"opId", build["buildId"]}}.dump()))["ok"] == true, "build cancelled");
             check(request(r.port, "POST", "/api/apps/demo/screenshot").status == 409, "no capture config");
             check(request(r.port, "POST", "/api/apps/demo/rtc/offer", R"({"sdp":"v=0"})").status == 409, "offer needs capture or bridge");
             check(request(r.port, "POST", "/api/apps/_/rtc/close", R"({})").body == R"({"ok":false,"error":"invalid_request","detail":"sessionId must be a non-empty string"})", "close validation");

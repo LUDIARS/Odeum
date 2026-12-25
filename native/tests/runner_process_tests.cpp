@@ -200,6 +200,37 @@ int main(int argc, char** argv) {
             check(h.registry.status("demo")->lifecycle == Lifecycle::idle, "not built");
             check(h.registry.status("demo")->ops.at(RunnerKind::build).state == OpState::timed_out, "timed out");
         }},
+        {"AppsRunner > a build and a test can be cancelled without leaving their children, and the app keeps running", [] {
+            // sh starts the sleep as a child of its own; it holds the output pipe for as long as it lives.
+            Harness h(app_with("sleep 20", std::nullopt, "sleep 20 & echo started; wait", "sleep 20 & wait"));
+            const auto& app = h.registry.configs()[0];
+            h.runner.start_run(app);
+            const auto build = h.runner.start_build(app);
+            const auto test = h.runner.start_test(app);
+            run_until(h.io, [&] { return !h.lines.empty(); });
+            check(!h.runner.stop("demo", RunnerKind::build, "op-of-an-earlier-build"), "an id that has ended stops nothing");
+            const auto asked = std::chrono::steady_clock::now();
+            check(h.runner.stop("demo", RunnerKind::test) && h.runner.stop("demo", RunnerKind::build, build), "both stopped");
+            h.wait_exits(2);
+            const auto status = *h.registry.status("demo");
+            check(status.lifecycle == Lifecycle::running, "the app was not touched");
+            check(status.ops.at(RunnerKind::build).state == OpState::cancelled && status.ops.at(RunnerKind::test).state == OpState::cancelled, "both cancelled");
+            check(status.ops.at(RunnerKind::test).id == test, "the test's own id");
+            // With a child left, the exit is reported only after a 2 s wait for the pipe.
+            check(std::chrono::steady_clock::now() - asked < std::chrono::milliseconds(1500), "no child is left");
+            check(!h.runner.stop("demo", RunnerKind::build), "nothing left to stop");
+            h.runner.kill("demo");
+            h.wait_exits(3);
+        }},
+        {"AppsRunner > builds and tests have a default time limit, runs do not", [] {
+            CmdConfig cmd;
+            check(time_limit(RunnerKind::build, cmd) == std::chrono::minutes(30) && time_limit(RunnerKind::test, cmd) == std::chrono::minutes(30), "30 minutes");
+            check(!time_limit(RunnerKind::run, cmd), "a run may stay up");
+            cmd.timeout_sec = 0;
+            check(!time_limit(RunnerKind::build, cmd), "0 is an explicit no limit");
+            cmd.timeout_sec = 5;
+            check(time_limit(RunnerKind::run, cmd) == std::chrono::seconds(5), "the registered limit");
+        }},
         {"AppsRunner > non-zero exit is crashed; timeout kills; spawn failure is reported, not stuck", [] {
             Harness crash(app_with("exit 7"));
             crash.runner.start_run(crash.registry.configs()[0]);

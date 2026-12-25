@@ -60,6 +60,13 @@ std::vector<std::string> LineSplitter::push(std::string_view chunk) {
     return lines;
 }
 
+std::optional<std::chrono::seconds> time_limit(RunnerKind kind, const CmdConfig& cmd) {
+    constexpr long long most = 30LL * 24 * 3600;  // longer values only matter as "no practical limit"
+    if (cmd.timeout_sec) return *cmd.timeout_sec > 0 ? std::optional(std::chrono::seconds(std::min(*cmd.timeout_sec, most))) : std::nullopt;
+    if (kind == RunnerKind::run) return std::nullopt;
+    return std::chrono::minutes(30);
+}
+
 AppsRunner::AppsRunner(boost::asio::io_context& io, AppsRegistry& registry, Launcher launcher, std::function<std::string()> new_id)
     : io_(io), registry_(registry), launcher_(std::move(launcher)), new_id_(std::move(new_id)) {}
 
@@ -163,11 +170,9 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
     patch.last_test_id = kind == RunnerKind::test ? std::optional<std::string>(op_id) : (status ? status->last_test_id : std::nullopt);
     registry_.set_lifecycle(app.id, lifecycle_of(app.id, Lifecycle::idle), patch);
 
-    if (cmd.timeout_sec && *cmd.timeout_sec > 0) {
+    if (const auto limit = time_limit(kind, cmd)) {
         active->timer = std::make_unique<boost::asio::steady_timer>(io_);
-        // Capped at 30 days: longer values only matter as "no practical limit".
-        const auto seconds = std::min<long long>(*cmd.timeout_sec, 30LL * 24 * 3600);
-        active->timer->expires_after(std::chrono::seconds(seconds));
+        active->timer->expires_after(*limit);
         active->timer->async_wait([weak, app_id, kind, op_id](const boost::system::error_code& error) {
             if (error) return;
             if (auto a = weak.lock(); a && a->process) {
@@ -236,13 +241,15 @@ void AppsRunner::exited(const std::string& app_id, const std::shared_ptr<Active>
     registry_.set_lifecycle(app_id, lifecycle_of(app_id, next), patch);
 }
 
-bool AppsRunner::kill(const std::string& app_id) {
+bool AppsRunner::stop(const std::string& app_id, RunnerKind kind, const std::optional<std::string>& op_id) {
     auto it = active_.find(app_id);
     if (it == active_.end()) return false;
-    auto run = it->second.find(RunnerKind::run);
-    if (run == it->second.end() || !run->second->process || run->second->process->pid() <= 0) return false;
-    run->second->killed = true;  // the exit handler reports "killed", not "crashed"
-    run->second->process->kill_tree();
+    auto found = it->second.find(kind);
+    if (found == it->second.end() || !found->second->process || found->second->process->pid() <= 0) return false;
+    if (op_id && *op_id != found->second->op_id) return false;
+    log::info("runner", "stopping", {{"appId", app_id}, {"kind", to_string(kind)}, {"opId", found->second->op_id}});
+    found->second->killed = true;  // the exit handler reports "killed" / "cancelled", not a failure
+    found->second->process->kill_tree();
     return true;
 }
 

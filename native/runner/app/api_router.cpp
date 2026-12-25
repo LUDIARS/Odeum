@@ -136,6 +136,23 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
         }
         return true;
     }
+    // What runs is told by `ops` in the status; the result of a stopped one is "cancelled".
+    if (s.size() == 5 && s[4] == "cancel" && (s[3] == "build" || s[3] == "test")) {
+        if (!config) { unknown(); return true; }
+        std::optional<std::string> op_id;
+        if (!request.body.empty()) {
+            const auto body = json_body(request);
+            if (!body) { reply(invalid_json()); return true; }
+            const auto given = body->is_object() ? body->find("opId") : body->end();
+            if (!body->is_object() || (given != body->end() && !given->is_string())) {
+                reply(ServerResponse::error(400, "invalid_request", "opId must be a string"));
+                return true;
+            }
+            if (given != body->end()) op_id = given->get<std::string>();
+        }
+        reply(ServerResponse::json(200, Json{{"ok", deps_.runner.stop(id, s[3] == "build" ? RunnerKind::build : RunnerKind::test, op_id)}}));
+        return true;
+    }
     if (s.size() == 4 && s[3] == "kill") {
         if (!config) { unknown(); return true; }
         reply(ServerResponse::json(200, Json{{"ok", deps_.runner.kill(id)}}));
