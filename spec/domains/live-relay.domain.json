@@ -11,7 +11,7 @@
     {"pathPattern": "(^|/)spec/plan/2026-11-11-lorica-adoption\\.md$"},
     {"pathPattern": "(^|/)native/docs/cpp-lorica-20261111/[^/]+$"},
     {"pathPattern": "(^|/)native/tests/(?:guest|hub|media|overlay|producer|relay_contract|relay_limits|slot|slot_media|state|turn)_tests\\.cpp$"},
-    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_(?:http_target|cloudflare_turn)\\.cpp|seeds/(?:http_target|cloudflare_turn)/[^/]+)$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:relay/[^/]+|seeds/(?:http_target|cloudflare_turn|relay_[a-z_]+)/[^/]+)$"},
     {"pathPattern": "(^|/)scripts/site/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)excubitor\\.(catalog\\.yaml|bootstrap\\.json)$"},
     {"pathPattern": "(^|/)augur\\.(contracts|inject)\\.json$"},

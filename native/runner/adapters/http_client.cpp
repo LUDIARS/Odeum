@@ -47,6 +47,7 @@ std::optional<Url> parse_url(std::string_view text) {
         const auto close = authority.find(']');
         if (close == std::string_view::npos) return std::nullopt;
         url.host = std::string(authority.substr(1, close - 1));
+        if (url.host.find(':') == std::string::npos || url.host.find('[') != std::string::npos) return std::nullopt; // brackets are for IPv6
         if (close + 1 < authority.size()) {
             if (authority[close + 1] != ':') return std::nullopt;
             port = authority.substr(close + 2);
@@ -55,6 +56,7 @@ std::optional<Url> parse_url(std::string_view text) {
         const auto colon = authority.rfind(':');
         url.host = std::string(authority.substr(0, colon));
         if (colon != std::string_view::npos) port = authority.substr(colon + 1);
+        if (url.host.find_first_of(":[]") != std::string::npos) return std::nullopt; // IPv6 needs its brackets
     }
     if (url.host.empty()) return std::nullopt;
     for (char c : url.host) if (static_cast<unsigned char>(c) <= 0x20 || c == '/' || c == '\\') return std::nullopt;

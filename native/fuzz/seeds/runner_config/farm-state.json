@@ -1,0 +1,21 @@
+{
+ "version": 1,
+ "devices": {
+  "pixel": {
+   "hostId": "host-1",
+   "platform": "android",
+   "serial": "S1",
+   "generation": 2,
+   "lastSeenAt": 1799999990000,
+   "connected": true,
+   "needsCleanup": false,
+   "reason": "leased",
+   "lease": {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "ownerId": "u",
+    "generation": 2,
+    "expiresAt": 1800000100000
+   }
+  }
+ }
+}

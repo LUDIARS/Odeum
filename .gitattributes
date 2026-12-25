@@ -1,0 +1,2 @@
+# Fuzz seeds are exact bytes: no line-ending conversion on checkout or commit.
+native/fuzz/seeds/** -text

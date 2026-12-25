@@ -1,0 +1,7 @@
+{"type": "welcome", "sid": "s", "role": "presenter", "slot": "input-1", "self": {"sub": "u1", "name": "Aoi"}, "ice_servers": []}
+{"type": "presence", "presenter_connected": true, "viewer_count": 3}
+{"type": "reaction.burst", "good": 5, "stamps": {"clap": 2}}
+{"type": "stamp", "kind": "clap", "from": {"sub": "u1", "name": "Aoi"}, "at": 1}
+{"type": "comment", "text": "hi", "from": {"sub": "u1", "name": "Aoi"}, "at": 1}
+{"type": "telop", "text": "yo", "from": {"sub": "u1", "name": "Aoi"}, "at": 1}
+{"type": "error", "code": "c", "message": "m"}

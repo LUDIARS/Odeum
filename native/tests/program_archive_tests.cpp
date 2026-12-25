@@ -5,6 +5,9 @@
 #include "core/capture_region.hpp"
 #include <chrono>
 #include <filesystem>
+#include <fstream>
+#include <iterator>
+#include <odeum/message.hpp>
 
 using namespace odeum::program;
 int main() {
@@ -34,6 +37,19 @@ int main() {
             int count = 0;
             while (const auto tag = reader.next()) { ++count; check(tag->timestamp_ms <= 20, "Recording uses a relative timeline"); }
             check(count == 5, "Headers, IDR and audio survive round trip");
+        }
+        {
+            // A version that only wraps to 1 is another version.
+            const auto manifest = files.front().parent_path() / "archive.json";
+            std::ifstream in(manifest, std::ios::binary);
+            const std::string saved((std::istreambuf_iterator<char>(in)), std::istreambuf_iterator<char>());
+            in.close();
+            auto wrapped = odeum::Json::parse(saved);
+            wrapped["version"] = 4294967297;
+            std::ofstream(manifest, std::ios::binary) << wrapped.dump();
+            check(project_archives(root,"project-one").empty(), "A manifest of an unknown version is not ready");
+            std::ofstream(manifest, std::ios::binary) << saved;
+            check(project_archives(root,"project-one").size() == 1, "The restored manifest is ready again");
         }
         recorder.start(root,"project-one"); recorder.stop();
         check(!recorder.status().error.empty(), "No keyframe cannot become a ready archive");

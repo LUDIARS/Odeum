@@ -144,7 +144,7 @@ show no other previously registered unit reading a Lorica header.
 
 ## Runner, fuzz and limits units {#SPEC-ODEUM-NATIVE-REVIEW-RUNNER}
 
-The translation units #6 added (`native/runner/**`, `native/fuzz/*`, `native/protocol/{bounded_file,json_limits,rtcp}.cpp`,
+The translation units #6 added (`native/runner/**`, `native/fuzz/**`, `native/protocol/{bounded_file,json_limits,rtcp}.cpp`,
 `native/tests/{runner_*,*_limits}_tests.cpp`) are registered from their compile commands in a build configured with
 `ODEUM_BUILD_PRESENTER_CORE=ON` and `ODEUM_BUILD_PROGRAM_CORE=ON` (so that the presenter and program fuzz entries and
 limits tests have a command too): the repository include roots of the command, one host package per third-party
@@ -178,6 +178,41 @@ were left unregistered until Praesidium could pass host packages as system inclu
 so a change to it can fail with a timeout on a slower host. A PR that changes one of the 13 unregistered units
 still stops with `native.configuration-required`; registering them would turn that into the Boost finding.
 
+## Fuzz entries {#SPEC-ODEUM-NATIVE-REVIEW-FUZZ}
+
+`native/fuzz/<module>/fuzz_<target>.cpp` holds one `LLVMFuzzerTestOneInput` per reader of outside input (AIFormat
+RULE_CODE_CPP §C3.8), 28 in all. Every compiler builds the regress executable that replays `native/fuzz/seeds/<entry>`
+under CTest (`odeum.fuzz.<entry>`, label `sanitize`); Clang with `-DODEUM_FUZZ=ON` also builds the libFuzzer executable
+with ASan, UBSan and `float-cast-overflow` on every target. An uncaught exception, a sanitizer report and a failed
+`odeum_fuzz::require` are all failures. An input that failed is fixed first and then kept as `seeds/<entry>/regress_*`.
+
+| Module | What the entries read |
+| --- | --- |
+| `protocol` | WebSocket messages, tickets, RTCP, bounded JSON |
+| `relay` | HTTP targets, Host / Origin, join codes, the TURN reply, ICE server lists, SDP and candidates, reactions and polls |
+| `presenter` | launch links, the settings file, relay messages shown on the overlay |
+| `program` | RTMP and AMF0, recordings, Annex-B to FLV, the settings file and ingest URL |
+| `runner` | browser messages, HTTP text, HTTP bodies, `apps.json` and farm files, the bridge's H.264 stream, RTP / RTCP |
+| `remote_play` | the browser's offer, the TURN reply, the STUN list |
+| `lesson` | WebSocket messages, plot files, a linked tool's bodies |
+
+Not covered by an entry: HTTP and WebSocket framing (Boost.Beast), ICE / DTLS / SRTP (libdatachannel), Opus and the
+operating systems' video decoders. These are third-party readers; Odeum's own limits sit in front of them.
+
+## Test base {#SPEC-ODEUM-NATIVE-REVIEW-TEST-BASE}
+
+The native tests stay on Odeum's own helpers: `native/tests/check.hpp` (`run`, `check`, `rejects`) and, for the named
+cases of the runner, `native/tests/runner_check.hpp` (`run_all`). They are not moved to Ergo's mini-gtest, the framework
+AIFormat RULE_CODE_CPP §C3.1 names for Ergo and the repositories that take Ergo in. Odeum is on the other side: Ergo adds
+`native/` with `add_subdirectory` (`ERGO_ODEUM_SOURCE_DIR`, for Ergo Studio's remote play), so linking `ergo_gtest_main`
+here would make the two repositories depend on each other. That is the case §C3.1 exempts Pictor for, and Odeum follows
+the same terms: one base of its own, no second framework (GoogleTest, Catch2 and doctest stay out).
+
+`cpp-rules.json` records this for the rule table: §C3.1, and §C3.2 because each test calls the base from its own `main`.
+Turning §C3.1 off also stops the table from reporting a new framework, so a review has to refuse one. New tests are still
+registered through the lists in `native/tests/CMakeLists.txt` and `runner_tests.cmake`. Revisit this when Ergo's test
+target becomes available without Ergo.
+
 ## Registered native tests {#SPEC-ODEUM-NATIVE-REVIEW-TESTS}
 
 Because `.augur/tests.jsonl` exists, Revisor runs only the registered preparation cases
@@ -202,18 +237,19 @@ therefore ledger records (`runner: command`), one per CTest name, for example
   `odeum.lorica_applied.binary.<exe>` (Lorica's `verify_binary.py`, registered by CMake only when python3 is found):
   `test-support` and the domain of the executable (`live-relay`, `ai-lesson`, `remote-runner` for the runner and unityctl).
 - `odeum.runner.*` (11): `remote-runner`, the domain whose membership holds `native/runner/**` and `native/tests/runner_*`.
-- `odeum.fuzz.<entry>` (9, the regress executables that replay `native/fuzz/seeds/<entry>`): the domain of the library the
+- `odeum.fuzz.<entry>` (20, the regress executables that replay `native/fuzz/seeds/<entry>`): the domain of the library the
   entry exercises (`live-protocol`, `live-relay`, `remote-runner`, `ai-lesson`), whose membership also holds that entry and its seeds.
+- `odeum.remote_play`: `remote-runner`.
 - `odeum.files`: `local-files`.
 - `odeum.relay.limits` (`live-relay`), `odeum.protocol.limits` (`live-protocol`), `odeum.lesson.limits` (`ai-lesson`).
   Each test file belongs to the domain of what it tests, so a change to the test itself runs it too.
 - `odeum.relay_contract` (`live-relay`): the predicates in `contracts/` for the relay and the protocol,
   held against the real functions and against broken results (`contracts/README.md`).
-- Presenter and program tests (including `odeum.presenter.{limits,contract}`, `odeum.program.{limits,contract}` and the `launch_url`, `rtmp`,
-  `amf0`, `archive` fuzz entries) are only built with their CMake options and are not registered here: the review
+- Presenter and program tests (including `odeum.presenter.{limits,contract}`, `odeum.program.{limits,contract}` and the fuzz entries
+  under `native/fuzz/{presenter,program}`) are only built with their CMake options and are not registered here: the review
   build does not contain them, so `--no-tests=error` would fail their records.
 
-Every CTest test of the default build (67) has exactly one record whose `-R` expression selects only that test.
+Every CTest test of the default build (78) has exactly one record whose `-R` expression selects only that test.
 
 The records expect `native/build` to be configured and built by the Revisor registration's
 preparation cases, in this order: `configure` (`cmake -S native -B native/build -G Ninja

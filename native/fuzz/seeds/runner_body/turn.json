@@ -1,0 +1,18 @@
+{
+ "iceServers": [
+  {
+   "urls": [
+    "stun:stun.example:3478"
+   ]
+  },
+  {
+   "urls": [
+    "turn:turn.example:3478?transport=udp",
+    "turn:turn.example:53?transport=udp",
+    "turn:turn.example:3478?transport=tcp"
+   ],
+   "username": "u",
+   "credential": "c"
+  }
+ ]
+}

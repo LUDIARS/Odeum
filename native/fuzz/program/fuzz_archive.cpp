@@ -4,7 +4,7 @@
 // archive_reader.cpp). The input is split at the first NUL: manifest before, FLV after. The
 // manifest's "bytes" is rewritten to the FLV's size so the tag reader is reached.
 #include "core/archive_reader.hpp"
-#include "../tests/test_process_id.hpp"
+#include "../../tests/test_process_id.hpp"
 #include <odeum/message.hpp>
 #include <cstddef>
 #include <cstdint>

@@ -1,0 +1,21 @@
+{
+ "stream": {
+  "width": 1280,
+  "height": 720,
+  "fps": 30,
+  "max_bitrate_kbps": 2500,
+  "keyframe_interval_s": 2,
+  "audio": true,
+  "audio_bitrate_kbps": 64
+ },
+ "font": "",
+ "comments_visible": true,
+ "overlay": {
+  "corner": "top-left",
+  "margin_x": 24.5,
+  "margin_y": 24,
+  "absolute": true,
+  "x": -5,
+  "y": 10
+ }
+}

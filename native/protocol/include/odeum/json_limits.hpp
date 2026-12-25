@@ -5,6 +5,8 @@
 // charged for the text, every value and key, and the nesting depth before the value is kept.
 #include <odeum/message.hpp>
 #include <cstddef>
+#include <cstdint>
+#include <optional>
 #include <string_view>
 
 namespace odeum {
@@ -25,4 +27,7 @@ inline constexpr std::size_t max_config_file_bytes = 1024 * 1024;
 // Throws ProtocolError("invalid_message") when a limit is exceeded and Json::parse_error when the
 // text is malformed.
 Json parse_json_within(std::string_view text, const JsonLimits& limits);
+// A whole number, or nullopt for anything else: a fraction, a number outside std::int64_t, another type.
+// Json::get<int>() would cut 30.7 to 30, wrap 4294967297 to 1 and is undefined for 1e300.
+std::optional<std::int64_t> json_integer(const Json& value);
 }

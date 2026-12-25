@@ -7,7 +7,7 @@
   "membership": [
     {"pathPattern": "(^|/)native/protocol/(?:.*/)?[^/]+$"},
     {"pathPattern": "(^|/)native/tests/(?:protocol|protocol_limits|ticket)_tests\\.cpp$"},
-    {"pathPattern": "(^|/)native/fuzz/(?:fuzz_(?:ws_message|ticket|rtcp|json_limits)\\.cpp|seeds/(?:ws_message|ticket|rtcp|json_limits)/[^/]+)$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:protocol/[^/]+|seeds/(?:ws_message|ticket|rtcp|json_limits)/[^/]+)$"},
     {"pathPattern": "(^|/)contracts/(?:protocol|ticket)\\.contract\\.hpp$"},
     {"pathPattern": "(^|/)spec/domains/live-protocol\\.domain\\.json$"}
   ]

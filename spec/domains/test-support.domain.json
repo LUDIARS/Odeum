@@ -5,9 +5,9 @@
   "specRefs": ["spec/feature/native-review.md"],
   "templateRules": [],
   "membership": [
-    {"pathPattern": "(^|/)(?:spec/feature/native-review\\.md|praesidium\\.json|\\.github/workflows/native\\.yml|\\.augur/[^/]+)$"},
+    {"pathPattern": "(^|/)(?:spec/feature/native-review\\.md|\\.gitattributes|cpp-rules\\.json|praesidium\\.json|\\.github/workflows/native\\.yml|\\.augur/[^/]+)$"},
     {"pathPattern": "(^|/)native/tests/(?:CMakeLists\\.txt|(?:check|contract_check|rtc_exit|signing|test_private_permissions|test_process_id)\\.hpp|lorica_[^/]+|tsan\\.supp)$"},
-    {"pathPattern": "(^|/)native/fuzz/(?:CMakeLists\\.txt|regress_main\\.cpp)$"},
+    {"pathPattern": "(^|/)native/fuzz/(?:CMakeLists\\.txt|regress_main\\.cpp|fuzz_input\\.hpp)$"},
     {"pathPattern": "(^|/)spec/domains/test-support\\.domain\\.json$"}
   ]
 }

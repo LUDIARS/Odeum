@@ -65,4 +65,8 @@ int main() { return run([] {
     settings_from_text(R"({"x":)" + nested(15) + "}");
     check(invalid([] { settings_from_text(R"({"x":)" + nested(16) + "}"); }), "Settings nested past the limit");
     check(invalid([] { settings_from_text("{"); }), "Broken settings");
+    // A number that does not fit is refused, never wrapped or cut: 4294968576 would wrap to a valid 1280.
+    for (const char* width : {"4294968576", "18446744073709551615", "-9223372036854775808", "1e300", "1280.5", "true"})
+        check(invalid([&] { settings_from_text(std::string(R"({"stream":{"width":)") + width + "}}"); }), "Unfit width refused");
+    check(settings_from_text(R"({"stream":{"width":1.28e3}})").stream.width == 1280, "A whole number in another notation");
 }); }
