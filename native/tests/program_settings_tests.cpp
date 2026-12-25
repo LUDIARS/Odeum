@@ -114,6 +114,7 @@ void routing() {
     check(live[0] && !live[1] && !live[2] && live[3], "Presence slots");
     check(!presence_inputs({{"presenter_connected", true}})[0], "Presence without slots");
 }
+void program_settings() { supervisor(); settings(); routing(); }
 }
 
-int main() { return run([] { supervisor(); settings(); routing(); }); }
+ODEUM_TEST_MAIN(program_settings)
