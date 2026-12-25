@@ -1,6 +1,0 @@
-{
-  "disable": {
-    "C3.1": "Odeum は Ergo の下位 (Ergo の ERGO_ODEUM_SOURCE_DIR が native/ を add_subdirectory で取り込む) なので、Ergo の mini-gtest を取り込むと循環依存になる。自リポの基盤 (native/tests/check.hpp と runner_check.hpp) に固定し、2 つ目を足さない",
-    "C3.2": "自リポの基盤は、各テストの main から run / run_all を呼ぶ形で、main を配る ergo_gtest_main にあたる target が無い。登録は native/tests の CMakeLists.txt と runner_tests.cmake に集めてある"
-  }
-}
