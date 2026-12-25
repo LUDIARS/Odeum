@@ -109,18 +109,23 @@ public:
           audio_(io, [this] { return audio_factory_.make(); }, "audio", monotonic_ms) {}
     ~Broker() override { shutdown(); }
 
-    void create_session(const AppConfig& app, std::string offer, std::function<void(std::variant<RtcAnswer, std::string>)> done) override {
+    void create_session(const AppConfig& app, std::string offer, std::function<void(RtcResult)> reply) override {
+        // Everything after the offer is accepted fails for one reason: the media side could not start.
+        auto done = [reply](std::variant<RtcAnswer, std::string> result) {
+            if (auto* message = std::get_if<std::string>(&result)) return reply(RtcError{RtcError::Kind::media_failed, std::move(*message)});
+            reply(std::move(std::get<RtcAnswer>(result)));
+        };
         if (!app.capture && !app.in_app_bridge) return done("app " + app.id + " has neither capture nor inAppBridge config");
-        if (sessions_.size() >= max_sessions) return done("too many WebRTC sessions (" + std::to_string(max_sessions) + ")");
+        if (sessions_.size() >= max_sessions) return reply(RtcError{RtcError::Kind::limit_exceeded, "too many WebRTC sessions (" + std::to_string(max_sessions) + ")"});
         std::optional<OfferCodec> video, audio;
         try {
             video = pick_h264(offer);
             // Audio only when the app has it and the browser offered an audio section.
             if (app.audio && offer.find("m=audio") != std::string::npos) audio = pick_opus(offer);
         } catch (const std::exception&) {
-            return done("invalid SDP offer");
+            return reply(RtcError{RtcError::Kind::invalid_offer, "invalid SDP offer"});
         }
-        if (!video) return done("the offer has no H.264 video (packetization-mode=1, baseline)");
+        if (!video) return reply(RtcError{RtcError::Kind::invalid_offer, "the offer has no H.264 video (packetization-mode=1, baseline)"});
         ice_.get([this, app, offer = std::move(offer), video = *video, audio, done](std::vector<IceServer> servers) {
             try {
                 open(app, offer, video, audio, servers, done);

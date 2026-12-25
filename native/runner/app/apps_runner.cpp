@@ -79,19 +79,19 @@ std::optional<long long> AppsRunner::run_pid(const std::string& app_id) const {
 }
 
 std::string AppsRunner::start_build(const AppConfig& app) {
-    if (!app.build) throw RunnerError("app " + app.id + " has no build command");
+    if (!app.build) throw RunnerError(RunnerError::Kind::not_configured, "app " + app.id + " has no build command");
     return start(app, RunnerKind::build, *app.build);
 }
 
 std::string AppsRunner::start_run(const AppConfig& app) { return start(app, RunnerKind::run, app.run); }
 
 std::string AppsRunner::start_test(const AppConfig& app) {
-    if (!app.test) throw RunnerError("app " + app.id + " has no test command");
+    if (!app.test) throw RunnerError(RunnerError::Kind::not_configured, "app " + app.id + " has no test command");
     return start(app, RunnerKind::test, *app.test);
 }
 
 std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdConfig& cmd) {
-    if (is_active(app.id, kind)) throw RunnerError(std::string(to_string(kind)) + " already running for " + app.id);
+    if (is_active(app.id, kind)) throw RunnerError(RunnerError::Kind::busy, std::string(to_string(kind)) + " already running for " + app.id);
 #ifdef _WIN32
     constexpr bool windows_paths = true;
 #else
@@ -149,7 +149,7 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
         // Reported to the caller; the former runner left the app stuck in "running" instead.
         log::error("runner", "spawn error", {{"appId", app.id}, {"kind", to_string(kind)}, {"error", error.what()}});
         emit_log(app.id, kind, op_id, "stderr", std::string("[custos] spawn error: ") + error.what());
-        throw RunnerError(error.what());
+        throw RunnerError(RunnerError::Kind::start_failed, error.what());
     }
     active_[app.id][kind] = active;
 

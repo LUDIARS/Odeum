@@ -5,6 +5,7 @@
 #include "runner_check.hpp"
 #include "test_process_id.hpp"
 #include "runner_fake_http.hpp"
+#include <csignal>
 #include <adapters/clock.hpp>
 #include <adapters/farm_store.hpp>
 #include <adapters/playlog_files.hpp>
@@ -24,12 +25,37 @@ namespace http = beast::http;
 namespace fs = std::filesystem;
 
 namespace {
+// The clients below block in read(). A child's SIGCHLD may land on any thread and would end that read
+// with EINTR, so only the runner's own thread takes the signal.
+void take_child_signals(bool take) {
+#ifndef _WIN32
+    sigset_t set;
+    sigemptyset(&set);
+    sigaddset(&set, SIGCHLD);
+    pthread_sigmask(take ? SIG_UNBLOCK : SIG_BLOCK, &set, nullptr);
+#else
+    static_cast<void>(take);
+#endif
+}
+
+// Answers every offer with `next`; set before each request, read on the io thread while the request is served.
+class FakeRtc : public RtcService {
+public:
+    RtcResult next = RtcError{};
+    void create_session(const AppConfig&, std::string, std::function<void(RtcResult)> done) override { done(next); }
+    bool close_session(const std::string&) override { return false; }
+    void close_all_for_app(const std::string&) override {}
+    Json diagnostics() const override { return Json::array(); }
+    void shutdown() override {}
+};
+
 struct Options {
     AuthSettings auth;
     bool farm = false;
     bool loopback_policy = true;
     std::size_t droppable_queue_bytes = ServerLimits{}.ws_droppable_queue_bytes;
     std::string bridge_screenshot{};  // the demo app gets an in-app bridge that returns this
+    RtcService* rtc = nullptr;
 };
 
 struct Runner {
@@ -104,7 +130,7 @@ struct Runner {
             farm->store = std::make_unique<FileFarmStore>((dir / "state.json").string());
             farm->pool = std::make_unique<DevicePool>(std::move(config), *farm->store, epoch_ms, random_uuid);
         }
-        router = std::make_unique<ApiRouter>(RouterDeps{*registry, *runner, prefs, *auth, *unity, *media, *screenshots, *ice, nullptr, farm.get(),
+        router = std::make_unique<ApiRouter>(RouterDeps{*registry, *runner, prefs, *auth, *unity, *media, *screenshots, *ice, o.rtc, farm.get(),
             (dir / "plays").string(), (dir / "gaze").string(), false, "1.2.3"});
         broker = std::make_unique<WsBroker>(WsBrokerDeps{*registry, *runner, *streamer, play_log.get(), control, *audience, *input, *auth, epoch_ms, random_uuid});
         WebAccessPolicy access{o.loopback_policy, {}, {}, "127.0.0.1"};
@@ -114,7 +140,8 @@ struct Runner {
         server = std::make_unique<HttpServer>(io, *router, *broker, access, limits);
         port = server->listen("127.0.0.1", 0, "backend");
         second_port = server->listen("127.0.0.1", 0, "frontend");
-        thread = std::thread([this] { io.run(); });
+        take_child_signals(false);
+        thread = std::thread([this] { take_child_signals(true); io.run(); });
     }
     ~Runner() {
         boost::asio::post(io, [this] { server->stop(); play_log->shutdown(); runner->shutdown(); streamer->shutdown(); io.stop(); });
@@ -221,24 +248,49 @@ int main(int argc, char** argv) {
             const auto list = json(request(r.port, "GET", "/api/apps"));
             check(list["apps"].size() == 1 && list["apps"][0]["config"]["id"] == "demo" && !list["apps"][0]["config"].contains("run"), "redacted list");
             check(json(request(r.port, "GET", "/api/apps/demo"))["status"]["lifecycle"] == "idle", "detail");
-            check(request(r.port, "GET", "/api/apps/nope/status").body == R"({"error":"unknown app"})", "unknown");
+            check(request(r.port, "GET", "/api/apps/nope/status").body == R"({"ok":false,"error":"unknown_app","detail":"no app is registered as nope"})", "unknown");
             const auto build = json(request(r.port, "POST", "/api/apps/demo/build"));
             check(build["ok"] == true && build["buildId"].is_string(), "build started");
             const auto again = request(r.port, "POST", "/api/apps/demo/build");
-            check(again.status == 409 && json(again)["error"] == "build already running for demo", "409");
-            check(request(r.port, "POST", "/api/apps/demo/test").status == 409 && json(request(r.port, "POST", "/api/apps/demo/test"))["error"] == "app demo has no test command", "no test");
+            check(again.status == 409 && json(again)["error"] == "app_busy" && json(again)["detail"] == "build already running for demo", "409");
+            check(request(r.port, "POST", "/api/apps/demo/test").status == 409 && json(request(r.port, "POST", "/api/apps/demo/test"))["error"] == "not_configured", "no test");
             check(json(request(r.port, "POST", "/api/apps/demo/kill"))["ok"] == false, "no run to kill");
-            check(request(r.port, "POST", "/api/apps/demo/screenshot").status == 400, "no capture config");
-            check(request(r.port, "POST", "/api/apps/demo/rtc/offer", R"({"sdp":"v=0"})").status == 400, "offer needs capture or bridge");
-            check(request(r.port, "POST", "/api/apps/_/rtc/close", R"({})").body == R"({"error":"sessionId required"})", "close validation");
+            check(request(r.port, "POST", "/api/apps/demo/screenshot").status == 409, "no capture config");
+            check(request(r.port, "POST", "/api/apps/demo/rtc/offer", R"({"sdp":"v=0"})").status == 409, "offer needs capture or bridge");
+            check(request(r.port, "POST", "/api/apps/_/rtc/close", R"({})").body == R"({"ok":false,"error":"invalid_request","detail":"sessionId must be a non-empty string"})", "close validation");
+            const auto broken = request(r.port, "POST", "/api/apps/_/rtc/close", "nope");
+            check(broken.status == 400 && json(broken)["error"] == "invalid_json", "a broken body is the caller's mistake");
             check(json(request(r.port, "GET", "/api/apps/_/rtc/ice-servers"))["iceServers"][0]["urls"][0] == "stun:stun.cloudflare.com:3478", "ice servers");
             check(json(request(r.port, "GET", "/api/apps/_/rtc/diagnostic"))["sessions"].is_array(), "diagnostic");
+        }},
+        {"rtc-routes > every failure has its own status and word", [] {
+            FakeRtc rtc;
+            Options options;
+            options.bridge_screenshot = "not a png";
+            options.rtc = &rtc;
+            Runner r(options);
+            auto offer = [&](const std::string& body) { return request(r.port, "POST", "/api/apps/demo/rtc/offer", body); };
+            auto expect = [&](const auto& got, unsigned status, const std::string& code) {
+                check(got.status == status && json(got)["ok"] == false && json(got)["error"] == code, code + " " + std::to_string(got.status) + " " + got.body);
+            };
+            expect(offer("{"), 400, "invalid_json");
+            expect(offer("{}"), 400, "sdp_required");
+            rtc.next = RtcError{RtcError::Kind::invalid_offer, "invalid SDP offer"};
+            expect(offer(R"({"sdp":"v=0"})"), 400, "invalid_request");
+            rtc.next = RtcError{RtcError::Kind::limit_exceeded, "too many WebRTC sessions (32)"};
+            expect(offer(R"({"sdp":"v=0"})"), 503, "limit_exceeded");
+            rtc.next = RtcError{RtcError::Kind::media_failed, "ffmpeg is missing"};
+            expect(offer(R"({"sdp":"v=0"})"), 502, "media_failed");
+            rtc.next = RtcAnswer{"s1", "v=0", "answer", std::nullopt};
+            check(json(offer(R"({"sdp":"v=0"})"))["sessionId"] == "s1", "answered");
+            expect(request(r.port, "POST", "/api/apps/demo/screenshot"), 502, "capture_failed");
         }},
         {"settings-routes > GET / PUT with validation", [] {
             Runner r({});
             check(request(r.port, "GET", "/api/settings/stream").body == R"({"ok":true,"prefs":{}})", "empty");
             check(request(r.port, "PUT", "/api/settings/stream", R"({"maxWidth":640,"intervalSec":2})").body == R"({"ok":true,"prefs":{"intervalSec":2,"maxWidth":640}})", "set");
-            check(request(r.port, "PUT", "/api/settings/stream", "nope").body == R"({"ok":false,"error":"invalid JSON"})", "invalid JSON");
+            check(request(r.port, "PUT", "/api/settings/stream", "nope").body == R"({"ok":false,"error":"invalid_json","detail":"the request body is not valid JSON"})", "invalid JSON");
+            check(json(request(r.port, "PUT", "/api/settings/stream", "3"))["error"] == "invalid_request", "not an object");
             check(request(r.port, "PUT", "/api/settings/stream", R"({"intervalSec":61})").status == 400, "range");
             check(request(r.port, "PUT", "/api/settings/stream", R"({"intervalSec":null})").body == R"({"ok":true,"prefs":{"maxWidth":640}})", "clear");
         }},
@@ -252,8 +304,8 @@ int main(int argc, char** argv) {
         }},
         {"auth > token-required mode protects every API prefix, not health or the UI", [] {
             Runner r({AuthSettings{false, "", true}});
-            for (const auto* path : {"/api/apps", "/api/apps/demo", "/api/apps/x/unknown", "/api/settings/stream", "/api/unity/demo/status", "/api/playlogs", "/api/playlogs/demo/x"}) {
-                check(request(r.port, "GET", path).body == R"({"error":"unauthorized"})", std::string("401 for ") + path);
+            for (const auto* path : {"/api/apps", "/api/apps/demo", "/api/apps/x/unknown", "/api/settings/stream", "/api/video/encoder", "/api/unity/demo/status", "/api/playlogs", "/api/playlogs/demo/x"}) {
+                check(request(r.port, "GET", path).body == R"({"ok":false,"error":"unauthorized"})", std::string("401 for ") + path);
             }
             check(request(r.port, "GET", "/api/apps", {}, {{"authorization", "Bearer t"}}).status == 200, "token accepted");
             check(request(r.port, "GET", "/api/health").status == 200 && request(r.port, "GET", "/").status == 200, "open paths");
@@ -416,7 +468,7 @@ int main(int argc, char** argv) {
             fs::remove(r.dir / "state.json.pending");
             std::ofstream(r.dir / "state.json") << "private-corrupt-state";
             const auto failure = request(r.port, "GET", "/api/farm/devices", {}, {{"authorization", "Bearer alice"}});
-            check(failure.status == 503 && failure.body == R"({"error":"farm_storage_unavailable"})", "corrupt state hidden");
+            check(failure.status == 503 && failure.body == R"({"ok":false,"error":"farm_storage_unavailable"})", "corrupt state hidden");
         }},
     });
 }

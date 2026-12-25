@@ -38,4 +38,12 @@ std::optional<HttpTarget> parse_target(std::string_view target) {
     }
     return result;
 }
+unsigned error_status(std::string_view code) {
+    if (code == "forbidden") return 403;
+    if (code == "session_not_live") return 404;
+    if (code == "rate_limited") return 429;
+    if (code == "capacity") return 503;
+    if (code == "invalid_name" || code == "invalid_request") return 400;
+    return 401;
+}
 }

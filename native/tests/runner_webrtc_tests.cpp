@@ -457,12 +457,12 @@ int main(int argc, char** argv) {
             // Without its candidates the runner only learns the address of the lossy path below.
             const auto offer = without_candidates(std::string(*browser->localDescription()));
 
-            std::promise<std::variant<RtcAnswer, std::string>> answered;
-            asio::post(io, [&] { broker->create_session(app, offer, [&](std::variant<RtcAnswer, std::string> r) { answered.set_value(std::move(r)); }); });
+            std::promise<RtcResult> answered;
+            asio::post(io, [&] { broker->create_session(app, offer, [&](RtcResult r) { answered.set_value(std::move(r)); }); });
             auto future = answered.get_future();
             check(future.wait_for(std::chrono::seconds(10)) == std::future_status::ready, "answered");
             auto result = future.get();
-            if (auto* error = std::get_if<std::string>(&result)) throw std::runtime_error("session failed: " + *error);
+            if (auto* error = std::get_if<RtcError>(&result)) throw std::runtime_error("session failed: " + error->message);
             const auto& answer = std::get<RtcAnswer>(result);
             check(answer.type == "answer" && answer.sdp.find("H264/90000") != std::string::npos && answer.sdp.find("a=sendonly") != std::string::npos, "send-only H.264 answer");
             browser->setRemoteDescription(rtc::Description(path.redirect(answer.sdp), rtc::Description::Type::Answer));
@@ -529,12 +529,12 @@ int main(int argc, char** argv) {
             auto broker = make_webrtc_broker(io, ice, media, settings, [](const std::string&) { return std::optional<long long>(); });
             std::thread worker([&] { auto guard = asio::make_work_guard(io); io.run_for(std::chrono::seconds(30)); });
             Browser browser;
-            std::promise<std::variant<RtcAnswer, std::string>> answered;
-            asio::post(io, [&] { broker->create_session(app, browser.offer, [&](std::variant<RtcAnswer, std::string> r) { answered.set_value(std::move(r)); }); });
+            std::promise<RtcResult> answered;
+            asio::post(io, [&] { broker->create_session(app, browser.offer, [&](RtcResult r) { answered.set_value(std::move(r)); }); });
             auto future = answered.get_future();
             check(future.wait_for(std::chrono::seconds(15)) == std::future_status::ready, "answered");
             auto result = future.get();
-            if (auto* error = std::get_if<std::string>(&result)) throw std::runtime_error("session failed: " + *error);
+            if (auto* error = std::get_if<RtcError>(&result)) throw std::runtime_error("session failed: " + error->message);
             browser.pc->setRemoteDescription(rtc::Description(std::get<RtcAnswer>(result).sdp, rtc::Description::Type::Answer));
             const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(15);
             while (browser.rtp < 5 && std::chrono::steady_clock::now() < deadline) std::this_thread::sleep_for(std::chrono::milliseconds(50));

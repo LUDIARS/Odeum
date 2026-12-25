@@ -17,11 +17,29 @@ bool prefixed(const std::vector<std::string>& s, std::initializer_list<const cha
     return true;
 }
 
-ServerResponse unauthorized() { return ServerResponse::json(401, Json{{"error", "unauthorized"}}); }
+ServerResponse unauthorized() { return ServerResponse::error(401, "unauthorized"); }
+
+ServerResponse invalid_json() { return ServerResponse::error(400, "invalid_json", "the request body is not valid JSON"); }
+
+ServerResponse start_failure(const RunnerError& error) {
+    switch (error.kind()) {
+        case RunnerError::Kind::busy: return ServerResponse::error(409, "app_busy", error.what());
+        case RunnerError::Kind::not_configured: return ServerResponse::error(409, "not_configured", error.what());
+        case RunnerError::Kind::start_failed: break;
+    }
+    return ServerResponse::error(500, "start_failed", error.what());
+}
+
+ServerResponse rtc_failure(const RtcError& error) {
+    switch (error.kind) {
+        case RtcError::Kind::invalid_offer: return ServerResponse::error(400, "invalid_request", error.message);
+        case RtcError::Kind::limit_exceeded: return ServerResponse::error(503, "limit_exceeded", error.message);
+        case RtcError::Kind::media_failed: break;
+    }
+    return ServerResponse::error(502, "media_failed", error.message);
+}
 
 std::optional<Json> json_body(const ServerRequest& request) { return try_parse_json(request.body, http_body_limits); }
-
-std::string error_text(const std::exception& error) { return error.what(); }
 }
 
 void ApiRouter::authenticated(const ServerRequest& request, Reply reply, std::function<void(const VerifiedUser&)> next) {
@@ -42,8 +60,10 @@ void ApiRouter::handle(const ServerRequest& request, Reply reply) {
         return reply(ServerResponse::json(200, Json{{"ok", true}, {"status", "ok"}, {"service", "odeum-runner"}, {"version", deps_.service_version}, {"apps", deps_.registry.configs().size()}}));
     }
     if (get && request.path == "/api/video/encoder") {
-        const bool forced = deps_.encoder_env_set;
-        return deps_.media.encoder([reply, forced](Encoder e) { reply(ServerResponse::json(200, Json{{"encoder", encoder_name(e)}, {"forced", forced}})); });
+        return authenticated(request, reply, [this, reply](const VerifiedUser&) {
+            const bool forced = deps_.encoder_env_set;
+            deps_.media.encoder([reply, forced](Encoder e) { reply(ServerResponse::json(200, Json{{"encoder", encoder_name(e)}, {"forced", forced}})); });
+        });
     }
     auto guarded = [&](std::function<bool(const std::vector<std::string>&)> route) {
         authenticated(request, reply, [this, request, reply, s, route](const VerifiedUser&) {
@@ -86,7 +106,7 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     if (s.size() < 3) return false;
     const auto& id = s[2];
     const auto* config = deps_.registry.config(id);
-    auto unknown = [&] { reply(ServerResponse::json(404, Json{{"error", "unknown app"}})); };
+    auto unknown = [&] { reply(ServerResponse::error(404, "unknown_app", "no app is registered as " + id)); };
     if (get && s.size() == 3) {
         if (!config) { unknown(); return true; }
         reply(ServerResponse::json(200, Json{{"config", redact(*config)}, {"status", to_json(*deps_.registry.status(id))}}));
@@ -109,8 +129,10 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
                 const auto pid = deps_.runner.run_pid(id);
                 reply(ServerResponse::json(200, Json{{"ok", true}, {"runId", run_id}, {"pid", pid ? Json(*pid) : Json(nullptr)}}));
             }
+        } catch (const RunnerError& error) {
+            reply(start_failure(error));
         } catch (const std::exception& error) {
-            reply(ServerResponse::json(409, Json{{"ok", false}, {"error", error_text(error)}}));
+            reply(ServerResponse::error(500, "start_failed", error.what()));
         }
         return true;
     }
@@ -122,11 +144,11 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     if (s.size() == 4 && s[3] == "screenshot") {
         if (!config) { unknown(); return true; }
         if (!config->in_app_bridge && !config->capture) {
-            reply(ServerResponse::json(400, Json{{"error", "app has neither inAppBridge nor capture config"}}));
+            reply(ServerResponse::error(409, "not_configured", "app has neither inAppBridge nor capture config"));
             return true;
         }
         deps_.screenshots.capture(*config, [reply](PngResult result) {
-            if (!png_ok(result)) return reply(ServerResponse::json(500, Json{{"ok", false}, {"error", std::get<1>(result)}}));
+            if (!png_ok(result)) return reply(ServerResponse::error(502, "capture_failed", std::get<1>(result)));
             ServerResponse response{200, "image/png", std::move(std::get<0>(result)), {}};
             reply(std::move(response));
         });
@@ -135,16 +157,16 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     if (s.size() == 5 && s[3] == "rtc" && s[4] == "offer") {
         if (!config) { unknown(); return true; }
         if (!config->capture && !config->in_app_bridge) {
-            reply(ServerResponse::json(400, Json{{"error", "app has neither capture nor inAppBridge config"}}));
+            reply(ServerResponse::error(409, "not_configured", "app has neither capture nor inAppBridge config"));
             return true;
         }
         const auto body = json_body(request);
-        if (!body) { reply(ServerResponse::text(500, "Internal Server Error")); return true; }
+        if (!body) { reply(invalid_json()); return true; }
         const auto sdp = body->is_object() && body->contains("sdp") && (*body)["sdp"].is_string() ? (*body)["sdp"].get<std::string>() : std::string();
-        if (sdp.empty()) { reply(ServerResponse::json(400, Json{{"error", "sdp required"}})); return true; }
-        if (!deps_.rtc) { reply(ServerResponse::json(500, Json{{"ok", false}, {"error", "WebRTC is not available in this build"}})); return true; }
-        deps_.rtc->create_session(*config, sdp, [reply](std::variant<RtcAnswer, std::string> result) {
-            if (auto* message = std::get_if<std::string>(&result)) return reply(ServerResponse::json(500, Json{{"ok", false}, {"error", *message}}));
+        if (sdp.empty()) { reply(ServerResponse::error(400, "sdp_required", "sdp must be a non-empty string")); return true; }
+        if (!deps_.rtc) { reply(ServerResponse::error(502, "media_failed", "WebRTC is not available in this build")); return true; }
+        deps_.rtc->create_session(*config, sdp, [reply](RtcResult result) {
+            if (auto* error = std::get_if<RtcError>(&result)) return reply(rtc_failure(*error));
             const auto& answer = std::get<RtcAnswer>(result);
             Json out{{"ok", true}, {"sessionId", answer.session_id}, {"sdp", answer.sdp}, {"type", answer.type}};
             if (answer.audio_error) out["audioError"] = *answer.audio_error;
@@ -154,9 +176,9 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     }
     if (s.size() == 5 && s[3] == "rtc" && s[4] == "close") {
         const auto body = json_body(request);
-        if (!body) { reply(ServerResponse::text(500, "Internal Server Error")); return true; }
+        if (!body) { reply(invalid_json()); return true; }
         const auto session = body->is_object() && body->contains("sessionId") && (*body)["sessionId"].is_string() ? (*body)["sessionId"].get<std::string>() : std::string();
-        if (session.empty()) { reply(ServerResponse::json(400, Json{{"error", "sessionId required"}})); return true; }
+        if (session.empty()) { reply(ServerResponse::error(400, "invalid_request", "sessionId must be a non-empty string")); return true; }
         reply(ServerResponse::json(200, Json{{"ok", deps_.rtc && deps_.rtc->close_session(session)}}));
         return true;
     }
@@ -171,13 +193,17 @@ bool ApiRouter::settings(const ServerRequest& request, const std::vector<std::st
     }
     if (request.method != "PUT") return false;
     const auto body = json_body(request);
-    if (!body || body->is_null() || !(body->is_object() || body->is_array())) {
-        reply(ServerResponse::json(400, Json{{"ok", false}, {"error", "invalid JSON"}}));
+    if (!body) {
+        reply(invalid_json());
+        return true;
+    }
+    if (!(body->is_object() || body->is_array())) {
+        reply(ServerResponse::error(400, "invalid_request", "the request body must be an object"));
         return true;
     }
     auto patch = parse_stream_prefs_patch(*body);
     if (auto* message = std::get_if<std::string>(&patch)) {
-        reply(ServerResponse::json(400, Json{{"ok", false}, {"error", *message}}));
+        reply(ServerResponse::error(400, "invalid_request", *message));
         return true;
     }
     deps_.prefs.apply(std::get<StreamPrefsPatch>(patch));
@@ -197,7 +223,7 @@ bool ApiRouter::playlogs(const ServerRequest& request, const std::vector<std::st
     }
     if (s.size() == 4) {
         const auto body = read_play_log(deps_.playlog_dir, s[2], s[3]);
-        if (!body) reply(ServerResponse::json(404, Json{{"error", "not found"}}));
+        if (!body) reply(ServerResponse::error(404, "not_found", "no such play log"));
         else reply(ServerResponse{200, "application/x-ndjson; charset=utf-8", *body, {}});
         return true;
     }
@@ -211,10 +237,10 @@ bool ApiRouter::farm(const ServerRequest& request, const std::vector<std::string
         try {
             action();
         } catch (const FarmError& error) {
-            reply(ServerResponse::json(error.status(), Json{{"error", error.code()}}));
+            reply(ServerResponse::error(error.status(), error.code()));
         } catch (const std::exception&) {
             log::error("device-farm", "device farm operation failed");
-            reply(ServerResponse::json(503, Json{{"error", "farm_storage_unavailable"}}));
+            reply(ServerResponse::error(503, "farm_storage_unavailable"));
         }
     };
     auto body = [text = request.body]() {
@@ -225,7 +251,7 @@ bool ApiRouter::farm(const ServerRequest& request, const std::vector<std::string
     if (request.method == "POST" && s.size() == 5 && s[2] == "hosts" && s[4] == "report") {
         const auto host_id = s[3];
         if (!farm.host_auth->verify(host_id, request.header("authorization").value_or(""))) {
-            reply(ServerResponse::json(401, Json{{"error", "unauthorized_host"}}));
+            reply(ServerResponse::error(401, "unauthorized_host"));
             return true;
         }
         guard([&] { reply(ServerResponse::json(200, Json{{"devices", farm.pool->report(host_id, parse_host_report(body()))}})); });

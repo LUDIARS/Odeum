@@ -64,7 +64,7 @@ export function createSettingsPanel({ apiFetch }) {
             const res = await apiFetch("/settings/stream", { method: "PUT", body: JSON.stringify(patch) });
             const body = await res.json().catch(() => ({}));
             if (!res.ok || body.ok === false) {
-                setStatus(`save failed: ${body.error ?? `HTTP ${res.status}`}`, "err");
+                setStatus(`save failed: ${body.detail ?? body.error ?? `HTTP ${res.status}`}`, "err");
                 return;
             }
             currentEl.textContent = JSON.stringify(body.prefs ?? {}, null, 2);

@@ -10,7 +10,11 @@
 namespace odeum::runner {
 class RunnerError : public std::runtime_error {
 public:
-    using std::runtime_error::runtime_error;
+    enum class Kind { busy, not_configured, start_failed };
+    RunnerError(Kind kind, const std::string& message) : std::runtime_error(message), kind_(kind) {}
+    Kind kind() const noexcept { return kind_; }
+private:
+    Kind kind_;
 };
 
 // "foo.exe" with cwd "build" -> "<runner dir>/build/foo.exe" (path.resolve): bare .exe/.bat/.cmd/.com

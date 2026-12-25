@@ -218,7 +218,7 @@ export function createStreamView({ elements, apiFetch, log, onLiveChange = () =>
         const res = await apiFetch(`/apps/${encodeURIComponent(app.id)}/screenshot`, { method: "POST" });
         if (!res.ok) {
             const body = await res.json().catch(() => ({}));
-            log(`[snapshot] HTTP ${res.status} ${body.error ?? ""}`, true);
+            log(`[snapshot] HTTP ${res.status} ${body.detail ?? body.error ?? ""}`, true);
             return;
         }
         const blob = await res.blob();

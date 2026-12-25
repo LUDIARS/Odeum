@@ -60,7 +60,7 @@ export async function connectWebRTC({ appId, videoEl, apiFetch, onLog, onState, 
     const json = await res.json();
     if (!res.ok || json.ok === false) {
         try { pc.close(); } catch { /* ignore */ }
-        throw new Error(json.error ?? `HTTP ${res.status}`);
+        throw new Error(json.detail ?? json.error ?? `HTTP ${res.status}`);
     }
     await pc.setRemoteDescription({ sdp: json.sdp, type: json.type ?? "answer" });
     onLog?.(`session ${json.sessionId} established`);

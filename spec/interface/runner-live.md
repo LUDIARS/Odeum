@@ -118,12 +118,10 @@ runner から届く知らせ:
 
 | 状態 | `error` | 条件 |
 |---|---|---|
-| 400 | `invalid_json`、`sdp_required` | 要求の誤り |
+| 400 | `invalid_json`、`sdp_required`、`invalid_request` (`sdp` を読めない、H.264 が無い) | 要求の誤り |
 | 409 | `not_configured` | 映像の設定が無い |
 | 502 | `media_failed` | 送り手を始められない |
 | 503 | `limit_exceeded` | 33 本目 |
-
-現物との差: 壊れた JSON は 500 の平文、映像の設定が無いときは 400、上限と送り手の失敗は 500 になる。
 
 | 入力・状況 | 期待結果 |
 |---|---|

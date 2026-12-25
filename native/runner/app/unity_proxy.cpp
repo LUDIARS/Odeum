@@ -1,5 +1,6 @@
 // Domain: remote-runner
 #include "unity_proxy.hpp"
+#include "../core/text.hpp"
 #include <cmath>
 #include <cstdlib>
 #include <limits>
@@ -25,6 +26,21 @@ double js_to_number(std::string_view raw) {
 
 namespace {
 std::string query_number(double v) { return js_number(v).dump(); }
+
+ServerResponse bridge_failure(unsigned status, const char* bridge, const char* code, const std::string& detail) {
+    Json body{{"ok", false}, {"bridge", bridge}, {"error", code}};
+    if (!detail.empty()) body["detail"] = detail;
+    return ServerResponse::json(status, body);
+}
+
+// The bridge answers {"error": "..."}; anything else is passed on as text.
+std::string bridge_detail(const std::string& body) {
+    const auto parsed = try_parse_json(body, http_body_limits);
+    if (parsed && parsed->is_object()) {
+        if (const auto it = parsed->find("error"); it != parsed->end() && it->is_string()) return it->get<std::string>();
+    }
+    return utf16_prefix(sanitize_utf8(body), 1000);
+}
 }
 
 UnityProxy::UnityProxy(const AppsRegistry& registry, ControlLease& lease, ClientFactory factory)
@@ -33,7 +49,7 @@ UnityProxy::UnityProxy(const AppsRegistry& registry, ControlLease& lease, Client
 void UnityProxy::proxy(const std::string& app_id, Call call, Reply reply) {
     const auto target = resolve_bridge_target(registry_.configs(), app_id);
     if (!target) {
-        return reply(ServerResponse::json(404, Json{{"error", "unknown app or no unity bridge configured"}, {"appId", app_id.empty() ? Json(nullptr) : Json(app_id)}}));
+        return reply(ServerResponse::error(404, "unknown_app", "unknown app or no unity bridge configured"));
     }
     auto client = factory_(*target);
     call(*client, [client, reply](UnityResult result) {
@@ -41,12 +57,13 @@ void UnityProxy::proxy(const std::string& app_id, Call call, Reply reply) {
         const auto& error = std::get<UnityBridgeError>(result);
         switch (error.kind) {
             case UnityBridgeError::Kind::unreachable:
-                return reply(ServerResponse::json(200, Json{{"bridge", "down"}, {"error", error.message}}));
+                return reply(bridge_failure(200, "down", "bridge_down", error.message));
             case UnityBridgeError::Kind::http:
-                // 504: the bridge waits for Unity's main thread; it is alive, so "busy".
-                return reply(ServerResponse::json(error.status, Json{{"bridge", error.status == 504 ? "busy" : "up"}, {"error", error.body}}));
+                // The bridge is alive but Unity's main thread did not answer: 503 from the bridge, 504 from older ones.
+                if (error.status == 503 || error.status == 504) return reply(bridge_failure(error.status, "busy", "bridge_busy", bridge_detail(error.body)));
+                return reply(bridge_failure(error.status, "up", "bridge_error", bridge_detail(error.body)));
             case UnityBridgeError::Kind::invalid_json:
-                return reply(ServerResponse::text(500, "Internal Server Error"));
+                return reply(bridge_failure(502, "up", "bridge_error", error.message));
         }
     });
 }
@@ -92,11 +109,18 @@ bool UnityProxy::handle(const ServerRequest& request, const std::string& app_id,
     // Operations are refused for spectators (another connection holds the app).
     const auto client_id = request.header("x-custos-client");
     if (!lease_.may_operate(app_id, client_id)) {
-        reply(ServerResponse::json(409, Json{{"ok", false}, {"error", "spectating: another user is playing this app"}}));
+        reply(ServerResponse::error(409, "spectating", "another user is playing this app"));
         return true;
     }
     auto wrap = [](Json data) {
-        return [data](UnityResult result) -> UnityResult { return std::holds_alternative<Json>(result) ? UnityResult(data) : result; };
+        return [data](UnityResult result) -> UnityResult {
+            const auto* answer = std::get_if<Json>(&result);
+            if (!answer) return result;
+            Json out = data;
+            // true: Unity took the request but has not started it yet.
+            if (answer->is_object()) if (const auto it = answer->find("queued"); it != answer->end() && it->is_boolean()) out["queued"] = *it;
+            return out;
+        };
     };
     if (action == "compile") {
         proxy(app_id, [wrap](UnityBridgeClient& c, auto done) { c.request_compile([done, w = wrap(Json{{"requested", true}})](UnityResult r) { done(w(std::move(r))); }); }, reply);
