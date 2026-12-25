@@ -199,6 +199,20 @@ with ASan, UBSan and `float-cast-overflow` on every target. An uncaught exceptio
 Not covered by an entry: HTTP and WebSocket framing (Boost.Beast), ICE / DTLS / SRTP (libdatachannel), Opus and the
 operating systems' video decoders. These are third-party readers; Odeum's own limits sit in front of them.
 
+## Test base {#SPEC-ODEUM-NATIVE-REVIEW-TEST-BASE}
+
+The native tests stay on Odeum's own helpers: `native/tests/check.hpp` (`run`, `check`, `rejects`) and, for the named
+cases of the runner, `native/tests/runner_check.hpp` (`run_all`). They are not moved to Ergo's mini-gtest, the framework
+AIFormat RULE_CODE_CPP §C3.1 names for Ergo and the repositories that take Ergo in. Odeum is on the other side: Ergo adds
+`native/` with `add_subdirectory` (`ERGO_ODEUM_SOURCE_DIR`, for Ergo Studio's remote play), so linking `ergo_gtest_main`
+here would make the two repositories depend on each other. That is the case §C3.1 exempts Pictor for, and Odeum follows
+the same terms: one base of its own, no second framework (GoogleTest, Catch2 and doctest stay out).
+
+`cpp-rules.json` records this for the rule table: §C3.1, and §C3.2 because each test calls the base from its own `main`.
+Turning §C3.1 off also stops the table from reporting a new framework, so a review has to refuse one. New tests are still
+registered through the lists in `native/tests/CMakeLists.txt` and `runner_tests.cmake`. Revisit this when Ergo's test
+target becomes available without Ergo.
+
 ## Registered native tests {#SPEC-ODEUM-NATIVE-REVIEW-TESTS}
 
 Because `.augur/tests.jsonl` exists, Revisor runs only the registered preparation cases
