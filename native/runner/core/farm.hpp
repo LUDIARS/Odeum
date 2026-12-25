@@ -84,6 +84,12 @@ public:
     Json acquire(const std::string& device_id, const std::string& owner_id, long long ttl_sec);
     Json renew(const std::string& device_id, const std::string& owner_id, const std::string& lease_id, long long ttl_sec);
     Json release(const std::string& device_id, const std::string& owner_id, const std::string& lease_id);
+    // Throws FarmError unless `owner_id` holds the live lease `lease_id` of the device.
+    void check_lease(const std::string& device_id, const std::string& owner_id, const std::string& lease_id);
+    // True while somebody other than `owner_id` holds a live lease of the device.
+    bool leased_to_another(const std::string& device_id, const std::string& owner_id);
+    // The registered device with this platform and serial; nullopt when the farm does not manage it.
+    std::optional<std::string> device_id(std::string_view platform, std::string_view serial) const;
     const FarmConfig& config() const { return config_; }
 private:
     FarmConfig config_;

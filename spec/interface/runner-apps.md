@@ -35,7 +35,7 @@ runner の全部の口 ([映像と操作](runner-live.md)、[Unity](runner-unity
 | 400 | `invalid_json`、`invalid_request` | 不可 |
 | 401 | `unauthorized` | 証明を取り直してから |
 | 404 | `unknown_app`、`not_found` | 不可 |
-| 409 | `app_busy`、`spectating`、`not_configured` | 状態が変わってから |
+| 409 | `app_busy`、`spectating`、`not_configured`、`lease_required` | 状態が変わってから |
 | 500 | `start_failed` (登録したコマンドを始められない) | 設定を直してから |
 | 502 | `capture_failed`、`media_failed` | 可 |
 | 503 | `limit_exceeded`、`too_many_sessions` | 可 |
@@ -202,11 +202,20 @@ app-session
 | 変わること | 合格と不合格、どの頼みの終わりかが分かる。ビルドとテストも取り消せる |
 | 並べて動かす間 | ページが新しい口へ移るまで、今の三つと WebSocket の知らせを残す |
 
-**現物との差 (2026-12-25)**
+### 取り消しと上限
 
 - ビルドとテストは、[`app.operation.cancel`](#appoperationcancel) で取り消せる。上限の時間は、登録に `timeoutSec` が無ければ 30 分。
   `0` と書くと上限なし。アプリの実行には既定の上限が無い。
-- ビルド、実行、テスト、停止は、操作権と端末の貸し出しを見ない。
+
+### 操作権と端末の確かめ
+
+`build`、`run`、`test`、取り消し、[`kill`](#appprocessstop) は、アプリを変える前に次を確かめる。
+
+- ほかの接続が操作権を持っていれば、409 `spectating`。自分の接続の番号 (`welcome` の `clientId`) を `x-custos-client` に付ける。
+  誰も操作していなければ、付けなくても通る。
+- 貸し出しを開いた runner で、`capture.androidSerial` が登録した端末のアプリは、`run` と `test` に `{ leaseId }` が要る。無ければ 409
+  `lease_required`、ほかの人の貸し出しなら 403 `lease_owner_mismatch`、期限切れなら 409 `stale_lease`。
+- その端末で動く物を止める口は `leaseId` が要らない。ほかの人が借りている間だけ、409 `device_unavailable` で断る。
 
 ## app.process.stop
 

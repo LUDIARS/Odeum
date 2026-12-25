@@ -65,8 +65,9 @@ Custos は複数人が同時に操作することを想定しない。app ごと
 
 - **player**: 最初に入力 (`key` / `click` / `pointer` / `button`) を送った接続。入力を送った時点でサーバーが操作権を渡す。
 - **spectator (観戦)**: 他の接続が player の間の接続。映像・ログは見られるが、入力は WS で捨てられ、Unity の状態を変える
-  REST (`compile` / `refresh` / `play` / `stop` / `publish-capture`) は 409 になる (`src/routes/control-guard.ts`)。
-- **free**: 誰も操作していない。最初に操作した接続が player になる。Unity の REST は誰でも通る。
+  REST (`compile` / `refresh` / `play` / `stop` / `publish-capture`) と、アプリのビルド、実行、テスト、停止は 409 になる。
+  ページのボタンも押せなくなる。
+- **free**: 誰も操作していない。最初に操作した接続が player になる。REST は誰でも通る。
 - 操作権は player が unsubscribe する (app を切り替える)、切断するで解放される。`control { want: false }` も受け付ける
   (画面から手放す操作は今は置いていない)。
   奪う手段は持たない (観戦者は player が手放すのを待つ)。
