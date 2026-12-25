@@ -113,7 +113,7 @@ int serve() {
         rtc = make_webrtc_broker(io, ice, media, settings, [&runner](const std::string& id) { return runner.run_pid(id); });
 #endif
         UnityProxy unity(registry, control, [&io](const BridgeTarget& t) { return std::make_shared<UnityBridgeClient>(io, BridgeEndpoint{t.host, t.port}); });
-        ApiRouter router(RouterDeps{registry, runner, prefs, auth, unity, media, *screenshots, ice, rtc.get(), farm.get(), settings.playlog_dir,
+        ApiRouter router(RouterDeps{registry, runner, control, prefs, auth, unity, media, *screenshots, ice, rtc.get(), farm.get(), settings.playlog_dir,
             settings.gaze_assets_dir, env("CUSTOS_VIDEO_ENCODER").value_or("") != "", settings.service_version});
         WsBroker broker(WsBrokerDeps{registry, runner, streamer, &play_log, control, audience, input, auth, epoch_ms, random_uuid});
         runner.on_exit([&](const std::string& app_id, RunnerKind kind, const std::string&, const ExitStatus&) {

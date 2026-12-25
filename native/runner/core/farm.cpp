@@ -390,4 +390,23 @@ Json DevicePool::release(const std::string& device_id, const std::string& owner_
         return view(definition(device_id), current);
     });
 }
+
+void DevicePool::check_lease(const std::string& device_id, const std::string& owner_id, const std::string& lease_id) {
+    change([&](FarmState& state, long long) {
+        owned_lease(require(state, device_id), owner_id, lease_id);
+        return Json(nullptr);
+    });
+}
+
+bool DevicePool::leased_to_another(const std::string& device_id, const std::string& owner_id) {
+    return change([&](FarmState& state, long long) {
+        const auto& current = require(state, device_id);
+        return Json(current.lease && current.lease->owner_id != owner_id);
+    }).get<bool>();
+}
+
+std::optional<std::string> DevicePool::device_id(std::string_view platform, std::string_view serial) const {
+    for (const auto& d : config_.devices) if (d.platform == platform && d.serial == serial) return d.id;
+    return std::nullopt;
+}
 }

@@ -65,12 +65,16 @@ void ApiRouter::handle(const ServerRequest& request, Reply reply) {
             deps_.media.encoder([reply, forced](Encoder e) { reply(ServerResponse::json(200, Json{{"encoder", encoder_name(e)}, {"forced", forced}})); });
         });
     }
+    if (prefixed(s, {"api", "apps"})) {
+        return authenticated(request, reply, [this, request, reply, s](const VerifiedUser& user) {
+            if (!apps(request, s, user, reply)) serve_static(request, reply);
+        });
+    }
     auto guarded = [&](std::function<bool(const std::vector<std::string>&)> route) {
         authenticated(request, reply, [this, request, reply, s, route](const VerifiedUser&) {
             if (!route(s)) serve_static(request, reply);
         });
     };
-    if (prefixed(s, {"api", "apps"})) return guarded([this, request, reply](const std::vector<std::string>& seg) { return apps(request, seg, reply); });
     if (prefixed(s, {"api", "settings"})) return guarded([this, request, reply](const std::vector<std::string>& seg) { return settings(request, seg, reply); });
     if (prefixed(s, {"api", "unity"})) {
         return guarded([this, request, reply](const std::vector<std::string>& seg) {
@@ -82,7 +86,34 @@ void ApiRouter::handle(const ServerRequest& request, Reply reply) {
     serve_static(request, reply);
 }
 
-bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string>& s, Reply reply) {
+std::optional<ServerResponse> ApiRouter::refusal(const ServerRequest& request, const AppConfig& app, const VerifiedUser& user, Use use) {
+    if (!deps_.control.may_operate(app.id, request.header("x-custos-client"))) {
+        return ServerResponse::error(409, "spectating", "another user is playing this app");
+    }
+    if (use == Use::process || !deps_.farm || !app.capture || !app.capture->android_serial) return std::nullopt;
+    auto& pool = *deps_.farm->pool;
+    const auto device = pool.device_id("android", *app.capture->android_serial);
+    if (!device) return std::nullopt;  // a device the farm does not manage
+    try {
+        if (use == Use::stop_on_device) {
+            // Whoever may use the device may stop what was left on it, also after the lease has ended.
+            if (!pool.leased_to_another(*device, user.id)) return std::nullopt;
+            return ServerResponse::error(409, "device_unavailable", "another user has reserved " + *device);
+        }
+        const auto body = json_body(request);
+        const auto lease = body && body->is_object() ? body->value("leaseId", Json()) : Json();
+        if (!lease.is_string()) return ServerResponse::error(409, "lease_required", "reserve " + *device + " and pass its leaseId");
+        pool.check_lease(*device, user.id, lease.get<std::string>());
+    } catch (const FarmError& error) {
+        return ServerResponse::error(error.status(), error.code());
+    } catch (const std::exception&) {
+        log::error("device-farm", "device farm operation failed");
+        return ServerResponse::error(503, "farm_storage_unavailable");
+    }
+    return std::nullopt;
+}
+
+bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string>& s, const VerifiedUser& user, Reply reply) {
     const bool get = request.method == "GET" || request.method == "HEAD";
     const bool post = request.method == "POST";
     // /api/apps
@@ -121,6 +152,10 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     if (!post) return false;
     if (s.size() == 4 && (s[3] == "build" || s[3] == "run" || s[3] == "test")) {
         if (!config) { unknown(); return true; }
+        if (auto refused = refusal(request, *config, user, s[3] == "build" ? Use::process : Use::start_on_device)) {
+            reply(std::move(*refused));
+            return true;
+        }
         try {
             if (s[3] == "build") reply(ServerResponse::json(200, Json{{"ok", true}, {"buildId", deps_.runner.start_build(*config)}}));
             else if (s[3] == "test") reply(ServerResponse::json(200, Json{{"ok", true}, {"testId", deps_.runner.start_test(*config)}}));
@@ -139,6 +174,10 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     // What runs is told by `ops` in the status; the result of a stopped one is "cancelled".
     if (s.size() == 5 && s[4] == "cancel" && (s[3] == "build" || s[3] == "test")) {
         if (!config) { unknown(); return true; }
+        if (auto refused = refusal(request, *config, user, s[3] == "build" ? Use::process : Use::stop_on_device)) {
+            reply(std::move(*refused));
+            return true;
+        }
         std::optional<std::string> op_id;
         if (!request.body.empty()) {
             const auto body = json_body(request);
@@ -155,6 +194,10 @@ bool ApiRouter::apps(const ServerRequest& request, const std::vector<std::string
     }
     if (s.size() == 4 && s[3] == "kill") {
         if (!config) { unknown(); return true; }
+        if (auto refused = refusal(request, *config, user, Use::stop_on_device)) {
+            reply(std::move(*refused));
+            return true;
+        }
         reply(ServerResponse::json(200, Json{{"ok", deps_.runner.kill(id)}}));
         return true;
     }

@@ -121,6 +121,7 @@ const control = createControlState({
         if (!operable) pad.releaseAll();
         playInput.onRoleChanged();
         unityPanel.setOperable(operable);
+        updateActionButtons();
         updateEyeTracking();
     },
 });
@@ -286,7 +287,8 @@ function isGameStopped() {
 
 function updateActionButtons() {
     const cfg = state.config;
-    const has = Boolean(cfg);
+    // 観戦中はサーバーが 409 で断る (spec/interface/runner-apps.md)。
+    const has = Boolean(cfg) && control.canOperate();
     // BOOT は build が無い app でも押せる (その場合は run に直行)。
     btnBuild.disabled = !has;
     btnRun.disabled = !has;

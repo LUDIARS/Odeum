@@ -6,6 +6,7 @@
 #include "../adapters/cernere_client.hpp"
 #include "../adapters/ice_provider.hpp"
 #include "../adapters/media_tools.hpp"
+#include "../core/control_lease.hpp"
 #include "../core/farm.hpp"
 #include "../core/farm_host_auth.hpp"
 #include "apps_runner.hpp"
@@ -24,6 +25,7 @@ struct FarmRuntime {
 struct RouterDeps {
     AppsRegistry& registry;
     AppsRunner& runner;
+    ControlLease& control;
     RuntimeStreamPrefs& prefs;
     CernereAuth& auth;
     UnityProxy& unity;
@@ -45,7 +47,10 @@ public:
 private:
     RouterDeps deps_;
     void authenticated(const ServerRequest& request, Reply reply, std::function<void(const VerifiedUser&)> next);
-    bool apps(const ServerRequest& request, const std::vector<std::string>& s, Reply reply);
+    bool apps(const ServerRequest& request, const std::vector<std::string>& s, const VerifiedUser& user, Reply reply);
+    enum class Use { process, start_on_device, stop_on_device };
+    // Why this caller may not change the app now: somebody else plays it, or its device is not theirs.
+    std::optional<ServerResponse> refusal(const ServerRequest& request, const AppConfig& app, const VerifiedUser& user, Use use);
     bool settings(const ServerRequest& request, const std::vector<std::string>& s, Reply reply);
     bool playlogs(const ServerRequest& request, const std::vector<std::string>& s, Reply reply);
     bool farm(const ServerRequest& request, const std::vector<std::string>& s, Reply reply);

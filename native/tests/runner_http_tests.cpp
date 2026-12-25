@@ -56,6 +56,7 @@ struct Options {
     std::size_t droppable_queue_bytes = ServerLimits{}.ws_droppable_queue_bytes;
     std::string bridge_screenshot{};  // the demo app gets an in-app bridge that returns this
     RtcService* rtc = nullptr;
+    std::string android_serial{};  // the demo app runs on this device
 };
 
 struct Runner {
@@ -108,6 +109,11 @@ struct Runner {
             config["inAppBridge"] = Json{{"kind", "ergo"}, {"port", bridge->port()}};
             apps = parse_apps_config(Json{{"apps", Json::array({config})}});
         }
+        if (!o.android_serial.empty()) {
+            auto config = to_json(apps.apps.at(0));
+            config["capture"] = Json{{"type", "android"}, {"androidSerial", o.android_serial}};
+            apps = parse_apps_config(Json{{"apps", Json::array({config})}});
+        }
         registry = std::make_unique<AppsRegistry>(apps.apps, epoch_ms);
         runner = std::make_unique<AppsRunner>(io, *registry, [this](const ProcessSpec& s, ChildProcess::Handlers h) { return ChildProcess::spawn(io, s, std::move(h)); }, random_uuid);
         auth = std::make_unique<CernereAuth>(io, o.auth, epoch_ms);
@@ -130,7 +136,7 @@ struct Runner {
             farm->store = std::make_unique<FileFarmStore>((dir / "state.json").string());
             farm->pool = std::make_unique<DevicePool>(std::move(config), *farm->store, epoch_ms, random_uuid);
         }
-        router = std::make_unique<ApiRouter>(RouterDeps{*registry, *runner, prefs, *auth, *unity, *media, *screenshots, *ice, o.rtc, farm.get(),
+        router = std::make_unique<ApiRouter>(RouterDeps{*registry, *runner, control, prefs, *auth, *unity, *media, *screenshots, *ice, o.rtc, farm.get(),
             (dir / "plays").string(), (dir / "gaze").string(), false, "1.2.3"});
         broker = std::make_unique<WsBroker>(WsBrokerDeps{*registry, *runner, *streamer, play_log.get(), control, *audience, *input, *auth, epoch_ms, random_uuid});
         WebAccessPolicy access{o.loopback_policy, {}, {}, "127.0.0.1"};
@@ -358,7 +364,7 @@ int main(int argc, char** argv) {
             check(spectator.until("control")["role"] == "spectator", "others become spectators");
             spectator.send(R"({"type":"control","appId":"demo","want":true})");
             check(spectator.until("control")["role"] == "spectator", "lease is not stolen");
-            const auto run_id = json(request(r.port, "POST", "/api/apps/demo/run", "", {}))["runId"];
+            const auto run_id = json(request(r.port, "POST", "/api/apps/demo/run", "", {{"x-custos-client", welcome["clientId"].get<std::string>()}}))["runId"];
             const auto log_line = player.until("log");
             check(log_line.value("text", "") == "hi" && log_line["opId"] == run_id, "log line: " + log_line.dump());
             const auto exit = player.until("exit");
@@ -462,6 +468,49 @@ int main(int argc, char** argv) {
             check(request(r.port, "POST", "/api/farm/devices/pixel/lease/release", R"({"leaseId":")" + lease + "\"}", {{"authorization", "Bearer bob"}}).status == 403, "not the owner");
             const auto released = request(r.port, "POST", "/api/farm/devices/pixel/lease/release", R"({"leaseId":")" + lease + "\"}", {{"authorization", "Bearer alice"}});
             check(json(released)["availability"] == "cleanup", "released");
+        }},
+        {"control > only the player builds, runs, tests and stops while somebody plays", [] {
+            Runner r({});
+            WsClient player(r.port);
+            const auto id = player.next()["clientId"].get<std::string>();
+            player.send(R"({"type":"subscribe","appId":"demo"})");
+            player.until("control");
+            player.send(R"({"type":"control","appId":"demo","want":true})");
+            check(player.until("control")["role"] == "player", "holds the app");
+            for (const auto* path : {"build", "run", "test", "kill", "build/cancel", "test/cancel"}) {
+                for (const auto& headers : {std::vector<std::pair<std::string, std::string>>{}, {{"x-custos-client", "somebody-else"}}}) {
+                    const auto refused = request(r.port, "POST", std::string("/api/apps/demo/") + path, {}, headers);
+                    check(refused.status == 409 && json(refused)["error"] == "spectating", std::string("refused ") + path + " " + refused.body);
+                }
+            }
+            check(request(r.port, "POST", "/api/apps/demo/build", {}, {{"x-custos-client", id}}).status == 200, "the player builds");
+            check(json(request(r.port, "POST", "/api/apps/demo/build/cancel", {}, {{"x-custos-client", id}}))["ok"] == true, "the player cancels");
+            player.send(R"({"type":"control","appId":"demo","want":false})");
+            check(player.until("control")["role"] == "free", "given back");
+            check(request(r.port, "POST", "/api/apps/demo/kill").status == 200, "free again");
+        }},
+        {"farm > an app on a farm device runs only for the holder of its lease", [] {
+            Options o{AuthSettings{false, "", true}, true};
+            o.android_serial = "a";
+            Runner r(o);
+            const std::vector<std::pair<std::string, std::string>> alice{{"authorization", "Bearer alice"}}, bob{{"authorization", "Bearer bob"}};
+            auto post = [&](const std::string& path, const std::string& body, const auto& who) { return request(r.port, "POST", path, body, who); };
+            auto refused = [&](const auto& got, unsigned status, const std::string& code) { check(got.status == status && json(got)["error"] == code, code + " " + got.body); };
+            check(post("/api/apps/demo/build", "", bob).status == 200, "a build does not touch the device");
+            refused(post("/api/apps/demo/run", "", alice), 409, "lease_required");
+            refused(post("/api/apps/demo/run", R"({"leaseId":"00000000-0000-4000-8000-000000000000"})", alice), 409, "stale_lease");
+            const auto report = json(post("/api/farm/hosts/host/report", R"({"devices":[{"id":"pixel","connected":true}]})", std::vector<std::pair<std::string, std::string>>{{"authorization", "Bearer " + r.farm_token}}));
+            post("/api/farm/hosts/host/report", Json{{"devices", {{{"id", "pixel"}, {"connected", true}, {"readyGeneration", report["devices"][0]["generation"]}}}}}.dump(),
+                std::vector<std::pair<std::string, std::string>>{{"authorization", "Bearer " + r.farm_token}});
+            const auto lease = json(post("/api/farm/devices/pixel/lease", R"({"ttlSec":60})", alice));
+            const auto body = Json{{"leaseId", lease["lease"]["id"]}}.dump();
+            refused(post("/api/apps/demo/run", body, bob), 403, "lease_owner_mismatch");
+            refused(post("/api/apps/demo/kill", "", bob), 409, "device_unavailable");
+            check(post("/api/apps/demo/run", body, alice).status == 200, "alice runs");
+            check(post("/api/apps/demo/kill", "", alice).status == 200, "alice stops");
+            post("/api/farm/devices/pixel/lease/release", body, alice);
+            refused(post("/api/apps/demo/run", body, alice), 409, "stale_lease");
+            check(post("/api/apps/demo/kill", "", bob).status == 200, "what is left on a returned device can be stopped");
         }},
         {"farm-routes > bad client JSON is 400; corrupt persisted JSON is 503 without exposing its contents; pending write is 503", [] {
             Runner r({AuthSettings{false, "", false}, true});
