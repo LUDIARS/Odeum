@@ -79,12 +79,25 @@ runner の全部の口 ([映像と操作](runner-live.md)、[Unity](runner-unity
 - `config` は画面に要る物だけ (`id`、`name`、`description`、`target`、`hasBuild`、`hasTest`、`hasUnityBridge`、`hasVideo`、`hasAudio`、
   `capture`、`input`、`playLog`)。コマンドの文、フォルダ、環境変数は返さない。
 - `status.lifecycle` は `idle`、`building`、`built`、`running`、`stopped`、`crashed`、`killed`、`testing`。知らない語は「不明」として扱う。
+  ビルド、実行、テストは同時に動けるので、動いている物のうち、実行、テスト、ビルドの順で先の一つを示す。`pid` も同じ物の番号。
+- `status.ops` は `{ build, run, test }`。それぞれ最後の 1 回の結果で、まだ一度も始めていなければ `null`。runner を起動し直すと消える。
 
-現物との差: 状態の欄が一つしか無い。ビルド、実行、テストは同時に動けるので、実行中にテストが終わると、動いているのに `idle` になる。
+| `ops` の項目 | 型 | 中身 |
+|---|---|---|
+| `id` | Id | 始めたときに返した `buildId`、`runId`、`testId` |
+| `state` | 文字列 | `running`、`succeeded` (終了コード 0)、`failed`、`cancelled` (止めた)、`timed_out` (上限の時間を過ぎた) |
+| `exitCode` | 整数、`null` | 終わるまでと、信号で終わったときは `null` |
+| `signal` | 文字列、`null` | 信号で終わったときの名前 (POSIX) |
+| `startedAt`、`finishedAt` | 時刻 (ミリ秒) | `finishedAt` は終わるまで `null` |
+
+`lastExitCode`、`lastBuildId`、`lastRunId`、`lastTestId` は、今のページのために残す。合否は `ops` で見る。
 
 | 入力・状況 | 期待結果 |
 |---|---|
 | 登録したアプリ | 200。`config` にコマンドの文が無い |
+| 合格したテストと不合格のテスト | `ops.test.state` が `succeeded` と `failed` に分かれる |
+| 実行中にビルドやテストが終わる | `lifecycle` は `running` のまま。結果は `ops` に入る |
+| ビルドが時間切れで止められる | `lifecycle` は `idle`。`ops.build.state` は `timed_out` |
 | 知らない `id` | 404 |
 
 ## app.session.run
@@ -153,7 +166,7 @@ app-session
   `ready` を待たない。
 - `observe` と `test` は並列に進む。`observe` の一部が失敗しても、テストは止めない。
 - `session` は失敗しても `release` へ進むよう任意とする。根の結果は `session` の `outcome` で決め、失敗していれば根も `failed` にする。
-- 標準出力の行は単位の結果に入れない。量が決まらないためで、WebSocket の `log` で流し、`buildId` などで見分ける。
+- 標準出力の行は単位の結果に入れない。量が決まらないためで、WebSocket の `log` で流し、`opId` で見分ける。
 - `imageRef` は、[`app.screenshot.read`](#appscreenshotread) と同じ画像を取り出す参照である。画像そのものは入れない。
 
 ### 応答とエラー
@@ -190,11 +203,8 @@ app-session
 | 変わること | 合格と不合格、どの頼みの終わりかが分かる。ビルドとテストも取り消せる |
 | 並べて動かす間 | ページが新しい口へ移るまで、今の三つと WebSocket の知らせを残す |
 
-**現物との差 (2026-12-25、fe1b9e1)**
+**現物との差 (2026-12-25)**
 
-- テストは、合格でも不合格でも状態が `idle` になる。終了コードは `lastExitCode` に残るが、どのテストのものかは示されない。
-- 信号で止められたビルド (POSIX の時間切れなど) は終了コードが無く、`built` になる。
-- `exit` と `log` の知らせに `buildId`、`runId`、`testId` が無い。頼んだ人が、自分の頼みの終わりを見分けられない。
 - ビルドとテストを取り消す口が無い。上限の時間は登録で書いたときだけ効き、既定は無い。
 - ビルド、実行、テスト、停止は、操作権と端末の貸し出しを見ない。
 

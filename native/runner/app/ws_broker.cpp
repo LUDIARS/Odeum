@@ -46,11 +46,11 @@ WsBroker::WsBroker(WsBrokerDeps deps) : deps_(std::move(deps)) {
     deps_.registry.on_status_changed([this](const std::string& app_id, const AppStatus& status) {
         broadcast(app_id, Json{{"type", "status"}, {"appId", app_id}, {"status", to_json(status)}});
     });
-    deps_.runner.on_log([this](const std::string& app_id, RunnerKind kind, const char* stream, const std::string& text) {
-        broadcast(app_id, Json{{"type", "log"}, {"appId", app_id}, {"kind", to_string(kind)}, {"stream", stream}, {"text", text}, {"ts", deps_.now()}});
+    deps_.runner.on_log([this](const std::string& app_id, RunnerKind kind, const std::string& op_id, const char* stream, const std::string& text) {
+        broadcast(app_id, Json{{"type", "log"}, {"appId", app_id}, {"kind", to_string(kind)}, {"opId", op_id}, {"stream", stream}, {"text", text}, {"ts", deps_.now()}});
     });
-    deps_.runner.on_exit([this](const std::string& app_id, RunnerKind kind, const ExitStatus& status) {
-        broadcast(app_id, Json{{"type", "exit"}, {"appId", app_id}, {"kind", to_string(kind)},
+    deps_.runner.on_exit([this](const std::string& app_id, RunnerKind kind, const std::string& op_id, const ExitStatus& status) {
+        broadcast(app_id, Json{{"type", "exit"}, {"appId", app_id}, {"kind", to_string(kind)}, {"opId", op_id},
             {"exitCode", status.code ? Json(*status.code) : Json(nullptr)}, {"signal", status.signal ? Json(*status.signal) : Json(nullptr)}, {"ts", deps_.now()}});
     });
     // Screenshots are JSON with base64 PNG (the browser code reads JSON only). Skippable when slow.

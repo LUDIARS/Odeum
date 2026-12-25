@@ -129,11 +129,11 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
         if (auto a = weak.lock()) exited(app_id, a, *pending->exit);
     };
     ChildProcess::Handlers handlers;
-    handlers.on_stdout = [this, app_id, kind, pending](std::string_view chunk) {
-        for (const auto& line : pending->out.push(chunk)) emit_log(app_id, kind, "stdout", line);
+    handlers.on_stdout = [this, app_id, kind, op_id, pending](std::string_view chunk) {
+        for (const auto& line : pending->out.push(chunk)) emit_log(app_id, kind, op_id, "stdout", line);
     };
-    handlers.on_stderr = [this, app_id, kind, pending](std::string_view chunk) {
-        for (const auto& line : pending->err.push(chunk)) emit_log(app_id, kind, "stderr", line);
+    handlers.on_stderr = [this, app_id, kind, op_id, pending](std::string_view chunk) {
+        for (const auto& line : pending->err.push(chunk)) emit_log(app_id, kind, op_id, "stderr", line);
     };
     handlers.on_stdout_end = [pending, report] { pending->out_done = true; if (pending->err_done) report(); };
     handlers.on_stderr_end = [pending, report] { pending->err_done = true; if (pending->out_done) report(); };
@@ -148,19 +148,20 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
     } catch (const SpawnError& error) {
         // Reported to the caller; the former runner left the app stuck in "running" instead.
         log::error("runner", "spawn error", {{"appId", app.id}, {"kind", to_string(kind)}, {"error", error.what()}});
-        emit_log(app.id, kind, "stderr", std::string("[custos] spawn error: ") + error.what());
+        emit_log(app.id, kind, op_id, "stderr", std::string("[custos] spawn error: ") + error.what());
         throw RunnerError(error.what());
     }
     active_[app.id][kind] = active;
 
-    static constexpr Lifecycle start_state[] = {Lifecycle::building, Lifecycle::running, Lifecycle::testing};
+    active->started_at = registry_.now();
     StatusPatch patch;
-    patch.pid = active->process->pid();
+    patch.pid = shown_pid(app.id);
+    patch.op = {kind, OpResult{op_id, OpState::running, std::nullopt, std::nullopt, active->started_at, std::nullopt}};
     const auto* status = registry_.status(app.id);
     patch.last_build_id = kind == RunnerKind::build ? std::optional<std::string>(op_id) : (status ? status->last_build_id : std::nullopt);
     patch.last_run_id = kind == RunnerKind::run ? std::optional<std::string>(op_id) : (status ? status->last_run_id : std::nullopt);
     patch.last_test_id = kind == RunnerKind::test ? std::optional<std::string>(op_id) : (status ? status->last_test_id : std::nullopt);
-    registry_.set_lifecycle(app.id, start_state[static_cast<int>(kind)], patch);
+    registry_.set_lifecycle(app.id, lifecycle_of(app.id, Lifecycle::idle), patch);
 
     if (cmd.timeout_sec && *cmd.timeout_sec > 0) {
         active->timer = std::make_unique<boost::asio::steady_timer>(io_);
@@ -171,6 +172,7 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
             if (error) return;
             if (auto a = weak.lock(); a && a->process) {
                 log::warn("runner", "timeout — sending SIGKILL", {{"appId", app_id}, {"kind", to_string(kind)}, {"opId", op_id}});
+                a->timed_out = true;
                 a->process->kill_tree();
             }
         });
@@ -178,8 +180,35 @@ std::string AppsRunner::start(const AppConfig& app, RunnerKind kind, const CmdCo
     return op_id;
 }
 
-void AppsRunner::emit_log(const std::string& app_id, RunnerKind kind, const char* stream, const std::string& line) {
-    for (const auto& listener : log_listeners_) listener(app_id, kind, stream, line);
+void AppsRunner::emit_log(const std::string& app_id, RunnerKind kind, const std::string& op_id, const char* stream, const std::string& line) {
+    for (const auto& listener : log_listeners_) listener(app_id, kind, op_id, stream, line);
+}
+
+namespace {
+// The most important active process first.
+constexpr std::pair<RunnerKind, Lifecycle> shown_order[] = {
+    {RunnerKind::run, Lifecycle::running}, {RunnerKind::test, Lifecycle::testing}, {RunnerKind::build, Lifecycle::building}};
+
+OpState op_state(const ExitStatus& status, bool killed, bool timed_out) {
+    // A process that ended by itself just before it was stopped keeps its own result.
+    if (status.code == 0) return OpState::succeeded;
+    if (timed_out) return OpState::timed_out;
+    return killed ? OpState::cancelled : OpState::failed;
+}
+}
+
+Lifecycle AppsRunner::lifecycle_of(const std::string& app_id, Lifecycle resting) const {
+    for (const auto& [kind, shown] : shown_order) if (is_active(app_id, kind)) return shown;
+    return resting;
+}
+
+std::optional<long long> AppsRunner::shown_pid(const std::string& app_id) const {
+    const auto it = active_.find(app_id);
+    if (it == active_.end()) return std::nullopt;
+    for (const auto& [kind, shown] : shown_order) {
+        if (const auto op = it->second.find(kind); op != it->second.end() && op->second->process) return op->second->process->pid();
+    }
+    return std::nullopt;
 }
 
 void AppsRunner::exited(const std::string& app_id, const std::shared_ptr<Active>& active, const ExitStatus& status) {
@@ -189,7 +218,7 @@ void AppsRunner::exited(const std::string& app_id, const std::shared_ptr<Active>
         if (kind_it != it->second.end() && kind_it->second == active) it->second.erase(kind_it);
         if (it->second.empty()) active_.erase(it);
     }
-    for (const auto& listener : exit_listeners_) listener(app_id, active->kind, status);
+    for (const auto& listener : exit_listeners_) listener(app_id, active->kind, active->op_id, status);
 
     static constexpr Lifecycle normal_state[] = {Lifecycle::built, Lifecycle::stopped, Lifecycle::idle};
     auto next = normal_state[static_cast<int>(active->kind)];
@@ -198,11 +227,13 @@ void AppsRunner::exited(const std::string& app_id, const std::shared_ptr<Active>
         else if (status.signal == "SIGKILL" || status.signal == "SIGTERM") next = Lifecycle::killed;
         else if (status.code && *status.code != 0) next = Lifecycle::crashed;
     }
-    if (active->kind == RunnerKind::build && status.code && *status.code != 0) next = Lifecycle::idle;
+    if (active->kind == RunnerKind::build && status.code != 0) next = Lifecycle::idle;  // stopped by a signal: no code
     StatusPatch patch;
-    patch.pid = std::optional<long long>();
+    patch.pid = shown_pid(app_id);
+    patch.op = {active->kind, OpResult{active->op_id, op_state(status, active->killed, active->timed_out), status.code, status.signal,
+        active->started_at, registry_.now()}};
     patch.last_exit_code = status.code;
-    registry_.set_lifecycle(app_id, next, patch);
+    registry_.set_lifecycle(app_id, lifecycle_of(app_id, next), patch);
 }
 
 bool AppsRunner::kill(const std::string& app_id) {

@@ -30,8 +30,9 @@ private:
 class AppsRunner {
 public:
     using Launcher = std::function<std::shared_ptr<ChildProcess>(const ProcessSpec&, ChildProcess::Handlers)>;
-    using LogListener = std::function<void(const std::string& app_id, RunnerKind, const char* stream, const std::string& text)>;
-    using ExitListener = std::function<void(const std::string& app_id, RunnerKind, const ExitStatus&)>;
+    // op_id is the buildId / runId / testId the start answered, so a caller can tell its own operation apart.
+    using LogListener = std::function<void(const std::string& app_id, RunnerKind, const std::string& op_id, const char* stream, const std::string& text)>;
+    using ExitListener = std::function<void(const std::string& app_id, RunnerKind, const std::string& op_id, const ExitStatus&)>;
 
     AppsRunner(boost::asio::io_context& io, AppsRegistry& registry, Launcher launcher, std::function<std::string()> new_id);
     ~AppsRunner();
@@ -52,7 +53,8 @@ private:
         std::string op_id;
         std::shared_ptr<ChildProcess> process;
         std::unique_ptr<boost::asio::steady_timer> timer;
-        bool killed = false;
+        long long started_at = 0;
+        bool killed = false, timed_out = false;
     };
     boost::asio::io_context& io_;
     AppsRegistry& registry_;
@@ -62,7 +64,10 @@ private:
     std::vector<LogListener> log_listeners_;
     std::vector<ExitListener> exit_listeners_;
     std::string start(const AppConfig& app, RunnerKind kind, const CmdConfig& cmd);
-    void emit_log(const std::string& app_id, RunnerKind kind, const char* stream, const std::string& line);
+    void emit_log(const std::string& app_id, RunnerKind kind, const std::string& op_id, const char* stream, const std::string& line);
+    // The state shown while other processes of the app are still active; `resting` when none is.
+    Lifecycle lifecycle_of(const std::string& app_id, Lifecycle resting) const;
+    std::optional<long long> shown_pid(const std::string& app_id) const;
     void exited(const std::string& app_id, const std::shared_ptr<Active>& active, const ExitStatus& status);
 };
 }

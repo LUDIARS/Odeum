@@ -115,7 +115,7 @@ int serve() {
         ApiRouter router(RouterDeps{registry, runner, prefs, auth, unity, media, *screenshots, ice, rtc.get(), farm.get(), settings.playlog_dir,
             settings.gaze_assets_dir, env("CUSTOS_VIDEO_ENCODER").value_or("") != "", settings.service_version});
         WsBroker broker(WsBrokerDeps{registry, runner, streamer, &play_log, control, audience, input, auth, epoch_ms, random_uuid});
-        runner.on_exit([&](const std::string& app_id, RunnerKind kind, const ExitStatus&) {
+        runner.on_exit([&](const std::string& app_id, RunnerKind kind, const std::string&, const ExitStatus&) {
             if (kind != RunnerKind::run) return;
             if (rtc) rtc->close_all_for_app(app_id);
             play_log.close_app(app_id, "exit");

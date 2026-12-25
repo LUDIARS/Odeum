@@ -302,10 +302,11 @@ int main(int argc, char** argv) {
             check(spectator.until("control")["role"] == "spectator", "others become spectators");
             spectator.send(R"({"type":"control","appId":"demo","want":true})");
             check(spectator.until("control")["role"] == "spectator", "lease is not stolen");
-            request(r.port, "POST", "/api/apps/demo/run", "", {});
+            const auto run_id = json(request(r.port, "POST", "/api/apps/demo/run", "", {}))["runId"];
             const auto log_line = player.until("log");
-            check(log_line.value("text", "") == "hi", "log line: " + log_line.dump());
-            check(player.until("exit")["exitCode"] == 0, "exit");
+            check(log_line.value("text", "") == "hi" && log_line["opId"] == run_id, "log line: " + log_line.dump());
+            const auto exit = player.until("exit");
+            check(exit["exitCode"] == 0 && exit["opId"] == run_id, "exit: " + exit.dump());
             player.send("not json");
             check(player.until("error")["message"] == "invalid JSON", "invalid JSON");
             player.send(R"({"type":"subscribe","appId":"nope"})");
