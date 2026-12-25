@@ -81,6 +81,7 @@ int main(int argc, char** argv) {
             int status_code = 200;
             FakeHttpServer bridge(io, [&](const FakeHttpServer::Request& r) {
                 if (r.target() == "/editor/status") return FakeResponse{static_cast<unsigned>(status_code), status_code == 200 ? R"({"isPlaying":false})" : "main thread busy", {}, {}};
+                if (r.target() == "/editor/compile") return FakeResponse{202, R"({"ok":true,"queued":true})", {}, {}};
                 return FakeResponse{200, "", {}, {}};
             });
             AppsRegistry registry({unity_app("u", bridge.port()), [] { auto a = unity_app("e", 1); a.in_app_bridge->kind = "ergo"; return a; }()}, [] { return 0LL; });
@@ -99,10 +100,18 @@ int main(int argc, char** argv) {
             check(up.status == 200 && up.body == R"({"bridge":"up","data":{"isPlaying":false}})", "up " + up.body);
             status_code = 504;
             auto busy = call("GET", "u", "status");
-            check(busy.status == 504 && busy.body == R"({"bridge":"busy","error":"main thread busy"})", "busy " + busy.body);
+            check(busy.status == 504 && busy.body == R"({"ok":false,"bridge":"busy","error":"bridge_busy","detail":"main thread busy"})", "busy " + busy.body);
+            status_code = 503;  // what the bridge answers when Unity's main thread times out
+            busy = call("GET", "u", "status");
+            check(busy.status == 503 && Json::parse(busy.body)["bridge"] == "busy", "503 is busy too: " + busy.body);
+            status_code = 500;
+            auto broken = call("GET", "u", "status");
+            check(broken.status == 500 && Json::parse(broken.body)["bridge"] == "up" && Json::parse(broken.body)["error"] == "bridge_error", "other errors " + broken.body);
+            status_code = 504;
             check(call("GET", "e", "status").status == 404, "ergo bridges are not Unity");
             auto compile = call("POST", "u", "compile");
-            check(compile.body == R"({"bridge":"up","data":{"requested":true}})", "compile wraps the result");
+            check(compile.body == R"({"bridge":"up","data":{"requested":true,"queued":true}})", "compile says that Unity has not started yet: " + compile.body);
+            check(call("POST", "u", "refresh").body == R"({"bridge":"up","data":{"refreshed":true}})", "an answer without queued adds nothing");
             lease.acquire("u", "player");
             auto refused = call("POST", "u", "play", std::string("spectator"));
             check(refused.status == 409 && refused.body.find("spectating") != std::string::npos, "spectator refused");

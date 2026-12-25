@@ -297,7 +297,7 @@ async function apiAction(kind) {
         const res = await apiFetch(`/apps/${encodeURIComponent(state.appId)}/${kind}`, { method: "POST" });
         const json = await res.json();
         if (!res.ok || json.ok === false) {
-            log(`[${kind}] failed: ${json.error ?? res.status}`, true);
+            log(`[${kind}] failed: ${json.detail ?? json.error ?? res.status}`, true);
             return false;
         }
         const detail = kind === "kill" ? `killed=${json.ok}` : Object.keys(json).filter((k) => k !== "ok").join(", ");

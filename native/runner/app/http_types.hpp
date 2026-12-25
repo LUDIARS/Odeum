@@ -32,6 +32,12 @@ struct ServerResponse {
     std::vector<std::pair<std::string, std::string>> headers;
     // Hono c.json(): application/json
     static ServerResponse json(unsigned status, const Json& body) { return {status, "application/json", dump(body), {}}; }
+    // `code` is a fixed lower-case word a caller may branch on; `detail` is for people and may change.
+    static ServerResponse error(unsigned status, const std::string& code, const std::string& detail = {}) {
+        Json body{{"ok", false}, {"error", code}};
+        if (!detail.empty()) body["detail"] = detail;
+        return json(status, body);
+    }
     static ServerResponse text(unsigned status, std::string body) { return {status, "text/plain; charset=UTF-8", std::move(body), {}}; }
     static ServerResponse not_found() { return text(404, "404 Not Found"); }
 };

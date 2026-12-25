@@ -29,13 +29,6 @@ void Connection::response(unsigned status, const Json& body) {
     http::async_write(ws_.next_layer(), *result, [self = shared_from_this(), result](beast::error_code, std::size_t) { self->close(); });
 }
 namespace {
-unsigned http_status(const std::string& code) {
-    if (code == "forbidden") return 403;
-    if (code == "session_not_live") return 404;
-    if (code == "rate_limited") return 429;
-    if (code == "invalid_name" || code == "invalid_request") return 400;
-    return 401;
-}
 bool self_served(const std::optional<HttpTarget>& target) {
     return target && (find_web_asset(target->path) || target->path == "/v1/guest" || target->path == "/v1/overlay");
 }
@@ -90,7 +83,7 @@ void Connection::route() {
         ticket_ = auth_.consume(std::string_view(target).substr(prefix.size()), epoch_ms() / 1000);
         if (ticket_->role == Role::service) { response(403, {{"error", "forbidden"}}); return; }
         upgrade(request, Admission::ticket, [ticket = *ticket_] { return ticket; });
-    } catch (const ProtocolError& error) { response(http_status(error.code), {{"error", error.code}}); }
+    } catch (const ProtocolError& error) { response(error_status(error.code), {{"error", error.code}}); }
     catch (const std::exception&) { response(400, {{"error", "invalid_request"}}); }
 }
 void Connection::upgrade(const Request& request, Admission admission, std::function<Ticket()> admit) {

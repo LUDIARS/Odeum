@@ -87,6 +87,7 @@ int serve() {
         AppsRunner runner(io, registry, [&io](const ProcessSpec& spec, ChildProcess::Handlers handlers) { return ChildProcess::spawn(io, spec, std::move(handlers)); }, random_uuid);
         CernereAuth auth(io, settings.auth, epoch_ms);
         MediaTools media(io, settings.ffmpeg, CaptureHost{current_platform(), settings.display, settings.avfoundation_input}, settings.video_encoder);
+        media.encoder([](Encoder) {});  // probed now, so the first viewer does not wait for it
         auto screenshots = make_screenshot_source(io, media);
         RuntimeStreamPrefs prefs;
         ScreenshotStreamer streamer(io, *screenshots, prefs, settings.screenshot_interval_sec, epoch_ms);

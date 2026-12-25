@@ -16,11 +16,23 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:net";
 
+// Error bodies that differ from the Node runner and from builds before the fixed error words.
+const REWORDED_ERRORS = [
+    "GET /api/apps/nope", "GET /api/apps/nope/status", "POST /api/apps/nope/build",
+    "POST /api/apps/demo/build (no build)", "POST /api/apps/demo/test (no test)",
+    "POST /api/apps/demo/screenshot (no capture)", "POST /api/apps/demo/rtc/offer (no capture)",
+    "POST /api/apps/u/rtc/offer (no sdp)", "POST /api/apps/_/rtc/close (no id)",
+    "PUT /api/settings/stream (out of range)", "PUT /api/settings/stream (array)", "PUT /api/settings/stream (invalid JSON)",
+    "GET /api/playlogs/demo/bad", "GET /api/unity/demo/status (no bridge)",
+    "GET /api/unity/u/status (bridge down)", "POST /api/unity/u/play (bridge down)",
+];
+
 // Documented, intentional differences (see spec/plan/2026-10-30-runner-cpp-port.md).
 const EXPECTED_DIFFERENCES = [
-    // zod's error text cannot be reproduced; status and `ok` are compared instead.
-    { step: "PUT /api/settings/stream (out of range)", field: "body.error" },
-    { step: "PUT /api/settings/stream (array)", field: "body.error" },
+    // Errors carry a fixed word in `error` and the text in `detail` (spec/interface/runner-apps.md).
+    ...REWORDED_ERRORS.map((step) => ({ step, field: "body" })),
+    { step: "POST /api/apps/demo/screenshot (no capture)", field: "status" },
+    { step: "POST /api/apps/demo/rtc/offer (no capture)", field: "status" },
     // The port refuses cross-origin writes (new CSRF guard); Node accepted them.
     { step: "POST /api/apps/demo/kill (cross-origin)", field: "status" },
     { step: "POST /api/apps/demo/kill (cross-origin)", field: "body" },

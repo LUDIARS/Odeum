@@ -36,11 +36,11 @@ runner の全部の口 ([映像と操作](runner-live.md)、[Unity](runner-unity
 | 401 | `unauthorized` | 証明を取り直してから |
 | 404 | `unknown_app`、`not_found` | 不可 |
 | 409 | `app_busy`、`spectating`、`not_configured` | 状態が変わってから |
-| 502 | `bridge_down`、`capture_failed` | 可 |
-| 503 | `limit_exceeded` | 可 |
+| 500 | `start_failed` (登録したコマンドを始められない) | 設定を直してから |
+| 502 | `capture_failed`、`media_failed` | 可 |
+| 503 | `limit_exceeded`、`too_many_sessions` | 可 |
 
-現物との差 (2026-12-25、fe1b9e1): `error` は多くの口で例外の文そのままで、`ok` があるものと無いものが混じる。壊れた JSON の映像の
-口は、500 の平文を返す。
+`detail` は人が読む文で、変わることがある。呼び出し元は `error` で分ける。どの口にも当てはまらない道は、今も 404 の平文を返す。
 
 ## runner.health.read
 
@@ -56,9 +56,8 @@ runner の全部の口 ([映像と操作](runner-live.md)、[Unity](runner-unity
 
 `GET /api/video/encoder` → 200 `{ encoder:文字列, forced:真偽 }`。使う映像の符号化の方式と、設定で固定しているかを返す。副作用は無い。
 
-起動のときに調べた結果を返すので、`waitMs` は 1000。認証は、ほかの口と同じにする。
-
-現物との差: 認証なしで答える。最初の呼び出しのときに調べるので、方式ごとに最長 8 秒待つ。
+起動のときに調べた結果を返すので、`waitMs` は 1000。認証は、ほかの口と同じ。起動の直後で調べている途中なら、終わるまで待つ
+(方式ごとに最長 8 秒)。
 
 | 入力・状況 | 期待結果 |
 |---|---|
@@ -232,8 +231,6 @@ app-session
 | `waitMs` | 8000。画面を撮る子プロセスを 1 回待つ上限で、画像を 1 枚返すだけなので単発とする |
 
 成功は 200 で PNG (`image/png`) の本体。撮る設定が無ければ 409 `not_configured`、撮れなければ 502 `capture_failed`。
-
-現物との差: 設定が無いと 400、撮れないと 500 で、理由の文がそのまま入る。
 
 | 入力・状況 | 期待結果 |
 |---|---|

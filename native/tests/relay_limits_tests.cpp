@@ -108,6 +108,8 @@ int main() { return run([] {
     check(!parse_target(query(max_query_parameters + 1)), "One parameter over the limit");
     check(!parse_target("/v1/guest?" + std::string(16000, '&')), "Empty parameters are malformed");
     check(parse_target("/v1/guest?code=" + std::string(16000, 'a'))->query.at("code").size() == 16000, "Long value within the header limit");
+    check(error_status("capacity") == 503, "A full relay is not a credential problem");
+    check(error_status("invalid_ticket") == 401 && error_status("replayed_ticket") == 401, "Bad tickets stay 401");
 
     const auto keys = std::filesystem::temp_directory_path() / ("odeum_relay_keys_" + std::to_string(process_id()) + ".json");
     set_env("ODEUM_RELAY_TICKET_PUBKEYS", keys.string());

@@ -231,18 +231,18 @@ private:
         const bool keep_alive = message.keep_alive();
         const bool head = request.method == "HEAD";
 
-        if (!host_allowed(shared_->access, host)) return write(ServerResponse::json(403, Json{{"error", "forbidden_host"}}), false, head);
+        if (!host_allowed(shared_->access, host)) return write(ServerResponse::error(403, "forbidden_host"), false, head);
         if (websocket::is_upgrade(message)) {
             if (request.path != "/ws") return write(ServerResponse::text(400, "Bad Request"), false, head);
-            if (!origin_allowed(shared_->access, origin, host)) return write(ServerResponse::json(403, Json{{"error", "cross_origin_forbidden"}}), false, head);
-            if (shared_->ws_sessions.load() >= shared_->limits.max_ws_sessions) return write(ServerResponse::json(503, Json{{"error", "too_many_sessions"}}), false, head);
+            if (!origin_allowed(shared_->access, origin, host)) return write(ServerResponse::error(403, "cross_origin_forbidden"), false, head);
+            if (shared_->ws_sessions.load() >= shared_->limits.max_ws_sessions) return write(ServerResponse::error(503, "too_many_sessions"), false, head);
             upgraded_ = true;
             auto session = std::make_shared<WsSession>(std::move(stream_), shared_);
             session->start(std::move(message), std::move(request));
             return;
         }
         if (is_state_changing(request.method) && !origin_allowed(shared_->access, origin, host)) {
-            return write(ServerResponse::json(403, Json{{"error", "cross_origin_forbidden"}}), false, head);
+            return write(ServerResponse::error(403, "cross_origin_forbidden"), false, head);
         }
         const auto started = monotonic_ms();
         // The pending reply keeps the connection alive until the handler answers.

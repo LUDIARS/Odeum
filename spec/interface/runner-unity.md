@@ -13,14 +13,11 @@ runner が、Unity の中で動く橋へ取り次ぐ口である。橋そのも�
 
 | 項目 | 値 |
 |---|---|
-| 応答 | 200 `{ bridge:"up", data }`。橋が答えないときは `{ bridge:"down"\|"busy", error }` |
+| 応答 | 200 `{ bridge:"up", data }`。橋が答えないときは 200 `{ ok:false, bridge:"down", error:"bridge_down", detail }`、Unity が答えないときは 503 `{ ok:false, bridge:"busy", error:"bridge_busy", detail }`。橋のほかの失敗は橋の状態のまま `bridge:"up"`、`bridge_error` |
 | 橋を待つ上限 | 10 秒 |
 | 変える操作 | 操作権を持つ人だけ (`x-custos-client`)。ほかの人が持っていれば 409 `spectating` |
 
 `down` は Unity が動いていないか再読み込みの途中、`busy` は動いているがメインスレッドが答えない状態である。
-
-現物との差 (2026-12-25、fe1b9e1): runner は橋の 504 を `busy` と読むが、橋がメインスレッドの時間切れ (2 秒) で返すのは 503 なので、
-`busy` は現れない。
 
 ## unity.editor.read
 
@@ -99,7 +96,7 @@ unity-compile
 | 変わること | 結果まで一つの頼みで受け取れる。繰り返しの問い合わせが要らない |
 | 並べて動かす間 | `compile-status` は残す。CLI はそのまま使える |
 
-現物との差: 橋が「頼みを受けた (まだ始まっていない)」と返す `queued` を、runner が落としている。
+橋が「頼みを受けた (まだ始まっていない)」と `queued` で返したら、今の口の `data` にも `queued` が入る。
 
 ## unity.editor.operate
 
