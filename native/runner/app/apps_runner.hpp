@@ -1,7 +1,7 @@
 // Domain: remote-runner
 #pragma once
 // build / run / test processes of the registered apps (custos/src/apps/runner.ts). One process per
-// (app, kind); output is delivered line by line; only `run` can be killed; a timeout kills the tree.
+// (app, kind); output is delivered line by line; stopping one or its timeout kills the tree.
 // The only place that starts or stops target-app processes.
 #include "../adapters/process.hpp"
 #include "../core/registry.hpp"
@@ -31,6 +31,11 @@ private:
     std::string partial_;
 };
 
+// The deadline of one build / run / test. Builds and tests end by themselves, so one that does not is
+// stopped after 30 minutes unless the registration sets its own limit; 0 there means no limit.
+// A run has no limit of its own.
+std::optional<std::chrono::seconds> time_limit(RunnerKind kind, const CmdConfig& cmd);
+
 class AppsRunner {
 public:
     using Launcher = std::function<std::shared_ptr<ChildProcess>(const ProcessSpec&, ChildProcess::Handlers)>;
@@ -46,7 +51,10 @@ public:
     std::string start_build(const AppConfig& app);
     std::string start_run(const AppConfig& app);
     std::string start_test(const AppConfig& app);
-    bool kill(const std::string& app_id);
+    // Kills the process tree of one kind. False when it is not running, or when `op_id` is given and names
+    // another operation (the one the caller meant has already ended).
+    bool stop(const std::string& app_id, RunnerKind kind, const std::optional<std::string>& op_id = std::nullopt);
+    bool kill(const std::string& app_id) { return stop(app_id, RunnerKind::run); }
     void shutdown();
     void on_log(LogListener listener) { log_listeners_.push_back(std::move(listener)); }
     void on_exit(ExitListener listener) { exit_listeners_.push_back(std::move(listener)); }

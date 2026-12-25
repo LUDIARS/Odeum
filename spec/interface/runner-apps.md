@@ -204,7 +204,8 @@ app-session
 
 **現物との差 (2026-12-25)**
 
-- ビルドとテストを取り消す口が無い。上限の時間は登録で書いたときだけ効き、既定は無い。
+- ビルドとテストは、[`app.operation.cancel`](#appoperationcancel) で取り消せる。上限の時間は、登録に `timeoutSec` が無ければ 30 分。
+  `0` と書くと上限なし。アプリの実行には既定の上限が無い。
 - ビルド、実行、テスト、停止は、操作権と端末の貸し出しを見ない。
 
 ## app.process.stop
@@ -219,6 +220,20 @@ app-session
 | 動いている | 200 `ok:true`。状態は `killed` |
 | 動いていない | 200 `ok:false` |
 | 知らない `id` | 404 |
+
+## app.operation.cancel
+
+`POST /api/apps/:id/build/cancel` と `/test/cancel` `{ opId? }` → 200 `{ ok:真偽 }`。動いているビルドかテストの、プロセスの木を止める。
+`opId` は始めたときの `buildId` か `testId`。付けると、その頼みがもう終わっていれば何も止めない。副作用はビルドかテストの停止だけで、
+動いているアプリは止めない。止める合図を出した時点で返し、終わりは `status` の `ops` と WebSocket の `exit` で分かる。`waitMs` は 1000。
+使う相手は `browser`。ページの Kill は、アプリ、テスト、ビルドの順で、動いている物を一つ止める。
+
+| 入力・状況 | 期待結果 |
+|---|---|
+| 動いているビルド | 200 `ok:true`。終わると `ops.build.state` は `cancelled`、`lifecycle` は `built` にならない |
+| 動いていない、`opId` が前の頼みの物 | 200 `ok:false` |
+| `opId` が文字列でない | 400 `invalid_request` |
+| 知らない `id` | 404 `unknown_app` |
 
 ## app.screenshot.read
 

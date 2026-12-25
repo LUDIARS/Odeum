@@ -27,6 +27,7 @@ Odeum の外から呼ばれる口の全部を載せる。書式は AIFormat の 
 | [`app.status.read`](runner-apps.md#appread) | `GET /api/apps/:id/status` | 単発 | 1000 / - | なし | `browser` |
 | [`app.session.run`](runner-apps.md#appsessionrun) | `POST /api/apps/:id/{build,run,test}` | チェーン (運び方は未確定) | 1000 / 3720000 | あり | `browser` |
 | [`app.process.stop`](runner-apps.md#appprocessstop) | `POST /api/apps/:id/kill` | 単発 | 3000 / - | あり | `browser` |
+| [`app.operation.cancel`](runner-apps.md#appoperationcancel) | `POST /api/apps/:id/build/cancel`、`/test/cancel` | 単発 | 1000 / - | あり | `browser` |
 | [`app.screenshot.read`](runner-apps.md#appscreenshotread) | `POST /api/apps/:id/screenshot` | 単発 | 8000 / - | なし | `browser` |
 | [`settings.stream.read`](runner-apps.md#settingsstreamwrite) | `GET /api/settings/stream` | 単発 | 1000 / - | なし | `browser` |
 | [`settings.stream.write`](runner-apps.md#settingsstreamwrite) | `PUT /api/settings/stream` | 単発 | 1000 / - | あり | `browser` |

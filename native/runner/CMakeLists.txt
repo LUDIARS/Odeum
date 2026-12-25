@@ -28,7 +28,7 @@ set(ODEUM_RUNNER_WEB_FILES
   index.html audience-log.html favicon.ico favicon.svg apple-touch-icon.png
   css/styles.css css/windows.css css/pad.css css/audience.css css/gaze.css
   js/api.js js/app.js js/audience-content.js js/audience-log.js js/audience-overlay.js js/audience-panel.js
-  js/comment-overlay.js js/comment-panel.js js/control-state.js js/layout-mode.js js/log-view.js
+  js/comment-overlay.js js/comment-panel.js js/control-state.js js/layout-mode.js js/log-view.js js/run-control-logic.js
   js/play-eye-tracking.js js/play-input-logic.js js/play-input.js js/rtc-stats-logic.js js/settings-panel.js
   js/status-menu.js js/stream-view.js js/touch-guard.js js/unity-panel-logic.js js/unity-panel.js
   js/virtual-pad-logic.js js/virtual-pad.js js/webrtc.js js/window-layout-logic.js js/window-manager.js js/ws-client.js
